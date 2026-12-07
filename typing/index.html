@@ -68,18 +68,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <style>
 .lane{min-height:100vh;display:none;flex-direction:column}.lane.on{display:flex}
 .lhead{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);color:#fff;flex-wrap:wrap}
-.lhead .disp{font-size:clamp(30px,4vw,44px)}
+.lhead .disp{font-size:clamp(30px,min(4.4vw,7.5vh),84px)}
 .lhead .run{margin-left:auto;display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
-.lhead .k{font-size:15px;opacity:.85}.lhead .v{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,3.6vw,40px);white-space:nowrap}
-.lbar{height:14px;background:var(--line)}.lbar i{display:block;height:100%;width:0;background:var(--track);transition:width .35s}
-.lbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px max(5vw,16px);gap:22px;max-width:1240px;width:100%;margin:auto}
-.who{font-size:20px;color:var(--mute);font-weight:700}
-.target{font-size:clamp(30px,4.4vw,56px);font-weight:700;line-height:1.35;letter-spacing:.01em;word-break:keep-all}
-.target .ok{color:var(--ok)}.target .bad{color:#fff;background:var(--bad);border-radius:4px}.target .now{border-bottom:4px solid var(--track)}
-#typ{width:100%;font:700 clamp(24px,3.4vw,40px)/1.3 "Noto Sans KR",sans-serif;padding:16px 18px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
+.lhead .k{font-size:clamp(15px,min(1.4vw,2.6vh),26px);opacity:.85}.lhead .v{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,min(4vw,7vh),76px);white-space:nowrap}
+.lbar{height:clamp(12px,1.6vh,22px);background:var(--line)}.lbar i{display:block;height:100%;width:0;background:var(--track);transition:width .35s}
+.lbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vh,40px) clamp(16px,4vw,72px);gap:clamp(14px,2.6vh,34px);width:100%;margin:auto}
+.who{font-size:clamp(18px,min(1.8vw,3.4vh),34px);color:var(--mute);font-weight:700}
+.target{font-size:clamp(30px,min(5.4vw,9.5vh),110px);font-weight:700;line-height:1.35;letter-spacing:.01em;word-break:keep-all}
+.target .ok{color:var(--ok)}.target .bad{color:#fff;background:var(--bad);border-radius:4px}.target .now{border-bottom:max(4px,.07em) solid var(--track)}
+#typ{width:100%;font:700 clamp(24px,min(4vw,7vh),80px)/1.3 "Noto Sans KR",sans-serif;padding:.35em .5em;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
 #typ.shake{animation:sh .35s;border-color:var(--bad)}
 @keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.hint{color:var(--mute);font-size:16px;min-height:1.6em}
+.hint{color:var(--mute);font-size:clamp(16px,min(1.5vw,2.8vh),28px);min-height:1.6em}
 .lfoot{display:flex;gap:10px;padding:14px max(4vw,16px);border-top:2px solid var(--line);flex-wrap:wrap;align-items:center}
 .lfoot .grow{flex:1}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:5;text-align:center;padding:20px}
@@ -98,40 +98,42 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="hint" id="hint">문장을 끝까지 정확히 치고 Enter → 다음 주자 교대</div>
   </div>
   <div class="lfoot">
-    <button id="lgo">출발</button><button id="lreset">처음부터</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lhome">레인 바꾸기</button>
+    <button id="lgo">출발</button><button id="lreset">처음부터</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lfull" class="fsb">전체화면</button><button id="lhome">레인 바꾸기</button>
   </div>
   <div class="over" id="cd"><span class="disp" id="cdn">3</span><p id="cdp"></p></div>
 </section>
 
 <style>
-.board{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1400px;margin:auto}
-.btop{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.btop h1{font-size:clamp(36px,5vw,60px)}
+.board{padding:clamp(12px,1.6vh,28px) clamp(16px,2.5vw,48px)}
+.btop .nhint{font-size:clamp(15px,1.05vw,22px)}
+.btop{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:clamp(10px,1.6vh,20px)}
+.btop h1{font-size:clamp(36px,min(4.2vw,6.4vh),96px)}
+.btop .ctl button{font-size:clamp(16px,1.05vw,22px)}
 .btop .ctl{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-#bgo{background:var(--track);color:#fff;border-color:var(--track);font-size:20px;padding:10px 26px}
-.field{background:var(--track);border-radius:26px;padding:18px clamp(12px,2vw,26px);display:grid;gap:12px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
-.row{display:grid;grid-template-columns:clamp(90px,11vw,150px) minmax(0,1fr) clamp(150px,17vw,230px);gap:14px;align-items:center}
-.tag{font-family:"Black Han Sans",sans-serif;font-size:clamp(22px,2.6vw,34px);color:#fff;text-align:center;border-radius:14px;padding:10px 4px}
-.tr{position:relative;height:clamp(64px,8vw,96px);border-top:3px solid rgba(255,255,255,.85);border-bottom:3px solid rgba(255,255,255,.85);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/18 - 2px),rgba(255,255,255,.35) calc(100%/18 - 2px) calc(100%/18))}
+#bgo{background:var(--track);color:#fff;border-color:var(--track);font-size:clamp(20px,1.5vw,30px)!important;padding:10px 26px}
+.field{background:var(--track);border-radius:26px;padding:clamp(12px,1.8vh,24px) clamp(12px,1.6vw,30px);display:grid;gap:clamp(8px,1.1vh,14px);box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
+.row{display:grid;grid-template-columns:clamp(90px,12vw,280px) minmax(0,1fr) clamp(150px,20vw,420px);gap:clamp(10px,1vw,20px);align-items:center}
+.tag{font-family:"Black Han Sans",sans-serif;font-size:clamp(22px,min(3.3vw,6vh),72px);color:#fff;text-align:center;border-radius:14px;padding:.2em 4px;line-height:1.1}
+.tr{--tk:clamp(48px,min(8vh,7vw),120px);position:relative;height:clamp(64px,min(9.5vh,9vw),150px);border-top:3px solid rgba(255,255,255,.85);border-bottom:3px solid rgba(255,255,255,.85);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/18 - 2px),rgba(255,255,255,.35) calc(100%/18 - 2px) calc(100%/18))}
 .tr .fin{position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(0deg,#fff 0 10px,#111 10px 20px)}
-.tr .tok{position:absolute;top:50%;left:0;width:clamp(48px,6vw,70px);aspect-ratio:1;border-radius:50%;transform:translate(-10%,-50%);display:grid;place-items:center;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:clamp(20px,2.4vw,30px);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:left .5s cubic-bezier(.3,1.4,.6,1)}
-.stat{background:var(--bg);border-radius:14px;padding:8px 14px;line-height:1.25}
-.stat .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,3vw,40px);white-space:nowrap}
-.stat .s{font-size:15px;color:var(--mute);white-space:nowrap}
-.live{grid-column:1/-1;background:var(--bg);border-radius:14px;padding:10px 16px;min-height:3.2em;display:flex;flex-direction:column;gap:2px}
-.live .lw{font-size:14px;color:var(--mute)}
-.live .lt{font-size:clamp(22px,2.5vw,34px);font-weight:700;line-height:1.35;word-break:keep-all}
-.live .lt .ok{color:var(--ok)}.live .lt .bad{color:#fff;background:var(--bad);border-radius:4px}.live .lt .now{border-bottom:4px solid var(--track)}.live .lt .rest{color:var(--mute)}
+.tr .tok{position:absolute;top:50%;left:0;width:var(--tk);aspect-ratio:1;border-radius:50%;transform:translate(-10%,-50%);display:grid;place-items:center;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:calc(var(--tk)*.45);border:max(4px,calc(var(--tk)*.06)) solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:left .5s cubic-bezier(.3,1.4,.6,1)}
+.stat{background:var(--bg);border-radius:14px;padding:clamp(4px,.7vh,10px) clamp(10px,.9vw,18px);line-height:1.12}
+.stat .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,min(3.3vw,6vh),80px);white-space:nowrap}
+.stat .s{font-size:clamp(15px,min(1.3vw,2.4vh),28px);color:var(--mute);white-space:nowrap}
+.live{grid-column:1/-1;background:var(--bg);border-radius:14px;padding:clamp(6px,1vh,14px) clamp(14px,1.2vw,24px);min-height:3.2em;display:flex;flex-direction:column;gap:2px}
+.live .lw{font-size:clamp(14px,min(1.2vw,2.2vh),26px);color:var(--mute)}
+.live .lt{font-size:clamp(22px,min(3.2vw,5.4vh),72px);font-weight:700;line-height:1.35;word-break:keep-all}
+.live .lt .ok{color:var(--ok)}.live .lt .bad{color:#fff;background:var(--bad);border-radius:4px}.live .lt .now{border-bottom:max(4px,.07em) solid var(--track)}.live .lt .rest{color:var(--mute)}
 .live .lt .extra{color:#fff;background:var(--bad);border-radius:4px}
-.medal{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.6em;vertical-align:middle}
-.bnote{color:var(--mute);margin-top:14px;font-size:15px}
+.medal{display:inline-block;margin-left:.4em;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.6em;vertical-align:middle}
+.bnote{color:var(--mute);margin:clamp(6px,1vh,14px) 0 0;font-size:clamp(15px,1vw,20px)}
 .g1{background:var(--g1)}.g2{background:var(--g2)}.g2.tag,.g2.tok{color:#1a1300}.g3{background:var(--g3)}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row .tr{grid-column:1/-1;grid-row:2}}
 </style>
 <section class="view board" id="vBoard">
   <div class="btop">
     <h1>타자 이어달리기 중계판</h1>
-    <div class="ctl"><span class="nhint" id="nBoard" style="align-self:center"></span><button id="bgo">출발 신호</button><button id="breset">초기화</button><button id="bhome">처음 화면</button></div>
+    <div class="ctl"><span class="nhint" id="nBoard" style="align-self:center"></span><button id="bgo">출발 신호</button><button id="breset">초기화</button><button id="bfull" class="fsb">전체화면</button><button id="bhome">처음 화면</button></div>
   </div>
   <div class="field" id="field"></div>
   <p class="bnote" id="bnote">실시간 연결 확인 중…</p>
@@ -196,7 +198,7 @@ function renderBoard(){if(mode!=="board")return;const f=$("field");
   const done=[];
   for(const g of [1,2,3]){const p=lanes["g"+g]||null,pr=p||{},tot=Math.max(1,+pr.total||cur.length),idx=Math.min(+pr.idx||0,tot),st=String(pr.st||"");
     if(st==="run"&&!seen[g])seen[g]=Date.now();if(st!=="run"&&st!=="done")seen[g]=0;
-    $("tok"+g).style.left="calc("+(idx/tot*100)+"% - "+(idx/tot*58)+"px)";
+    $("tok"+g).style.left="calc((100% - var(--tk)) * "+(idx/tot).toFixed(4)+")";
     let t="--:--.-",s=p?"출발 대기":"연결 대기";
     if(st==="count")s="카운트다운";
     if(st==="run"){t=seen[g]?fmt(Date.now()-seen[g]):"달리는 중";s=(idx+1)+"번째 주자 / "+tot}
@@ -213,6 +215,10 @@ setInterval(renderBoard,200);
 $("bgo").onclick=()=>{if(!fb||!online){$("bnote").textContent="실시간 연결이 없어요. 각 노트북의 [출발] 버튼으로 동시에 시작하세요.";return}for(const g of [1,2,3])seen[g]=0;sendCtrl("go").catch(()=>{$("bnote").textContent="출발 신호를 보내지 못했어요. 각 노트북의 [출발] 버튼을 쓰세요."})};
 let barm=false;$("breset").onclick=()=>{if(!barm){barm=true;$("breset").textContent="한 번 더 누르면 초기화";setTimeout(()=>{barm=false;$("breset").textContent="초기화"},2500);return}barm=false;$("breset").textContent="초기화";for(const g of [1,2,3])seen[g]=0;if(fb)sendCtrl("reset").catch(()=>{})};
 $("bhome").onclick=()=>view("home");
+/* ---------- 전체화면 ---------- */
+function fsToggle(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+document.querySelectorAll(".fsb").forEach(b=>{if(!document.fullscreenEnabled)b.hidden=true;b.onclick=fsToggle});
+document.addEventListener("fullscreenchange",()=>{const t=document.fullscreenElement?"전체화면 끄기":"전체화면";document.querySelectorAll(".fsb").forEach(b=>b.textContent=t);if(mode==="lane"&&L.st==="run")$("typ").focus()});
 
 /* ---------- 실시간 연결(Firebase 실시간 DB, 대회 코드가 있을 때만) ---------- */
 const FB={apiKey:"AIzaSyCXNr_vRO-PaZMEuiFYdLzqNqTKRef3Yf4",authDomain:"chongsangojapan.firebaseapp.com",databaseURL:"https://chongsangojapan-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"chongsangojapan",appId:"1:318409475372:web:f784ed0bd9cc44f5c89889"};
