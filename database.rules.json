@@ -384,6 +384,68 @@
           }
         }
       }
+    },
+    "typing": {
+      "r": {
+        "$room": {
+          ".read": "$room.matches(/^[a-z0-9]{4,20}$/)",
+          "lanes": {
+            "$g": {
+              ".write": "$room.matches(/^[a-z0-9]{4,20}$/) && ($g === 'g1' || $g === 'g2' || $g === 'g3')",
+              ".validate": "newData.hasChildren(['st', 'idx', 'total', 'at'])",
+              "st": {
+                ".validate": "newData.val() === 'ready' || newData.val() === 'count' || newData.val() === 'run' || newData.val() === 'done'"
+              },
+              "idx": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+              },
+              "total": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+              },
+              "ms": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 86400000"
+              },
+              "tx": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              },
+              "ty": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              },
+              "cp": {
+                ".validate": "newData.isBoolean()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "ctrl": {
+            ".write": "$room.matches(/^[a-z0-9]{4,20}$/)",
+            ".validate": "newData.hasChildren(['cmd', 'id', 'at'])",
+            "cmd": {
+              ".validate": "newData.val() === 'go' || newData.val() === 'reset'"
+            },
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "list": {
+              ".validate": "newData.isString() && newData.val().length <= 30000"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
