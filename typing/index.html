@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lbar{height:clamp(12px,1.6vh,22px);background:var(--line)}.lbar i{display:block;height:100%;width:0;background:var(--track);transition:width .35s}
 .lbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vh,40px) clamp(16px,4vw,72px);gap:clamp(14px,2.6vh,34px);width:100%;margin:auto}
 .who{font-size:clamp(18px,min(1.8vw,3.4vh),34px);color:var(--mute);font-weight:700}
-.target{font-size:clamp(30px,min(5.4vw,9.5vh),110px);font-weight:700;line-height:1.35;letter-spacing:.01em;word-break:keep-all}
+.target{font-size:clamp(30px,min(5.4vw,9.5vh),110px);font-weight:700;line-height:1.35;letter-spacing:.01em;white-space:nowrap}
 .target .ok{color:var(--ok)}.target .bad{color:#fff;background:var(--bad);border-radius:4px}.target .now{border-bottom:max(4px,.07em) solid var(--track)}
 #typ{width:100%;font:700 clamp(24px,min(4vw,7vh),80px)/1.3 "Noto Sans KR",sans-serif;padding:.35em .5em;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
 #typ.shake{animation:sh .35s;border-color:var(--bad)}
@@ -122,7 +122,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stat .s{font-size:clamp(15px,min(1.3vw,2.4vh),28px);color:var(--mute);white-space:nowrap}
 .live{grid-column:1/-1;background:var(--bg);border-radius:14px;padding:clamp(6px,1vh,14px) clamp(14px,1.2vw,24px);min-height:3.2em;display:flex;flex-direction:column;gap:2px}
 .live .lw{font-size:clamp(14px,min(1.2vw,2.2vh),26px);color:var(--mute)}
-.live .lt{font-size:clamp(22px,min(3.2vw,5.4vh),72px);font-weight:700;line-height:1.35;word-break:keep-all}
+.live .lt{font-size:clamp(22px,min(3.2vw,5.4vh),72px);font-weight:700;line-height:1.35;white-space:nowrap}
 .live .lt .ok{color:var(--ok)}.live .lt .bad{color:#fff;background:var(--bad);border-radius:4px}.live .lt .now{border-bottom:max(4px,.07em) solid var(--track)}.live .lt .rest{color:var(--mute)}
 .live .lt .extra{color:#fff;background:var(--bad);border-radius:4px}
 .medal{display:inline-block;margin-left:.4em;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.6em;vertical-align:middle}
@@ -163,18 +163,18 @@ document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>setN(nOk()+(+b.dataset
 
 let mode="home",G=0,fb=null,online=false,everOn=false,pubG=0,odOn={},ctrlSeen,skew=0;
 const L={st:"ready",idx:0,t0:0,ms:0,comp:false,timer:0};nready=true;showN();
-function view(v){mode=v;$("vHome").classList.toggle("on",v==="home");$("vLane").classList.toggle("on",v==="lane");$("vBoard").classList.toggle("on",v==="board");pub()}
+function view(v){mode=v;$("vHome").classList.toggle("on",v==="home");$("vLane").classList.toggle("on",v==="lane");$("vBoard").classList.toggle("on",v==="board");pub();requestAnimationFrame(refit)}
 document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(g===0){view("board");renderBoard()}else{G=g;openLane()}});
 
 /* ---------- 레인 ---------- */
 function openLane(){$("lname").textContent=GN[G]+" 레인";$("lhead").style.background=GC[G];$("lhead").style.color=G===2?"#1a1300":"#fff";resetLane();view("lane")}
-function resetLane(){clearInterval(L.timer);Object.assign(L,{st:"ready",idx:0,t0:0,ms:0});cur=eff();$("typ").value="";$("typ").disabled=true;$("ltime").textContent="00:00.0";$("lwho").textContent="출발 신호를 기다리는 중";$("target").textContent="중계판의 출발 신호나 아래 [출발] 버튼으로 시작합니다.";$("hint").textContent="문장을 끝까지 정확히 치고 Enter → 다음 주자 교대";$("cd").classList.remove("on");$("lreset").textContent="처음부터";laneUI();pub()}
+function resetLane(){clearInterval(L.timer);Object.assign(L,{st:"ready",idx:0,t0:0,ms:0});cur=eff();$("typ").value="";$("typ").disabled=true;$("ltime").textContent="00:00.0";$("lwho").textContent="출발 신호를 기다리는 중";$("target").textContent="중계판의 출발 신호나 아래 [출발] 버튼으로 시작합니다.";$("hint").textContent="문장을 끝까지 정확히 치고 Enter → 다음 주자 교대";$("cd").classList.remove("on");$("lreset").textContent="처음부터";laneUI();fitLane();pub()}
 function laneUI(){$("lrun").textContent=Math.min(L.idx+(L.st==="run"?1:0),cur.length)+" / "+cur.length;$("lbar").style.width=(L.idx/cur.length*100)+"%"}
 function countdown(){if(L.st==="run"||L.st==="count")return;L.st="count";pub();let n=3;$("cd").classList.add("on");$("cdp").textContent=GN[G]+" 첫 번째 주자 준비!";$("cdn").textContent=n;
   const iv=setInterval(()=>{n--;if(n>0){$("cdn").textContent=n}else{clearInterval(iv);$("cdn").textContent="출발!";setTimeout(()=>$("cd").classList.remove("on"),500);startRun()}},1000)}
 function startRun(){L.st="run";L.idx=0;L.t0=performance.now();$("typ").disabled=false;$("typ").value="";$("typ").focus();showTarget();clearInterval(L.timer);L.timer=setInterval(()=>{$("ltime").textContent=fmt(performance.now()-L.t0)},100);pub()}
 function showTarget(){const t=cur[L.idx]||"",v=$("typ").value;$("lwho").textContent=(L.idx+1)+"번째 주자";
-  const box=$("target");box.textContent="";[...t].forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;if(i<v.length){const last=i===v.length-1&&L.comp;s.className=last?"now":(v[i]===ch?"ok":"bad")}else if(i===v.length)s.className="now";box.appendChild(s)});laneUI()}
+  const box=$("target");box.textContent="";[...t].forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;if(i<v.length){const last=i===v.length-1&&L.comp;s.className=last?"now":(v[i]===ch?"ok":"bad")}else if(i===v.length)s.className="now";box.appendChild(s)});laneUI();fitLane()}
 $("typ").addEventListener("compositionstart",()=>{L.comp=true});
 $("typ").addEventListener("compositionend",()=>{L.comp=false;showTarget();pub()});
 $("typ").addEventListener("input",()=>{if(L.st==="run"){showTarget();pub()}});
@@ -185,11 +185,23 @@ function check(){const v=$("typ").value.replace(/\s+$/,""),t=cur[L.idx];
   if(v===t){L.idx++;$("typ").value="";if(L.idx>=cur.length){finish();return}$("hint").textContent="좋아요! "+(L.idx+1)+"번째 주자 교대!";showTarget();pub()}
   else{const i=[...t].findIndex((c,k)=>v[k]!==c);$("typ").classList.remove("shake");void $("typ").offsetWidth;$("typ").classList.add("shake");$("hint").textContent=(i<0?(v.length>[...t].length?"문장보다 글자가 더 들어갔어요":"아직 덜 쳤어요"):(i+1)+"번째 글자부터 다시 확인")+" — 고치고 Enter";showTarget()}}
 $("typ").addEventListener("animationend",()=>$("typ").classList.remove("shake"));
-function finish(){clearInterval(L.timer);L.ms=performance.now()-L.t0;L.st="done";$("ltime").textContent=fmt(L.ms);$("typ").disabled=true;laneUI();$("lwho").textContent="완주!";$("target").textContent=GN[G]+" 완주 기록 "+fmt(L.ms);$("hint").textContent="";$("cd").classList.add("on");$("cdn").textContent="완주!";$("cdp").textContent=GN[G]+" 기록 "+fmt(L.ms);pub()}
+function finish(){clearInterval(L.timer);L.ms=performance.now()-L.t0;L.st="done";$("ltime").textContent=fmt(L.ms);$("typ").disabled=true;laneUI();$("lwho").textContent="완주!";$("target").textContent=GN[G]+" 완주 기록 "+fmt(L.ms);$("hint").textContent="";$("cd").classList.add("on");$("cdn").textContent="완주!";$("cdp").textContent=GN[G]+" 기록 "+fmt(L.ms);fitLane();pub()}
 $("lgo").onclick=()=>countdown();
 let armed=false;$("lreset").onclick=()=>{if(L.st==="ready")return;if(!armed){armed=true;$("lreset").textContent="한 번 더 누르면 초기화";setTimeout(()=>{armed=false;$("lreset").textContent="처음부터"},2500);return}armed=false;resetLane()};
 $("cd").onclick=()=>{if(L.st==="done")$("cd").classList.remove("on")};
 $("lhome").onclick=()=>{resetLane();view("home")};
+
+/* ---------- 한 줄 맞춤: 문장이 길면 글자를 줄여 줄바꿈 없이 ---------- */
+function textW(el){const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width}
+function fitLane(){const t=$("target"),inp=$("typ");t.style.fontSize="";inp.style.fontSize="";const w=t.clientWidth;if(!w)return;
+  const base=parseFloat(getComputedStyle(t).fontSize),em=textW(t)/base;if(!em)return;
+  if(em*base>w)t.style.fontSize=Math.max(16,Math.floor(w/em*0.98))+"px";
+  const cs=getComputedStyle(inp),ib=parseFloat(cs.fontSize),iw=inp.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  if(L.st==="run"&&iw>0&&em*ib>iw*0.97)inp.style.fontSize=Math.max(16,Math.floor(iw*0.97/em))+"px"}
+function fitLive(g){const el=$("lt"+g);if(!el)return;el.style.fontSize="";const w=el.clientWidth;if(!w)return;const tw=textW(el);
+  if(tw>w){const b=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=Math.max(14,Math.floor(b*w/tw*0.98))+"px"}}
+function refit(){if(mode==="lane")fitLane();if(mode==="board")for(const g of [1,2,3])fitLive(g)}
+addEventListener("resize",refit);if(document.fonts)document.fonts.ready.then(refit).catch(()=>{});
 
 /* ---------- 중계판 ---------- */
 const seen={},liveKey={};let lanes={};
@@ -209,7 +221,7 @@ function renderBoard(){if(mode!=="board")return;const f=$("field");
       if(st==="run"&&tx){$("lw"+g).textContent=(idx+1)+"번째 주자가 치는 중";const a=[...tx],b=[...ty];
         a.forEach((ch,i)=>{const sp=document.createElement("span");sp.textContent=ch;if(i<b.length){sp.className=(i===b.length-1&&cp)?"now":(b[i]===ch?"ok":"bad")}else{sp.className=i===b.length?"now rest":"rest"}box.appendChild(sp)});
         if(b.length>a.length){const ex=document.createElement("span");ex.className="extra";ex.textContent=b.slice(a.length).join("");box.appendChild(ex)}}
-      else{$("lw"+g).textContent="입력 화면";box.textContent=st==="done"?"완주!":st==="count"?"출발 준비…":p?"출발 신호를 기다리는 중":"노트북이 아직 연결되지 않았어요"}}}
+      else{$("lw"+g).textContent="입력 화면";box.textContent=st==="done"?"완주!":st==="count"?"출발 준비…":p?"출발 신호를 기다리는 중":"노트북이 아직 연결되지 않았어요"}fitLive(g)}}
   done.sort((a,b)=>a[1]-b[1]).forEach(([g],i)=>{const m=document.createElement("span");m.className="medal";m.textContent=(i+1)+"위";$("bt"+g).appendChild(m)})}
 setInterval(renderBoard,200);
 $("bgo").onclick=()=>{if(!fb||!online){$("bnote").textContent="실시간 연결이 없어요. 각 노트북의 [출발] 버튼으로 동시에 시작하세요.";return}for(const g of [1,2,3])seen[g]=0;sendCtrl("go").catch(()=>{$("bnote").textContent="출발 신호를 보내지 못했어요. 각 노트북의 [출발] 버튼을 쓰세요."})};
