@@ -414,6 +414,15 @@
               "cp": {
                 ".validate": "newData.isBoolean()"
               },
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "nx": {
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              },
+              "rc": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+              },
               "at": {
                 ".validate": "newData.isNumber() && newData.val() === now"
               },
@@ -433,6 +442,56 @@
             },
             "list": {
               ".validate": "newData.isString() && newData.val().length <= 30000"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "roster": {
+            ".write": "$room.matches(/^[a-z0-9]{4,20}$/)",
+            ".validate": "newData.hasChildren(['at'])",
+            "g1": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "g2": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "g3": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "lineup": {
+            "$g": {
+              ".write": "$room.matches(/^[a-z0-9]{4,20}$/) && ($g === 'g1' || $g === 'g2' || $g === 'g3')",
+              ".validate": "newData.hasChildren(['run', 'rest', 'at'])",
+              "run": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "rest": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "cfg": {
+            ".write": "$room.matches(/^[a-z0-9]{4,20}$/)",
+            ".validate": "newData.hasChildren(['n', 'at'])",
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
             },
             "at": {
               ".validate": "newData.isNumber() && newData.val() === now"

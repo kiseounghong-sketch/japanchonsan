@@ -57,6 +57,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="nset"><label for="nH">이번 경기 주자 수</label><div class="nbox"><button class="nb" data-d="-1" aria-label="한 명 줄이기">−</button><input id="nH" type="number" inputmode="numeric" min="1"><button class="nb" data-d="1" aria-label="한 명 늘리기">+</button></div><span class="nhint" id="nHint"></span></div>
   <div class="nset"><label for="rc">대회 코드</label><input id="rc" class="rc" autocomplete="off" spellcheck="false" maxlength="20" placeholder="예: cs1228"><button id="rcGo">연결</button><span class="nhint" id="rcHint">노트북 4대 모두 같은 코드를 넣어요 (영문·숫자 4~20자)</span></div>
   <span class="conn" id="connHome">실시간 연결 확인 중…</span>
+  <details class="sets" id="rosterBox">
+    <summary>학생 명단 넣기·고치기 (<span id="rcnt">아직 없음</span>)</summary>
+    <p>학년마다 한 줄씩 「1학년: 이름, 이름, …」처럼 이름만 적어요. 적은 순서가 처음 달리는 순서가 되고, 순서 바꾸기와 쉬는 사람 빼기는 각 학년 레인 화면의 [달리는 순서]에서 합니다. 같은 대회 코드로 연결한 기기에는 자동으로 전달돼요.</p>
+    <textarea id="rosterT" spellcheck="false" style="min-height:150px" placeholder="1학년: 김하나, 이두리, 박세찬&#10;2학년: …&#10;3학년: …"></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center"><button id="rosterSave">명단 저장</button><button id="rosterDel">명단 지우기</button><span class="nhint" id="rosterHint"></span></div>
+  </details>
   <details class="sets">
     <summary>문장 목록 보기·고치기 (<span id="cnt">18</span>개)</summary>
     <p>한 줄에 한 문장, 한 줄이 주자 한 명입니다. 주자 수를 줄이면 앞에서부터 쓰고 맨 마지막 문장은 항상 마지막 주자가 칩니다. 세 레인이 같은 문장·같은 주자 수여야 공정해요. 중계판에서 출발 신호를 보내면 중계판의 문장과 주자 수가 모든 레인에 함께 전달됩니다.</p>
@@ -73,17 +79,43 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lhead .k{font-size:clamp(15px,min(1.4vw,2.6vh),26px);opacity:.85}.lhead .v{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,min(4vw,7vh),76px);white-space:nowrap}
 .lbar{height:clamp(12px,1.6vh,22px);background:var(--line)}.lbar i{display:block;height:100%;width:0;background:var(--track);transition:width .35s}
 .lbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vh,40px) clamp(16px,4vw,72px);gap:clamp(14px,2.6vh,34px);width:100%;margin:auto}
-.who{font-size:clamp(18px,min(1.8vw,3.4vh),34px);color:var(--mute);font-weight:700}
+.who{font-size:clamp(18px,min(1.8vw,3.4vh),34px);color:var(--mute);font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em 1.4em}
+.who b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:1.9em;line-height:1.05;color:var(--ink);margin-left:.3em}
+.who .nx{margin-left:auto}.who .nx b{font-size:1.3em}
 .target{font-size:clamp(30px,min(5.4vw,9.5vh),110px);font-weight:700;line-height:1.35;letter-spacing:.01em;white-space:nowrap}
 .target .ok{color:var(--ok)}.target .bad{color:#fff;background:var(--bad);border-radius:4px}.target .now{border-bottom:max(4px,.07em) solid var(--track)}
 #typ{width:100%;font:700 clamp(24px,min(4vw,7vh),80px)/1.3 "Noto Sans KR",sans-serif;padding:.35em .5em;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
 #typ.shake{animation:sh .35s;border-color:var(--bad)}
 @keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.hint{color:var(--mute);font-size:clamp(16px,min(1.5vw,2.8vh),28px);min-height:1.6em}
+.hint{word-break:keep-all;color:var(--mute);font-size:clamp(16px,min(1.5vw,2.8vh),28px);min-height:1.6em}
 .lfoot{display:flex;gap:10px;padding:14px max(4vw,16px);border-top:2px solid var(--line);flex-wrap:wrap;align-items:center}
 .lfoot .grow{flex:1}
+#lorder:not(:disabled){background:var(--ink);color:var(--bg)}#lorder:disabled{opacity:.45;cursor:default}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:5;text-align:center;padding:20px}
-.over.on{display:flex}.over .disp{font-size:clamp(90px,18vw,220px)}.over p{font-size:24px;margin:8px 0 0}
+.over.on{display:flex}.over .disp{font-size:clamp(90px,18vw,220px)}.over p{font-size:clamp(24px,3vw,56px);margin:8px 0 0;font-weight:700}
+/* 달리는 순서 정하기 */
+.lu{position:fixed;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column;overflow:auto}.lu[hidden]{display:none}
+.luh{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:14px max(4vw,16px);color:#fff}
+.luh .disp{font-size:clamp(28px,min(3.6vw,6vh),64px)}
+.luh button{margin-left:auto;font-size:clamp(17px,1.3vw,24px);padding:10px 24px}
+.lus{font-weight:700;font-size:clamp(16px,1.3vw,24px);padding:6px 16px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.lus.ok{box-shadow:inset 0 0 0 3px var(--ok)}.lus.ok::before{content:"✓ ";color:var(--ok)}.lus.warn{box-shadow:inset 0 0 0 3px var(--bad)}.lus.warn::before{content:"! ";color:var(--bad)}
+.lub{padding:clamp(12px,2vh,24px) max(4vw,16px);display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px)}
+.lutip{margin:0;color:var(--mute);font-size:clamp(15px,1.2vw,22px)}
+.lug{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,15vw,280px),1fr));gap:clamp(8px,1vw,14px);min-height:60px}
+.luc{display:flex;align-items:center;gap:10px;min-height:clamp(52px,7vh,84px);padding:6px 6px 6px 8px;border-radius:14px;border:2px solid var(--ink);background:var(--panel);cursor:grab;user-select:none;font-weight:700;font-size:clamp(18px,1.6vw,32px)}
+.luc .no{flex:none;min-width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:10px;background:var(--gc);color:var(--gt);font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:.9em;padding:0 .3em}
+.luc .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.luc .x{flex:none;min-height:40px;min-width:40px;padding:0;border-width:0;background:transparent;color:var(--mute);font-size:.8em}.luc .x:hover{color:var(--bad)}
+.luc.sel{outline:4px solid var(--track);outline-offset:2px;background:var(--bg)}
+.luc.over{border-style:dashed;border-color:var(--track);background:color-mix(in srgb,var(--track) 14%,var(--bg))}
+.luc.drag{opacity:.45}
+.luc.wait{color:var(--mute);border-color:var(--line)}.luc.wait .no{background:var(--line);color:var(--ink);font:700 .62em "Noto Sans KR",sans-serif}
+.luc.ghost{border-style:dashed;border-color:var(--mute);cursor:default;color:var(--mute);background:transparent}.luc .again{flex:none;font-size:.6em;font-weight:400;padding-right:8px}
+.lutools{display:flex;gap:10px;flex-wrap:wrap}
+.lurh{font-size:clamp(20px,1.6vw,30px)}.lurh small{font:400 .6em "Noto Sans KR",sans-serif;color:var(--mute);margin-left:.6em}
+.lur{display:flex;gap:10px;flex-wrap:wrap;min-height:64px;padding:10px;border-radius:14px;border:2px dashed var(--line)}
+.lurc{font-size:clamp(17px,1.4vw,28px);cursor:grab}.lunone{color:var(--mute);align-self:center}
 </style>
 <section class="lane" id="vLane">
   <div class="lhead" id="lhead">
@@ -98,9 +130,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="hint" id="hint">문장을 끝까지 정확히 치고 Enter → 다음 주자 교대</div>
   </div>
   <div class="lfoot">
-    <button id="lgo">출발</button><button id="lreset">처음부터</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lfull" class="fsb">전체화면</button><button id="lhome">레인 바꾸기</button>
+    <button id="lgo">출발</button><button id="lreset">처음부터</button><button id="lorder">달리는 순서</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lfull" class="fsb">전체화면</button><button id="lhome">레인 바꾸기</button>
   </div>
   <div class="over" id="cd"><span class="disp" id="cdn">3</span><p id="cdp"></p></div>
+  <div class="lu" id="lu" hidden>
+    <div class="luh" id="luh"><span class="disp" id="lut">달리는 순서</span><span class="lus" id="lus"></span><button id="luDone">순서 정하기 끝</button></div>
+    <div class="lub">
+      <p class="lutip" id="lutip"></p>
+      <div class="lug" id="lug"></div>
+      <div class="lutools"><button id="luShuffle">무작위로 섞기</button><button id="luOrig">처음 순서로</button><button id="luClear">모두 빼고 하나씩 고르기</button></div>
+      <h2 class="lurh">쉬는 사람<small>이름을 누르면 맨 뒤 순서로 들어가요</small></h2>
+      <div class="lur" id="lur"></div>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -121,7 +163,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stat .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,min(3.3vw,6vh),80px);white-space:nowrap}
 .stat .s{font-size:clamp(15px,min(1.3vw,2.4vh),28px);color:var(--mute);white-space:nowrap}
 .live{grid-column:1/-1;background:var(--bg);border-radius:14px;padding:clamp(6px,1vh,14px) clamp(14px,1.2vw,24px);min-height:3.2em;display:flex;flex-direction:column;gap:2px}
-.live .lw{font-size:clamp(14px,min(1.2vw,2.2vh),26px);color:var(--mute)}
+.live .lw{font-size:clamp(14px,min(1.2vw,2.2vh),26px);color:var(--mute)}.live .lw b{color:var(--ink);font-weight:900}
 .live .lt{font-size:clamp(22px,min(3.2vw,5.4vh),72px);font-weight:700;line-height:1.35;white-space:nowrap}
 .live .lt .ok{color:var(--ok)}.live .lt .bad{color:#fff;background:var(--bad);border-radius:4px}.live .lt .now{border-bottom:max(4px,.07em) solid var(--track)}.live .lt .rest{color:var(--mute)}
 .live .lt .extra{color:#fff;background:var(--bad);border-radius:4px}
@@ -142,7 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script>
 {
 const DEF=["신나는 겨울방학이다. 할렐야루!", "덕의제 끝나고 눈 떠 보니 타자대회 와졌어.", "방학식까지 D-2 ㅇㅅㅇ 조금만 버티자 ^^7", "윗글의 서술상 특징으로 가장 적절한 것은?", "Practice makes perfect.", "함수 f(x)의 최댓값과 최솟값의 합을 구하시오.", "미토콘드리아는 세포 호흡으로 에너지를 만드는 세포 소기관이다.", "세종대왕은 1443년에 훈민정음을 창제하였다.", "수요가 증가하면, 균형 가격은 상승하고 균형 거래량은 증가한다.", "정답은 3번인데... 왜 나는 4번을 골랐을까?", "시험 끝나고 채점하면, 꼭 아는 문제를 틀린다.", "시험 전날 밤, 책상 정리만 세 시간 했다. 아, 줴줴이야~", "나는바보다나는바보다나는바보다나는바보다", "지금도 충분히 잘하고 있어. 괜찮아, 넌 잘될 거야.", "타자왕 등극 o(>ㅁ<)o 끼얏호~!", "크리스마스는 지났는데, 산타는 끝내 안 왔다 ㅠㅠ", "새해 목표: 타자 500타, 그리고 진짜 공부!", "2026년 마지막 월요일, 이어달리기 완주! ㅋㅋ루삥뽕", "간장 공장 공장장은 강 공장장이고, 된장 공장 공장장은 장 공장장이다.", "경찰청 철창살은 외철창살이냐, 쌍철창살이냐?", "선생님 \"사랑해요\" -_-;; 아니, 진짜로요!", "넘어져도 괜찮아. 다시 일어나, 일어나! 조금씩 해도 괜찮아, 함께라면."];
-const $=id=>document.getElementById(id);let nready=false;
+const $=id=>document.getElementById(id);let nready=false,rosterReady=false;
 const GN={1:"1학년",2:"2학년",3:"3학년"},GC={1:"var(--g1)",2:"var(--g2)",3:"var(--g3)"};
 let list=DEF.slice();
 try{const s=JSON.parse(localStorage.getItem("relayList")||"null");if(Array.isArray(s)&&s.length)list=s.map(String)}catch(e){}
@@ -156,24 +198,95 @@ let N=17;try{const v=parseInt(localStorage.getItem("relayN")||"",10);if(v)N=v}ca
 const nOk=()=>Math.max(1,Math.min(N||list.length,list.length));
 const eff=()=>{const n=nOk();return n>=list.length?list.slice():list.slice(0,n-1).concat(list[list.length-1])};
 let cur=eff();
-function showN(){const n=nOk();$("nH").value=n;$("nH").max=list.length;$("nHint").textContent=n>=list.length?"문장 "+list.length+"개 모두 사용":"1~"+(n-1)+"번 문장 + 마지막 문장(마지막 주자)";$("nBoard").textContent="주자 "+n+"명";if(L.st==="ready")cur=eff()}
+function showN(){const n=nOk();$("nH").value=n;$("nH").max=list.length;$("nHint").textContent=n>=list.length?"문장 "+list.length+"개 모두 사용":"1~"+(n-1)+"번 문장 + 마지막 문장(마지막 주자)";$("nBoard").textContent="주자 "+n+"명";if(L.st==="ready"){cur=eff();if(rosterReady)readyShow()}}
 function setN(v){N=Math.max(1,Math.min(parseInt(v,10)||list.length,list.length));try{localStorage.setItem("relayN",String(N))}catch(e){}showN()}
-$("nH").addEventListener("change",e=>setN(e.target.value));
-document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>setN(nOk()+(+b.dataset.d)));
+$("nH").addEventListener("change",e=>{setN(e.target.value);syncN()});
+document.querySelectorAll(".nb").forEach(b=>b.onclick=()=>{setN(nOk()+(+b.dataset.d));syncN()});
 
 let mode="home",G=0,fb=null,online=false,everOn=false,pubG=0,odOn={},ctrlSeen,skew=0;
 const L={st:"ready",idx:0,t0:0,ms:0,comp:false,timer:0};nready=true;showN();
 function view(v){mode=v;$("vHome").classList.toggle("on",v==="home");$("vLane").classList.toggle("on",v==="lane");$("vBoard").classList.toggle("on",v==="board");pub();requestAnimationFrame(refit)}
 document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(g===0){view("board");renderBoard()}else{G=g;openLane()}});
 
+/* ---------- 학생 명단 · 달리는 순서 ---------- */
+let syncRoster=()=>{},syncLineup=()=>{},syncN=()=>{},syncClear=()=>{};
+const nowS=()=>Date.now()+(typeof skew==="number"?skew:0);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const names=t=>{const o=[];for(const x of String(t||"").split(/[\s,，、;]+/)){const v=x.trim().slice(0,20);if(v&&!/^[\d.()]+$/.test(v)&&!o.includes(v))o.push(v)}return o};
+let roster={1:[],2:[],3:[],at:0},lineup={};
+try{const r=JSON.parse(localStorage.getItem("relayRoster")||"null");if(r)roster={1:names([].concat(r[1]||[]).join("\n")),2:names([].concat(r[2]||[]).join("\n")),3:names([].concat(r[3]||[]).join("\n")),at:+r.at||0};
+  const q=JSON.parse(localStorage.getItem("relayLineup")||"null");if(q)for(const g of [1,2,3])if(q[g])lineup[g]={run:names([].concat(q[g].run||[]).join("\n")),rest:names([].concat(q[g].rest||[]).join("\n")),at:+q[g].at||0}}catch(e){}
+function keep(){try{localStorage.setItem("relayRoster",JSON.stringify(roster));localStorage.setItem("relayLineup",JSON.stringify(lineup))}catch(e){}}
+/* 그 학년의 순서: 명단에 있는 사람만, 새로 생긴 사람은 맨 뒤에. 명단이 아직 없으면 저장된 순서는 건드리지 않음 */
+function lu(g){const R=roster[g]||[],l=lineup[g]||(lineup[g]={run:[],rest:[],at:0});if(!R.length)return{run:[],rest:[],at:l.at};
+  l.run=l.run.filter((n,i,a)=>R.includes(n)&&a.indexOf(n)===i);l.rest=l.rest.filter((n,i,a)=>R.includes(n)&&!l.run.includes(n)&&a.indexOf(n)===i);
+  for(const n of R)if(!l.run.includes(n)&&!l.rest.includes(n))l.run.push(n);return l}
+const runner=i=>{const l=G?lu(G).run:[];return l.length?l[i%l.length]:""};
+function who3(){const l=G?lu(G).run:[];if(!l.length)return{nm:"",nx:"",rc:0};const run=L.st==="run";return{nm:L.st==="done"?"":runner(run?L.idx:0).slice(0,40),nx:run&&L.idx+1<cur.length?runner(L.idx+1).slice(0,40):"",rc:l.length}}
+function setWho(label,name,next){const w=$("lwho");w.textContent="";const a=el("span","",label);if(name)a.append(el("b","",name));w.append(a);if(next){const n=el("span","nx","다음 주자");n.append(el("b","",next));w.append(n)}}
+function readyShow(quiet){if(!G||L.st!=="ready")return;const l=lu(G),n=cur.length,k=l.run.length;$("lorder").disabled=false;
+  if(k){setWho("출발 신호를 기다리는 중 · 첫 주자",l.run[0]);$("hint").textContent="달리는 순서 "+k+"명: "+l.run.join(" → ")+(k!==n?" — 주자 수("+n+"명)와 달라요. [달리는 순서]에서 맞춰 주세요.":"")}
+  else{setWho("출발 신호를 기다리는 중");$("hint").textContent="문장을 끝까지 정확히 치고 Enter → 다음 주자 교대"}
+  if(luOpen())luDraw();if(!quiet){laneUI();pub()}}
+
+/* 명단 넣기(처음 화면) */
+function rosterText(){return [1,2,3].filter(g=>roster[g].length).map(g=>g+"학년: "+roster[g].join(", ")).join("\n")}
+function parseRoster(t){const r={1:[],2:[],3:[]};let g=0,any=false;
+  for(let line of String(t).split("\n")){const m=line.match(/^\s*([123])\s*학년\s*[:：\-]?/);if(m){g=+m[1];any=true;line=line.slice(m[0].length)}if(g)for(const n of names(line))if(!r[g].includes(n))r[g].push(n)}
+  return any?r:null}
+function rosterShow(){const c=[1,2,3].map(g=>roster[g].length);$("rcnt").textContent=c.some(Boolean)?c.map((n,i)=>(i+1)+"학년 "+n+"명").join(" · "):"아직 없음";if(document.activeElement!==$("rosterT"))$("rosterT").value=rosterText();readyShow()}
+$("rosterSave").onclick=()=>{const t=$("rosterT").value;if(!t.trim()){$("rosterHint").textContent="명단을 없애려면 [명단 지우기]를 눌러 주세요";return}
+  const r=parseRoster(t);if(!r){$("rosterHint").textContent="줄 앞에 「1학년:」처럼 학년을 적어 주세요";return}
+  roster={1:r[1],2:r[2],3:r[3],at:nowS()};keep();syncRoster();$("rosterT").blur();rosterShow();$("rosterHint").textContent="저장했어요"};
+function armBtn(id,label,fn){const b=$(id),t=b.textContent;let a=0;b.onclick=()=>{if(!a){a=1;b.textContent="한 번 더 누르면 "+label;setTimeout(()=>{a=0;b.textContent=t},2500);return}a=0;b.textContent=t;fn()}}
+armBtn("rosterDel","명단을 지워요",()=>{roster={1:[],2:[],3:[],at:0};lineup={};keep();syncClear();$("rosterT").value="";rosterShow();$("rosterHint").textContent="명단과 순서를 지웠어요"});
+
+/* 달리는 순서 정하기(레인 화면) */
+let luSel=-1,luDrag=null;
+const luOpen=()=>!$("lu").hidden;
+function luClose(){$("lu").hidden=true;luSel=-1;luDrag=null}
+$("lorder").onclick=()=>{if(L.st!=="ready")return;if(!roster[G].length){$("hint").textContent="학생 명단이 아직 없어요. 처음 화면의 [학생 명단 넣기·고치기]에서 먼저 넣어 주세요.";return}
+  $("lut").textContent=GN[G]+" 달리는 순서";$("luh").style.background=GC[G];$("luh").style.color=G===2?"#1a1300":"#fff";$("lu").style.setProperty("--gc",GC[G]);$("lu").style.setProperty("--gt",G===2?"#1a1300":"#fff");luSel=-1;$("lu").hidden=false;luDraw()};
+$("luDone").onclick=()=>{luClose();readyShow()};
+function luSave(){lu(G).at=nowS();keep();syncLineup(G);readyShow()}
+function luPick(i){if(luSel<0){luSel=i;luDraw()}else if(luSel===i){luSel=-1;luDraw()}else{const f=luSel;luSel=-1;luMove(f,i)}}
+function luMove(f,t){const l=lu(G),x=l.run.splice(f,1)[0];l.run.splice(t,0,x);luSave()}
+function luOut(i){const l=lu(G);l.rest.push(l.run.splice(i,1)[0]);luSel=-1;luSave()}
+function luIn(j,at){const l=lu(G),x=l.rest.splice(j,1)[0];at==null?l.run.push(x):l.run.splice(at,0,x);luSel=-1;luSave()}
+function luDropAt(i){const d=luDrag;luDrag=null;if(!d)return;if(d.from==="rest")luIn(d.i,i);else if(d.i!==i)luMove(d.i,i);else luDraw()}
+function luDraw(){const l=lu(G),n=cur.length,k=l.run.length,box=$("lug"),st=$("lus");
+  st.className="lus "+(k===n?"ok":"warn");
+  st.textContent=!k?"뛰는 사람이 없어요":k===n?"뛰는 사람 "+k+"명 · 주자 수와 딱 맞아요":k>n?"뛰는 사람 "+k+"명 · 주자는 "+n+"명 → "+(k-n)+"명을 ✕로 빼 주세요":"뛰는 사람 "+k+"명 · 주자는 "+n+"명 → 앞에서부터 "+(n-k)+"명이 한 번 더 뛰어요";
+  box.textContent="";
+  l.run.forEach((nm,i)=>{const c=el("div","luc"+(i>=n?" wait":"")+(i===luSel?" sel":""));c.draggable=true;c.tabIndex=0;c.setAttribute("role","button");c.dataset.i=i;
+    const x=el("button","x","✕");x.setAttribute("aria-label",nm+" 쉬는 사람으로 빼기");x.onclick=e=>{e.stopPropagation();luOut(i)};
+    c.append(el("span","no",i>=n?"대기":String(i+1)),el("span","nm",nm),x);
+    c.onclick=()=>luPick(i);c.onkeydown=e=>{if(e.target===c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();luPick(i)}};
+    c.ondragstart=e=>{luDrag={from:"run",i};try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",nm)}catch(_){}c.classList.add("drag")};
+    c.ondragend=()=>{if(luDrag){luDrag=null;luDraw()}};
+    c.ondragover=e=>{if(luDrag){e.preventDefault();c.classList.add("over")}};c.ondragleave=()=>c.classList.remove("over");
+    c.ondrop=e=>{e.preventDefault();e.stopPropagation();luDropAt(i)};box.append(c)});
+  if(k&&k<n)for(let i=k;i<n;i++){const c=el("div","luc ghost");c.append(el("span","no",String(i+1)),el("span","nm",l.run[i%k]),el("span","again","한 번 더"));box.append(c)}
+  const r=$("lur");r.textContent="";if(!l.rest.length)r.append(el("span","lunone","쉬는 사람이 없어요"));
+  l.rest.forEach((nm,j)=>{const b=el("button","lurc",nm);b.draggable=true;b.onclick=()=>luIn(j);
+    b.ondragstart=e=>{luDrag={from:"rest",i:j};try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",nm)}catch(_){}};b.ondragend=()=>{if(luDrag){luDrag=null;luDraw()}};r.append(b)});
+  $("lutip").textContent=luSel>=0?"「"+l.run[luSel]+"」 선택됨 — 옮길 자리에 있는 이름을 누르세요. 같은 이름을 다시 누르면 취소돼요.":!k?"아래 쉬는 사람에서 이름을 누르면 1번부터 차례로 들어가요.":"이름을 끌어다 놓거나, 이름을 누른 뒤 옮길 자리를 누르면 순서가 바뀌어요. ✕를 누르면 쉬는 사람으로 빠져요."}
+$("lug").ondragover=e=>{if(luDrag&&luDrag.from==="rest")e.preventDefault()};$("lug").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="rest")luIn(d.i)};
+$("lur").ondragover=e=>{if(luDrag&&luDrag.from==="run")e.preventDefault()};$("lur").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="run")luOut(d.i)};
+armBtn("luShuffle","섞어요",()=>{const l=lu(G),a=l.run;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}luSel=-1;luSave()});
+armBtn("luOrig","처음 순서로 돌려요",()=>{const l=lu(G);l.run=roster[G].slice();l.rest=[];luSel=-1;luSave()});
+armBtn("luClear","모두 빼요",()=>{const l=lu(G);l.rest=roster[G].slice();l.run=[];luSel=-1;luSave()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&luOpen()&&luSel>=0){luSel=-1;luDraw()}});
+rosterReady=true;rosterShow();
+
 /* ---------- 레인 ---------- */
 function openLane(){$("lname").textContent=GN[G]+" 레인";$("lhead").style.background=GC[G];$("lhead").style.color=G===2?"#1a1300":"#fff";resetLane();view("lane")}
-function resetLane(){clearInterval(L.timer);Object.assign(L,{st:"ready",idx:0,t0:0,ms:0});cur=eff();$("typ").value="";$("typ").disabled=true;$("ltime").textContent="00:00.0";$("lwho").textContent="출발 신호를 기다리는 중";$("target").textContent="중계판의 출발 신호나 아래 [출발] 버튼으로 시작합니다.";$("hint").textContent="문장을 끝까지 정확히 치고 Enter → 다음 주자 교대";$("cd").classList.remove("on");$("lreset").textContent="처음부터";laneUI();fitLane();pub()}
+function resetLane(){clearInterval(L.timer);Object.assign(L,{st:"ready",idx:0,t0:0,ms:0});cur=eff();$("typ").value="";$("typ").disabled=true;$("ltime").textContent="00:00.0";$("target").textContent="중계판의 출발 신호나 아래 [출발] 버튼으로 시작합니다.";readyShow(1);$("cd").classList.remove("on");$("lreset").textContent="처음부터";laneUI();fitLane();pub()}
 function laneUI(){$("lrun").textContent=Math.min(L.idx+(L.st==="run"?1:0),cur.length)+" / "+cur.length;$("lbar").style.width=(L.idx/cur.length*100)+"%"}
-function countdown(){if(L.st==="run"||L.st==="count")return;L.st="count";pub();let n=3;$("cd").classList.add("on");$("cdp").textContent=GN[G]+" 첫 번째 주자 준비!";$("cdn").textContent=n;
+function countdown(){if(L.st==="run"||L.st==="count")return;L.st="count";pub();let n=3;$("cd").classList.add("on");luClose();$("lorder").disabled=true;$("cdp").textContent=GN[G]+(runner(0)?" 첫 주자 "+runner(0):" 첫 번째 주자")+" 준비!";$("cdn").textContent=n;
   const iv=setInterval(()=>{n--;if(n>0){$("cdn").textContent=n}else{clearInterval(iv);$("cdn").textContent="출발!";setTimeout(()=>$("cd").classList.remove("on"),500);startRun()}},1000)}
-function startRun(){L.st="run";L.idx=0;L.t0=performance.now();$("typ").disabled=false;$("typ").value="";$("typ").focus();showTarget();clearInterval(L.timer);L.timer=setInterval(()=>{$("ltime").textContent=fmt(performance.now()-L.t0)},100);pub()}
-function showTarget(){const t=cur[L.idx]||"",v=$("typ").value;$("lwho").textContent=(L.idx+1)+"번째 주자";
+function startRun(){L.st="run";L.idx=0;L.t0=performance.now();$("hint").textContent="문장을 끝까지 정확히 치고 Enter → 다음 주자 교대";$("typ").disabled=false;$("typ").value="";$("typ").focus();showTarget();clearInterval(L.timer);L.timer=setInterval(()=>{$("ltime").textContent=fmt(performance.now()-L.t0)},100);pub()}
+function showTarget(){const t=cur[L.idx]||"",v=$("typ").value;const rn=runner(L.idx);rn?setWho((L.idx+1)+"번 주자",rn,L.idx+1<cur.length?runner(L.idx+1):""):setWho((L.idx+1)+"번째 주자");
   const box=$("target");box.textContent="";[...t].forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;if(i<v.length){const last=i===v.length-1&&L.comp;s.className=last?"now":(v[i]===ch?"ok":"bad")}else if(i===v.length)s.className="now";box.appendChild(s)});laneUI();fitLane()}
 $("typ").addEventListener("compositionstart",()=>{L.comp=true});
 $("typ").addEventListener("compositionend",()=>{L.comp=false;showTarget();pub()});
@@ -182,14 +295,14 @@ $("typ").addEventListener("input",()=>{if(L.st==="run"){showTarget();pub()}});
 $("typ").addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
 $("typ").addEventListener("keyup",e=>{if(e.key!=="Enter"||L.st!=="run")return;setTimeout(check,0)});
 function check(){const v=$("typ").value.replace(/\s+$/,""),t=cur[L.idx];
-  if(v===t){L.idx++;$("typ").value="";if(L.idx>=cur.length){finish();return}$("hint").textContent="좋아요! "+(L.idx+1)+"번째 주자 교대!";showTarget();pub()}
+  if(v===t){L.idx++;$("typ").value="";if(L.idx>=cur.length){finish();return}$("hint").textContent="좋아요! "+(runner(L.idx)?(L.idx+1)+"번 주자 "+runner(L.idx)+" 차례!":(L.idx+1)+"번째 주자 교대!");showTarget();pub()}
   else{const i=[...t].findIndex((c,k)=>v[k]!==c);$("typ").classList.remove("shake");void $("typ").offsetWidth;$("typ").classList.add("shake");$("hint").textContent=(i<0?(v.length>[...t].length?"문장보다 글자가 더 들어갔어요":"아직 덜 쳤어요"):(i+1)+"번째 글자부터 다시 확인")+" — 고치고 Enter";showTarget()}}
 $("typ").addEventListener("animationend",()=>$("typ").classList.remove("shake"));
-function finish(){clearInterval(L.timer);L.ms=performance.now()-L.t0;L.st="done";$("ltime").textContent=fmt(L.ms);$("typ").disabled=true;laneUI();$("lwho").textContent="완주!";$("target").textContent=GN[G]+" 완주 기록 "+fmt(L.ms);$("hint").textContent="";$("cd").classList.add("on");$("cdn").textContent="완주!";$("cdp").textContent=GN[G]+" 기록 "+fmt(L.ms);fitLane();pub()}
+function finish(){clearInterval(L.timer);L.ms=performance.now()-L.t0;L.st="done";$("ltime").textContent=fmt(L.ms);$("typ").disabled=true;laneUI();setWho("완주!");$("target").textContent=GN[G]+" 완주 기록 "+fmt(L.ms);$("hint").textContent="";$("cd").classList.add("on");$("cdn").textContent="완주!";$("cdp").textContent=GN[G]+" 기록 "+fmt(L.ms);fitLane();pub()}
 $("lgo").onclick=()=>countdown();
 let armed=false;$("lreset").onclick=()=>{if(L.st==="ready")return;if(!armed){armed=true;$("lreset").textContent="한 번 더 누르면 초기화";setTimeout(()=>{armed=false;$("lreset").textContent="처음부터"},2500);return}armed=false;resetLane()};
 $("cd").onclick=()=>{if(L.st==="done")$("cd").classList.remove("on")};
-$("lhome").onclick=()=>{resetLane();view("home")};
+$("lhome").onclick=()=>{luClose();resetLane();view("home")};
 
 /* ---------- 한 줄 맞춤: 문장이 길면 글자를 줄여 줄바꿈 없이 ---------- */
 function textW(el){const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width}
@@ -216,12 +329,12 @@ function renderBoard(){if(mode!=="board")return;const f=$("field");
     if(st==="run"){t=seen[g]?fmt(Date.now()-seen[g]):"달리는 중";s=(idx+1)+"번째 주자 / "+tot}
     if(st==="done"){t=fmt(+pr.ms||0);s="완주";done.push([g,+pr.ms||0])}
     $("bt"+g).textContent=t;$("bs"+g).textContent=s;
-    const tx=String(pr.tx||""),ty=String(pr.ty||""),cp=!!pr.cp,key=st+"|"+idx+"|"+tx+"|"+ty+"|"+cp;
+    const tx=String(pr.tx||""),ty=String(pr.ty||""),cp=!!pr.cp,nm=String(pr.nm||""),nx=String(pr.nx||""),rc=+pr.rc||0,key=[st,idx,tx,ty,cp,nm,nx,rc,tot].join("|");
     if(liveKey[g]!==key){liveKey[g]=key;const box=$("lt"+g);box.textContent="";
-      if(st==="run"&&tx){$("lw"+g).textContent=(idx+1)+"번째 주자가 치는 중";const a=[...tx],b=[...ty];
+      if(st==="run"&&tx){const lw=$("lw"+g);if(nm){lw.textContent=(idx+1)+"번 주자 ";lw.append(el("b","",nm)," 치는 중"+(nx?" · 다음 주자 "+nx:""))}else lw.textContent=(idx+1)+"번째 주자가 치는 중";const a=[...tx],b=[...ty];
         a.forEach((ch,i)=>{const sp=document.createElement("span");sp.textContent=ch;if(i<b.length){sp.className=(i===b.length-1&&cp)?"now":(b[i]===ch?"ok":"bad")}else{sp.className=i===b.length?"now rest":"rest"}box.appendChild(sp)});
         if(b.length>a.length){const ex=document.createElement("span");ex.className="extra";ex.textContent=b.slice(a.length).join("");box.appendChild(ex)}}
-      else{$("lw"+g).textContent="입력 화면";box.textContent=st==="done"?"완주!":st==="count"?"출발 준비…":p?"출발 신호를 기다리는 중":"노트북이 아직 연결되지 않았어요"}fitLive(g)}}
+      else{$("lw"+g).textContent="입력 화면";box.textContent=st==="done"?"완주!":st==="count"?"출발 준비…"+(nm?" 첫 주자 "+nm:""):p?(rc?"출발 대기 · 뛰는 사람 "+rc+"명 · 첫 주자 "+nm+(rc>tot?" · 주자 "+tot+"명보다 "+(rc-tot)+"명 많아요":rc<tot?" · "+(tot-rc)+"명이 한 번 더 뛰어요":""):"출발 신호를 기다리는 중"):"노트북이 아직 연결되지 않았어요"}fitLive(g)}}
   done.sort((a,b)=>a[1]-b[1]).forEach(([g],i)=>{const m=document.createElement("span");m.className="medal";m.textContent=(i+1)+"위";$("bt"+g).appendChild(m)})}
 setInterval(renderBoard,200);
 $("bgo").onclick=()=>{if(!fb||!online){$("bnote").textContent="실시간 연결이 없어요. 각 노트북의 [출발] 버튼으로 동시에 시작하세요.";return}for(const g of [1,2,3])seen[g]=0;sendCtrl("go").catch(()=>{$("bnote").textContent="출발 신호를 보내지 못했어요. 각 노트북의 [출발] 버튼을 쓰세요."})};
@@ -240,7 +353,7 @@ function setConn(t){$("connHome").textContent=t;$("connLane").textContent=t;$("b
 const lref=g=>fb.ref(fb.db,fb.base+"/lanes/g"+g);
 function pub(){if(!fb)return;
   if(mode==="lane"&&G){if(pubG&&pubG!==G)drop(pubG);pubG=G;const run=L.st==="run";
-    fb.set(lref(G),{st:L.st,idx:L.idx,total:cur.length,ms:Math.round(L.ms),tx:run?String(cur[L.idx]||"").slice(0,300):"",ty:run?$("typ").value.slice(0,300):"",cp:!!L.comp,at:fb.serverTimestamp()}).catch(e=>console.warn("레인 상태 저장 실패",e));
+    fb.set(lref(G),{st:L.st,idx:L.idx,total:cur.length,ms:Math.round(L.ms),tx:run?String(cur[L.idx]||"").slice(0,300):"",ty:run?$("typ").value.slice(0,300):"",cp:!!L.comp,...who3(),at:fb.serverTimestamp()}).catch(e=>console.warn("레인 상태 저장 실패",e));
     if(online&&!odOn[G]){odOn[G]=1;fb.onDisconnect(lref(G)).remove().catch(()=>{odOn[G]=0})}}
   else if(pubG)drop(pubG)}
 function drop(g){fb.onDisconnect(lref(g)).cancel().catch(()=>{});odOn[g]=0;fb.remove(lref(g)).catch(()=>{});if(pubG===g)pubG=0}
@@ -251,6 +364,11 @@ function onCtrl(v){if(!v||!v.id||v.id===ctrlSeen)return;ctrlSeen=v.id;
   if(v.cmd==="go"){let l=null;try{const x=JSON.parse(v.list||"null");if(Array.isArray(x))l=x.map(String).filter(Boolean)}catch(e){}
     if(L.st!=="ready")resetLane();if(l&&l.length)cur=l;laneUI();countdown()}
   else if(v.cmd==="reset")resetLane()}
+const rset=(p,v)=>fb.set(fb.ref(fb.db,fb.base+"/"+p),v).catch(e=>console.warn(p+" 저장 실패",e));
+syncRoster=()=>{if(fb)rset("roster",{g1:roster[1].join("\n"),g2:roster[2].join("\n"),g3:roster[3].join("\n"),at:fb.serverTimestamp()})};
+syncLineup=g=>{if(fb){const l=lu(g);rset("lineup/g"+g,{run:l.run.join("\n"),rest:l.rest.join("\n"),at:fb.serverTimestamp()})}};
+syncN=()=>{if(fb)rset("cfg",{n:nOk(),at:fb.serverTimestamp()})};
+syncClear=()=>{if(fb)for(const p of ["roster","lineup/g1","lineup/g2","lineup/g3"])fb.remove(fb.ref(fb.db,fb.base+"/"+p)).catch(()=>{})};
 async function connect(code){
   setConn("실시간 연결 중… (대회 코드 "+code+")");
   try{const[A,D]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-database.js")]);
@@ -265,6 +383,19 @@ async function connect(code){
     let first=true;
     D.onValue(D.ref(db,fb.base+"/ctrl"),s=>{const v=s.val();if(first){first=false;ctrlSeen=v&&v.id;return}onCtrl(v)});
     D.onValue(D.ref(db,fb.base+"/lanes"),s=>{lanes=s.val()||{};renderBoard()},e=>console.warn("중계판 읽기 실패",e));
+    /* 명단·순서·주자 수: 나중에 고친 쪽이 남는다 */
+    let r1=true,l1=true,c1=true;
+    D.onValue(D.ref(db,fb.base+"/roster"),s=>{const v=s.val(),f=r1;r1=false;
+      if(!v){if(f){if(roster[1].length+roster[2].length+roster[3].length)syncRoster()}else if(roster[1].length+roster[2].length+roster[3].length){roster={1:[],2:[],3:[],at:0};lineup={};keep();rosterShow()}return}
+      if((+v.at||0)>=roster.at){roster={1:names(v.g1),2:names(v.g2),3:names(v.g3),at:+v.at||0};keep();rosterShow()}else if(f)syncRoster()});
+    D.onValue(D.ref(db,fb.base+"/lineup"),s=>{const v=s.val()||{},f=l1;l1=false;let ch=false;
+      for(const g of [1,2,3]){const r=v["g"+g],me=lineup[g];
+        if(r&&(+r.at||0)>=((me&&me.at)||0)){const a=names(r.run),b=names(r.rest);if(!me||a.join()!==me.run.join()||b.join()!==me.rest.join())ch=true;lineup[g]={run:a,rest:b,at:+r.at||0}}
+        else if(f&&me&&me.at)syncLineup(g)}
+      keep();if(ch)readyShow()});
+    D.onValue(D.ref(db,fb.base+"/cfg"),s=>{const v=s.val(),f=c1;c1=false;
+      if(v&&+v.n){if(+v.n!==nOk()){N=+v.n;try{localStorage.setItem("relayN",String(N))}catch(e){}showN()}}
+      else if(f){try{if(localStorage.getItem("relayN"))syncN()}catch(e){}}});
   }catch(e){console.warn(e);fb=null;setConn("실시간 연결 실패 — 인터넷을 확인해 주세요. 노트북마다 따로 진행할 수 있어요")}}
 let code="";
 try{const q=new URLSearchParams(location.search),c=(q.get("c")||"").trim().toLowerCase();
