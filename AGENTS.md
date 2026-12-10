@@ -6,7 +6,7 @@
 |---|---|---|
 | `/` (index.html, teacher.html, sw.js 등) | 2026 청산고 일본 수학여행 (끝난 행사) | 요청 없으면 건드리지 않기 |
 | `/jeju/` | **가쓸신제** — 제주 캠프 학생용 앱 (2026. 11. 10.~13.) | 주 작업 대상 |
-| `/typing/` | 타자 이어달리기 — 꿈끼주간 타자대회 학년대항 계주 (2026. 12. 28.) | 한 파일(`typing/index.html`). 실시간 DB `typing/r/{대회코드}/…`, 규칙은 `database.rules.json`의 `"typing"` |
+| `/typing/` | 타자 이어달리기 — 꿈끼주간 타자대회 학년대항 계주 (2026. 12. 28.) | 한 파일(`typing/index.html`). 실시간 DB `typing/r/{대회코드}/…`, 규칙은 `database.rules.json`의 `"typing"`. **학생 명단은 저장소에 넣지 않음** — 처음 화면에서 붙여 넣으면 기기(localStorage)와 `typing/r/{대회코드}/roster`에만 저장되고, 학년별 달리는 순서는 `lineup/g1~g3`, 주자 수는 `cfg` |
 
 - 실제 주소: https://chongsangojapan.web.app/jeju/ (Firebase Hosting, 프로젝트 `chongsangojapan`)
 - 사용자: 인솔교사 1명 + 학생 6명, 휴대폰(카카오톡 단톡방 링크로 접속). 화면 글은 모두 한국어.
