@@ -1,0 +1,35 @@
+/* VOICE: 연애 예능 자막 — 지시 하나가 뜨는 순간이 한 방, 나머지는 조용한 메신저
+   IDEA: 조종자 폰의 대화창을 교실 칠판만 하게 키운 것. 방금 온 지시만 크고 진하게
+   COLOUR: 종이 #FDF3F6 · 잉크 #2A1730 · 라즈베리 #DE1F63(지시) · 노랑 #FFC83A(딱지 그림자) · 민트 #087A64(연결됨)
+   TYPE: 글은 기기 글꼴/Pretendard(메신저 느낌), 제목·번호·시계만 Bagel Fat One
+   LAYOUT: 왼쪽 정렬. 칠판 = 상태줄 / 말풍선 / 입력 중 표시, 폰 = 머리줄 / 대화 / 입력줄 / 지시 목록 */
+:root {
+  --paper: #FDF3F6;
+  --card: #FFFFFF;
+  --ink: #2A1730;
+  --muted: #775F7D;
+  --line: #EFD5DE;
+  --heart: #DE1F63;
+  --blush: #FFE1EA;
+  --sun: #FFC83A;
+  --mint: #087A64;
+  --ui: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --show: "Bagel Fat One", var(--ui);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ui);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
