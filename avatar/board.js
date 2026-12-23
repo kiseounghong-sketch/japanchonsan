@@ -98,7 +98,7 @@ function paint(freshKey) {
 function fit() {
   const el = thread.querySelector(".msg.now");
   if (!el || !thread.clientHeight) return;
-  const vh = innerHeight / 100;
+  const vh = $("unit").getBoundingClientRect().width / 100; // CSS의 --u 한 칸(px)
   const room = thread.clientHeight * (all.length > 1 ? 0.64 : 0.86) - 4 * vh;
   let lo = 4.2 * vh, hi = 13 * vh;
   el.style.transition = "none";
