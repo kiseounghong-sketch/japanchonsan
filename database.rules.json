@@ -446,6 +446,62 @@
           }
         }
       }
+    },
+    "avatar": {
+      "r": {
+        "$code": {
+          ".read": "$code.matches(/^[0-9]{4}$/)",
+          ".write": "$code.matches(/^[0-9]{4}$/) && !newData.exists()",
+          "meta": {
+            ".write": "$code.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['at', 'st'])",
+            "at": {
+              ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
+            },
+            "st": {
+              ".validate": "newData.val() === 'wait' || newData.val() === 'run' || newData.val() === 'done'"
+            },
+            "dur": {
+              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 900"
+            },
+            "end": {
+              ".validate": "newData.isNumber() && newData.val() > now - 60000 && newData.val() <= now + 960000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "ctrl": {
+            ".write": "$code.matches(/^[0-9]{4}$/) && root.child('avatar').child('r').child($code).child('meta').exists() && (!data.exists() || !newData.exists())",
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{12}$/)"
+          },
+          "m": {
+            "$id": {
+              ".write": "$code.matches(/^[0-9]{4}$/) && (!data.exists() || !newData.exists())",
+              ".validate": "newData.hasChildren(['t', 'at', 'by']) && newData.child('by').val() === root.child('avatar').child('r').child($code).child('ctrl').val() && root.child('avatar').child('r').child($code).child('meta').child('st').val() !== 'done'",
+              "t": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "by": {
+                ".validate": "newData.isString() && newData.val().length <= 24"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "typ": {
+            ".write": "$code.matches(/^[0-9]{4}$/) && root.child('avatar').child('r').child($code).child('ctrl').exists()",
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
