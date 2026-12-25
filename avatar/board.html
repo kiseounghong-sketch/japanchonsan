@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>아바타 소개팅 칠판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" rel="stylesheet">
+<link href="avatar.css" rel="stylesheet">
+<style>
+/* 칠판: 교실 뒤에서도 읽히게 모든 크기를 화면에 비례한 단위 --u 로 잡음.
+   16:9에서는 화면 높이의 1%. 4:3처럼 좁은 화면에서는 너비에 맞춰 줄어들어 번호·말풍선이 잘리지 않음 */
+:root { --u: min(1vh, .5625vw); }
+body.board { overflow: hidden; font-size: calc(var(--u) * 2.5); user-select: none; -webkit-user-select: none; }
+
+.b {
+  height: max(calc(var(--u) * 6), 40px); padding: 0 calc(var(--u) * 2.4); border-radius: calc(var(--u) * 3);
+  border: calc(var(--u) * .25) solid var(--line); background: var(--card);
+  font-size: max(calc(var(--u) * 2.3), 14px); font-weight: 600; white-space: nowrap;
+}
+.b[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.b.warn { border-color: var(--heart); color: var(--heart); }
+.b.go { background: var(--heart); border-color: var(--heart); color: #fff; font-weight: 800; }
+.seg { display: flex; }
+.seg .b { border-radius: 0; margin-left: calc(var(--u) * -.25); }
+.seg .b:first-child { border-radius: calc(var(--u) * 3) 0 0 calc(var(--u) * 3); margin-left: 0; }
+.seg .b:last-child { border-radius: 0 calc(var(--u) * 3) calc(var(--u) * 3) 0; }
+
+/* 대기 화면: QR + 번호 */
+.lobby {
+  height: 100%; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto;
+  gap: calc(var(--u) * 4) calc(var(--u) * 10.67); padding: calc(var(--u) * 6) calc(var(--u) * 10.67) calc(var(--u) * 4); align-items: center;
+}
+.qr {
+  width: calc(var(--u) * 58); aspect-ratio: 1; background: var(--card);
+  border: calc(var(--u) * .25) solid var(--line); border-radius: calc(var(--u) * 4); padding: calc(var(--u) * 2.4);
+}
+.qr svg { display: block; width: 100%; height: 100%; }
+.mark { font-family: var(--show); font-weight: 400; font-size: calc(var(--u) * 9); line-height: 1; margin: 0; }
+.how { font-size: calc(var(--u) * 4.6); font-weight: 700; margin: calc(var(--u) * 2.4) 0 0; }
+.code {
+  font-family: var(--show); font-size: calc(var(--u) * 27); line-height: 1; letter-spacing: .05em;
+  color: var(--heart); text-shadow: calc(var(--u) * .9) calc(var(--u) * .9) 0 var(--sun);
+  font-variant-numeric: tabular-nums; margin: calc(var(--u) * 3) 0 calc(var(--u) * 2.4);
+}
+.url { font-size: calc(var(--u) * 3.1); color: var(--muted); margin: 0; }
+.url b { color: var(--ink); }
+.opts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1.6); }
+.net { margin-left: auto; font-size: max(calc(var(--u) * 2.3), 14px); font-weight: 700; color: var(--heart); }
+
+/* 진행 화면: 상태줄 / 말풍선 / 입력 중 표시 */
+.stage { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(var(--u) * 3.4) calc(var(--u) * 8.89) calc(var(--u) * 2.4); position: relative; }
+.top { grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 5.33); }
+.who, .count { font-size: calc(var(--u) * 3); font-weight: 700; flex: 1; }
+.who { display: flex; align-items: center; gap: calc(var(--u) * 1.2); }
+.count { text-align: right; }
+.dot { width: calc(var(--u) * 1.8); height: calc(var(--u) * 1.8); border-radius: 50%; background: var(--mint); flex: none; }
+.who.off .dot { background: transparent; border: calc(var(--u) * .45) solid var(--muted); }
+.clock { font-family: var(--show); font-size: calc(var(--u) * 9); line-height: 1; font-variant-numeric: tabular-nums; }
+.clock.low { color: var(--heart); animation: blink 1s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+
+.thread {
+  list-style: none; margin: 0; padding: calc(var(--u) * 2) calc(var(--u) * 2.2) calc(var(--u) * 3) 0; min-height: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#0000, #000 calc(var(--u) * 9)); mask-image: linear-gradient(#0000, #000 calc(var(--u) * 9)); /* 위로 밀려난 말풍선은 흐려지며 사라짐 */
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: calc(var(--u) * 1.5);
+}
+.msg {
+  flex: none; max-width: 100%; background: var(--card); color: var(--muted);
+  border: calc(var(--u) * .25) solid var(--line); border-radius: calc(var(--u) * 3.2) calc(var(--u) * 3.2) calc(var(--u) * 3.2) calc(var(--u) * .8);
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 2.6); font-size: calc(var(--u) * 3.6); font-weight: 600; line-height: 1.3;
+  word-break: keep-all; overflow-wrap: anywhere;
+  transition: font-size .3s ease, padding .3s ease;
+}
+.msg:nth-last-child(3) { opacity: .8; }
+.msg:nth-last-child(4) { opacity: .62; }
+.msg:nth-last-child(n+5) { opacity: .45; }
+/* 방금 온 지시 — 이 화면에서 하나뿐인 큰 소리 */
+.msg.now {
+  background: var(--heart); border-color: var(--heart); color: #fff;
+  font-weight: 800; line-height: 1.18; letter-spacing: -.01em;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4.2); border-radius: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 1.4);
+  box-shadow: calc(var(--u) * 1.3) calc(var(--u) * 1.3) 0 var(--sun); opacity: 1; transform-origin: 0 100%;
+}
+.msg.pop { animation: pop .34s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes pop { from { transform: scale(.84); opacity: 0; } }
+.empty { align-self: end; margin: 0 0 calc(var(--u) * 3); font-size: calc(var(--u) * 6); font-weight: 800; color: #DDB9C6; grid-row: 2; grid-column: 1; }
+.thread { grid-row: 2; grid-column: 1; }
+
+.foot { grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3.56); min-height: max(calc(var(--u) * 6), 40px); }
+.typing {
+  display: flex; gap: calc(var(--u) * 1); align-items: center; background: var(--card);
+  border: calc(var(--u) * .25) solid var(--line); border-radius: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * .8); padding: calc(var(--u) * 1.9) calc(var(--u) * 2.4);
+}
+.typing i { width: calc(var(--u) * 1.5); height: calc(var(--u) * 1.5); border-radius: 50%; background: var(--muted); animation: dots 1.1s infinite both; }
+.typing i:nth-child(2) { animation-delay: .16s; }
+.typing i:nth-child(3) { animation-delay: .32s; }
+@keyframes dots { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(calc(var(--u) * -.5)); } }
+.tools { display: flex; gap: calc(var(--u) * 1.4); margin-left: auto; opacity: .85; }
+
+/* 시간 끝 */
+.fin {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--u) * 3); background: var(--paper);
+}
+.stamp {
+  font-family: var(--show); font-weight: 400; font-size: calc(var(--u) * 38); line-height: 1; color: var(--heart);
+  text-shadow: calc(var(--u) * 1.4) calc(var(--u) * 1.4) 0 var(--sun); transform: rotate(-7deg); animation: stamp .4s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes stamp { from { transform: rotate(-7deg) scale(1.7); opacity: 0; } }
+.fin p { margin: 0; font-size: calc(var(--u) * 5); font-weight: 800; }
+.fin .b { height: max(calc(var(--u) * 9), 52px); padding: 0 calc(var(--u) * 5); border-radius: calc(var(--u) * 4.5); font-size: max(calc(var(--u) * 3.4), 18px); }
+/* 폰으로 세워서 미리 볼 때: 세로로 쌓기 */
+@media (max-aspect-ratio: 4/5) {
+  :root { --u: min(1vh, 1.1vw); }
+  .lobby { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .opts { align-self: end; }
+}
+</style>
+</head>
+<body class="board">
+
+<main id="lobby" class="lobby">
+  <div class="qr" id="qr"></div>
+  <div>
+    <h1 class="mark">아바타 소개팅</h1>
+    <p class="how">조종자가 QR을 찍어요</p>
+    <div class="code" id="code" aria-label="입장 번호">····</div>
+    <p class="url"><b id="url"></b>에서 번호를 눌러도 돼요</p>
+  </div>
+  <div class="opts">
+    <div class="seg" role="group" aria-label="한 판 시간">
+      <button class="b" data-dur="120">2분</button>
+      <button class="b" data-dur="180">3분</button>
+      <button class="b" data-dur="300">5분</button>
+    </div>
+    <button class="b" id="snd"></button>
+    <button class="b" id="full">전체 화면</button>
+    <button class="b" id="renew">번호 바꾸기</button>
+    <span class="net" id="net" role="status">연결 중</span>
+  </div>
+</main>
+
+<main id="stage" class="stage" hidden>
+  <header class="top">
+    <span class="who" id="whoBox"><i class="dot"></i><span id="who">조종자 연결됨</span></span>
+    <span class="clock" id="clock">03:00</span>
+    <span class="count">지시 <span id="count">0</span>개</span>
+  </header>
+  <p class="empty" id="empty">첫 지시를 기다려요</p>
+  <ol class="thread" id="thread" aria-live="polite"></ol>
+  <footer class="foot">
+    <div class="typing" id="typing" hidden aria-label="조종자가 쓰는 중"><i></i><i></i><i></i></div>
+    <div class="tools">
+      <button class="b" id="undo">방금 지시 지우기</button>
+      <button class="b" id="next">새 판</button>
+    </div>
+  </footer>
+  <div class="fin" id="fin" hidden>
+    <strong class="stamp">끝!</strong>
+    <p>지시 <span id="finCount">0</span>개 완료</p>
+    <button class="b go" id="again">새 판 시작</button>
+  </div>
+</main>
+
+<i id="unit" aria-hidden="true" style="position:absolute;visibility:hidden;pointer-events:none;height:0;width:calc(var(--u) * 100)"></i>
+
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="board.js"></script>
+</body>
+</html>
