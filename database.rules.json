@@ -423,6 +423,9 @@
               "rc": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
               },
+              "by": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
               "at": {
                 ".validate": "newData.isNumber() && newData.val() === now"
               },
