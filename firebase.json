@@ -81,6 +81,19 @@
             "value": "noindex, nofollow"
           }
         ]
+      },
+      {
+        "source": "typing/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
       }
     ]
   },
