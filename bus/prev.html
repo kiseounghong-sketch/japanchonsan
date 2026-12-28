@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>급행버스</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16'/%3E%3Crect x='1' y='4' width='14' height='2' fill='%235555ff'/%3E%3Crect x='1' y='6' width='14' height='4' fill='%23fff'/%3E%3Crect x='1' y='10' width='14' height='1' fill='%235555ff'/%3E%3Crect x='2' y='6' width='3' height='2' fill='%2355ffff'/%3E%3Crect x='6' y='6' width='3' height='2' fill='%2355ffff'/%3E%3Crect x='11' y='6' width='4' height='3' fill='%2355ffff'/%3E%3Crect x='3' y='11' width='2' height='2' fill='%23aaa'/%3E%3Crect x='11' y='11' width='2' height='2' fill='%23aaa'/%3E%3C/svg%3E">
+<link rel="preload" href="../arcade/neodgm.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 옛날 오락실·컴퓨터 게임 화면: 까만 화면에 16색, 도트 글꼴, 각진 블록.
+   글꼴은 Neo둥근모(한글)와 Press Start 2P(큰 숫자). 둘 다 SIL OFL이고 /arcade/에 글꼴 파일과 라이선스를 같이 둔다 */
+@font-face{font-family:"NeoDunggeunmo";src:url(../arcade/neodgm.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(../arcade/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#aaa;--line:#555;--navy:#0000aa;--cy:#55ffff;--g1:#5555ff;--g2:#ffff55;--g3:#ff55ff;--t1:#fff;--t2:#000;--t3:#000;--ok:#55ff55;--bad:#ff5555;
+  --f:"NeoDunggeunmo","Noto Sans KR","Malgun Gothic",sans-serif;--fn:"Press Start 2P","NeoDunggeunmo",monospace;--px:clamp(2px,.32vmin,4px);
+  --hi:rgba(255,255,255,.55);--lo:rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f);font-synthesis:none;word-break:keep-all}
+h1,h2,.disp{font:inherit;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0;border:var(--px) solid var(--ink);background:var(--bg);color:var(--ink);padding:6px 16px}
+button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#000!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--px) solid var(--cy);outline-offset:3px}
+.o1{--c:var(--g1);--t:var(--t1)}.o2{--c:var(--g2);--t:var(--t2)}.o3{--c:var(--g3);--t:var(--t3)}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 게임 고르기: 어느 주소로 들어와도 게임을 오갈 수 있다. 지금 게임 앞에 깜빡이는 ▶ */
+.games{display:flex;flex-wrap:wrap;gap:0 clamp(14px,2.4vw,34px)}
+.games h1,.games a{font:400 clamp(20px,4.2vw,52px)/1.25 var(--f);white-space:nowrap}
+.games h1::before{content:"▶";color:var(--cy);animation:blink 1s steps(1) infinite}
+.games a{color:var(--mute);text-decoration:none}
+.games a:hover{color:var(--cy)}
+/* 겹줄 테두리 창 */
+.win2{background:var(--navy);border:var(--px) solid var(--ink);outline:var(--px) solid var(--ink);outline-offset:calc(var(--px)*-3)}
+</style>
+</head>
+<body>
+
+<style>
+.home{max-width:1180px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
+#toBoard{white-space:nowrap}
+.yard{padding:clamp(18px,3.4vw,40px);display:grid;gap:clamp(16px,3.4vh,32px)}
+.frm{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px);font-size:clamp(18px,1.8vw,24px)}
+.frm label{display:flex;align-items:center;gap:12px;flex:1 1 240px;white-space:nowrap}
+.frm input{flex:1;width:0;min-height:58px;font:400 clamp(24px,2.8vw,36px) var(--f);padding:4px 14px;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);caret-color:var(--cy)}
+.frm input::placeholder{font-size:.62em;color:var(--mute)}
+#rm{letter-spacing:.12em}#rm::placeholder{letter-spacing:0}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
+.door{--b:calc(var(--px)*2);min-height:clamp(110px,24vh,190px);border:0;background:var(--c);color:var(--t);font:400 clamp(30px,5.4vw,64px)/1 var(--f);padding:0;box-shadow:inset var(--b) var(--b) 0 var(--hi),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--lo)}
+.door:active{box-shadow:inset var(--b) var(--b) 0 var(--lo),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--hi)}
+.hmsg{margin:clamp(12px,2.6vh,22px) 0 0;font-size:clamp(17px,1.8vw,22px);color:var(--mute);min-height:1.5em}
+.hmsg.warn{color:var(--bad)}
+</style>
+<section class="home" id="home">
+  <div class="htop"><nav class="games" aria-label="게임 고르기"><a href="../flip/">판뒤집기</a><h1>급행버스</h1><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
+  <div class="yard win2">
+    <div class="frm">
+      <label>방 번호<input id="rm" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4자리"></label>
+      <label>이름<input id="nm" maxlength="8" autocomplete="off" spellcheck="false" placeholder="중계판에 보여요"></label>
+    </div>
+    <div class="doors"><button class="door o1" data-g="1">1학년</button><button class="door o2" data-g="2">2학년</button><button class="door o3" data-g="3">3학년</button></div>
+  </div>
+  <p class="hmsg" id="hmsg" role="status"></p>
+</section>
+
+<style>
+.game{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:clamp(6px,1.3vh,16px) clamp(8px,1.5vw,30px);gap:clamp(6px,1.2vh,14px);--led:#ffaa00}
+/* 위쪽: 노선과 시간 */
+.hd{flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,28px);min-height:clamp(44px,9vh,84px)}
+.game[data-role=board] .hd{min-height:clamp(58px,12vh,140px)}
+.hd h1{font-size:clamp(34px,7.4vh,84px);white-space:nowrap}
+.mytag{flex:none;background:var(--c);color:var(--t);padding:.2em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+/* 버스 앞 전광판처럼: 노선 번호와 가는 곳 */
+.line{flex:none;color:var(--led);border:var(--px) solid var(--line);padding:.12em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap}
+.game[data-role=board] .line{font-size:clamp(24px,6vh,66px)}
+.tm{flex:none;font:400 clamp(16px,min(4.2vh,3.4vw),40px)/1 var(--fn);white-space:nowrap}
+.game[data-role=board] .tm{font-size:clamp(26px,6.6vh,76px)}
+.win{font-size:clamp(34px,9vh,104px);white-space:nowrap;color:var(--c)}
+.addr{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 clamp(12px,2.2vw,44px);font-size:clamp(17px,min(3.8vh,2.1vw),40px)}
+.addr .no{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.addr .no b{font:400 clamp(30px,7.4vh,84px)/1 var(--fn);letter-spacing:.04em;color:var(--cy)}
+.ctl{flex:none;display:flex;gap:8px;align-items:center;margin-left:auto}
+.ctl button{font-size:clamp(14px,2vh,20px);padding:6px clamp(10px,1vw,18px)}
+.rno2{color:var(--mute);font-size:clamp(14px,2vh,20px);white-space:nowrap}
+.ico{display:inline-grid;place-items:center}
+.ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}.ico.off .wv,.ico:not(.off) .xx{display:none}
+
+.field{flex:1;min-height:0;position:relative}
+.race{position:absolute;inset:0;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,16px)}
+/* 선수 화면: 이번 정류장을 버스 전광판처럼 크게 */
+.sign{flex:1.25 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.8vh,20px);text-align:center;border:var(--px) solid var(--line);padding:8px;overflow:hidden}
+.slab,.ssub{margin:0;font-size:clamp(16px,3.4vh,30px);color:var(--mute);text-wrap:balance}
+.led{font-size:clamp(30px,min(15vh,calc(86vw/var(--n,6))),150px);line-height:1.15;min-height:1.15em;color:var(--led);white-space:nowrap}
+.led .ok,.nm .ok{color:var(--ok)}.led .bad,.nm .bad{color:#000;background:var(--bad)}.led .now,.nm .now{box-shadow:inset 0 calc(var(--px)*-1.5) 0 currentColor}
+.led.wait{color:var(--line)}.led.fin{color:var(--ok)}
+/* 학년마다 한 줄. 정류장마다 표지판이 서 있고, 버스는 친 만큼 다음 정류장 쪽으로 다가간다 */
+.lanes{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(4px,1vh,12px)}
+.lane{--bw:clamp(84px,min(15vw,29vh),300px);display:grid;grid-template-columns:clamp(72px,9vw,180px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0 clamp(8px,1.2vw,24px);border:var(--px) solid var(--line);padding-right:clamp(6px,1.2vw,24px)}
+.tg{grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;background:var(--c);color:var(--t);font-size:clamp(17px,min(4vh,2.3vw),44px);line-height:1.1;white-space:nowrap;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.tg b{font-weight:400}.tg small{font-size:.6em;min-height:1.1em}
+.road{position:relative;min-height:calc(var(--bw)*.5);margin-top:clamp(2px,.6vh,8px)}
+.road::before{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:var(--px) dashed var(--line)}
+.stp{position:absolute;bottom:0;width:var(--px);height:calc(var(--bw)*.22);margin-left:calc(var(--px)/-2);background:var(--line)}
+.stp::before{content:"";position:absolute;left:50%;bottom:100%;width:calc(var(--px)*3);height:calc(var(--px)*3);margin-left:calc(var(--px)*-1.5);background:var(--line)}
+.stp.end,.stp.end::before{background:var(--ink)}
+.stp.pass,.stp.pass::before{background:var(--c)}
+.bus{position:absolute;z-index:1;bottom:var(--px);left:0;width:var(--bw);transition:left .3s steps(6)}
+.bus svg{display:block;width:100%;height:auto}
+.rev .bus svg{transform:scaleX(-1)}
+.live{display:flex;align-items:baseline;gap:.5em;font-size:clamp(18px,min(5vh,3vw),60px);line-height:1.25;white-space:nowrap;overflow:hidden;min-height:1.25em}
+.live .nx{font-size:.5em;color:var(--mute)}
+.live .ct{margin-left:auto;font:400 .42em var(--fn);color:var(--mute)}
+.game[data-role=play] .live{display:none}
+.game[data-role=play] .lane{--bw:clamp(44px,min(6.4vw,9vh),120px);grid-template-columns:clamp(60px,7vw,120px) minmax(0,1fr)}
+.game[data-role=play] .tg{font-size:clamp(14px,min(2.6vh,1.6vw),24px);gap:0}
+.game[data-role=play] .tg small{font-size:.8em;min-height:0}
+.lane.me{border-color:var(--ink)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(1.4)}}
+
+/* 3·2·1과 끝 */
+.big{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;color:#fff;font:400 min(34vh,26vw)/1 var(--fn)}
+.big span{background:#000;padding:.16em .2em .12em .26em;border:calc(var(--px)*2) solid #fff;animation:pop .2s steps(2)}
+.big.t{font:400 min(30vh,22vw)/1 var(--f);background:rgba(0,0,0,.7)}
+.big.t span{padding:.1em .24em;border-color:var(--bad)}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:max-content;max-width:88%;background:var(--navy);color:#fff;border:var(--px) solid #fff;padding:.4em 1em;font-size:clamp(15px,2.5vh,26px);text-align:center;margin:0}
+
+/* 중계판 대기실: 학년마다 버스 한 대와 기사들 */
+.lob{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;align-content:space-between;gap:clamp(8px,1.6vw,30px);padding:clamp(4px,1vh,14px) clamp(4px,1vw,20px);overflow:auto;border:var(--px) solid var(--line)}
+.team{display:flex;flex-direction:column;gap:clamp(5px,1vh,12px)}
+.team h2{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(24px,5.4vh,60px);color:var(--c)}
+.team h2 small{font-size:.5em;color:var(--ink)}
+.park{flex:none;height:clamp(30px,7vh,100px);display:flex;align-items:flex-end;border-bottom:var(--px) dashed var(--line);padding-bottom:var(--px)}
+.park svg{height:100%;width:auto;max-width:100%}
+.seat{flex:none;height:clamp(30px,6vh,70px);min-height:0;display:flex;align-items:center;justify-content:center;gap:.5em;border:var(--px) dashed var(--line);background:transparent;color:var(--mute);font-size:clamp(16px,3.4vh,36px);padding:0 .5em;white-space:nowrap;overflow:hidden;cursor:default}
+.seat.on{border:0;background:var(--c);color:var(--t);cursor:pointer;font-size:clamp(17px,min(4vh,2.5vw),44px);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.seat.in1{animation:turn .24s steps(3)}
+@keyframes turn{from{transform:scaleY(0)}}
+.seat small{font-size:.5em}
+.seat .rd{background:#000;color:var(--ok);padding:.2em .5em}
+.team.off{opacity:.4}
+.team .wait{margin:0;font-size:clamp(14px,2.2vh,22px);color:var(--mute)}
+/* 노선도: 버스 문 위에 붙은 것처럼 정류장 이름을 세로로. 기점과 종점 이름은 양 끝에 가로로 */
+.map{grid-column:1/-1;display:grid;gap:clamp(6px,1.3vh,14px);font-size:clamp(13px,min(2.3vh,1.4vw),26px);min-width:0}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:1em;color:var(--led);white-space:nowrap}
+.mh b{font-weight:400;color:var(--mute)}
+.map ol{list-style:none;margin:0;padding:calc(var(--px)*6) 0 0;display:flex;justify-content:space-between;border-top:var(--px) solid var(--led)}
+.map li{position:relative;width:1em;min-height:1em;line-height:1.05;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap}
+.map li::before{content:"";position:absolute;left:50%;top:calc(var(--px)*-8.5);width:calc(var(--px)*4);height:calc(var(--px)*4);margin-left:calc(var(--px)*-2);background:var(--led)}
+
+/* 선수 결과 */
+.res{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:10px}
+.rbox{padding:clamp(16px,3.6vh,38px) clamp(22px,4vw,56px);text-align:center;min-width:min(86%,460px)}
+.rbox h2{font-size:clamp(30px,8.5vh,72px);margin-bottom:.3em}
+.rbox ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rbox li{display:flex;align-items:center;gap:.7em;font-size:clamp(18px,3.8vh,32px);padding:.18em .7em;background:var(--c);color:var(--t);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.rbox li b{font-weight:400;margin-left:auto}
+
+/* 아래쪽 */
+.ft{flex:none}
+.inp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px clamp(10px,1.6vw,26px);align-items:center}
+#typ{width:100%;height:clamp(48px,11vh,92px);font:400 clamp(26px,6.4vh,58px) var(--f);text-align:center;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);padding:0 .4em;caret-color:var(--cy)}
+#typ::placeholder{font-size:min(.6em,4.4vw);color:var(--mute)}
+#typ:focus-visible{outline:none;border-color:var(--cy)}
+#typ.full{border-color:var(--ok);color:var(--ok)}#typ.no{border-color:var(--bad);color:var(--bad)}
+#typ.shake{animation:sh .28s steps(4)}
+.msg{margin:0;font-size:clamp(17px,3.5vh,32px);line-height:1.25;color:var(--mute)}
+.msg.good{color:var(--ok)}.msg.warn{color:var(--bad)}
+.rule{margin:0 0 clamp(6px,1vh,12px);font-size:clamp(17px,3vh,32px)}
+.rule span{color:var(--cy)}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(12px,1.8vw,34px);font-size:clamp(15px,2.1vh,22px)}
+.opt{display:flex;align-items:center;gap:8px}
+.seg{display:flex;align-items:center;gap:var(--px)}
+.seg button{padding:4px clamp(9px,.9vw,16px);border-color:var(--line);color:var(--mute)}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#000}
+.go{margin-left:auto;background:var(--cy);border:0;color:#000;font-size:clamp(24px,4.6vh,48px);line-height:1;padding:.32em 1.3em;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.mvp{display:flex;align-items:center;flex-wrap:wrap;gap:8px clamp(10px,1.4vw,24px);font-size:clamp(17px,3vh,34px);min-height:clamp(48px,9vh,92px)}
+.mvp span{background:var(--c);color:var(--t);padding:.2em .6em;white-space:nowrap}
+.mvp .go{margin-left:auto}
+#paper{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+
+@media(max-width:1100px){.game[data-role=board] .rno2{display:none}}
+@media(max-width:700px){
+  .frm input{min-height:52px}.door{min-height:92px}
+  .game[data-role=board]{height:auto;min-height:100dvh;overflow:visible}.game[data-role=board] .hd{flex-wrap:wrap}.game[data-role=board] .field{min-height:66vh}.addr{justify-content:flex-start;font-size:15px}.addr .no b{font-size:28px}
+  .game[data-role=play] .hd{gap:6px;min-height:40px}.mytag{font-size:15px;max-width:30vw}.tm,.game[data-role=board] .tm{font-size:16px}.line,.game[data-role=board] .line{font-size:15px}.win{font-size:30px}
+  .game[data-role=play]:not([data-ph=lobby]) .ctl{display:none}
+  .map{overflow-x:auto}.map ol,.mh{min-width:calc(var(--ms,16)*1.35em)}
+  .inp{grid-template-columns:minmax(0,1fr)}.msg{order:-1;font-size:15px;min-height:1.25em;text-align:center}
+  .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go{margin-left:0}
+  .lane{grid-template-columns:56px minmax(0,1fr)}.tg{font-size:14px}.live{font-size:18px}
+}
+</style>
+<section class="game" id="game" data-role="board" data-ph="lobby" hidden>
+  <header class="hd">
+    <h1 id="ttl">급행버스</h1>
+    <span class="mytag disp" id="mytag"></span>
+    <span class="line" id="line"></span>
+    <span class="tm disp" id="tm">0:00</span>
+    <span class="win disp" id="win"></span>
+    <div class="addr" id="addr"><span id="where"></span><span class="no">방 번호 <b id="rno">····</b></span></div>
+    <span class="rno2" id="rno2"></span>
+    <div class="ctl"><button id="bstop">그만하기</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
+  </header>
+  <div class="field" id="field">
+    <div class="lob" id="lob" hidden></div>
+    <div class="race" id="race" hidden>
+      <div class="sign" id="sign"><p class="slab" id="slab"></p><div class="led" id="led"></div><p class="ssub" id="ssub"></p></div>
+      <div class="lanes" id="lanes"></div>
+    </div>
+    <div class="big" id="big" hidden></div>
+    <div class="res" id="res" hidden></div>
+    <p class="toast" id="toast" role="status" hidden></p>
+  </div>
+  <footer class="ft" id="ft">
+    <div class="inp" id="inrow"><input id="typ" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="정류장 이름을 치고 Enter" aria-label="정류장 이름 입력"><p class="msg" id="msg" role="status"></p></div>
+    <div id="setrow">
+      <p class="rule">정류장 이름을 치고 Enter! 버스가 다음 정류장으로 가요. 종점에 먼저 닿는 학년이 이겨요. <span id="last"></span></p>
+      <div class="set">
+        <div class="opt">노선<div class="seg" id="sroute"><button data-v="급행">급행</button><button data-v="완행">완행</button></div></div>
+        <div class="opt">가는 곳<div class="seg" id="sdir"><button data-v="1">청산행</button><button data-v="-1">옥천행</button></div></div>
+        <div class="opt">참가<div class="seg" id="steam"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button></div></div>
+        <button id="bzero">점수 지우기</button>
+        <button id="bgo" class="go">시작</button>
+      </div>
+    </div>
+    <div class="mvp" id="mvp"></div>
+  </footer>
+  <canvas id="paper" hidden></canvas>
+</section>
+
+<script>
+{
+/* 옥천에서 청산까지 가는 농어촌버스의 정류장.
+   급행은 금강로로 곧장 가는 541번, 완행은 마을마다 서는 501번(같은 이름이 잇따라 나오는 곳은 하나로 합쳤다).
+   이름 가운데 점은 쳐도 되고 안 쳐도 된다 */
+const ROUTES={
+  "급행":{no:"541번",stops:"옥천시외버스공영정류소 서울정형외과앞 옥천종합상가 옥천읍사무소 매화리 자고티 구일농공단지 금암사거리 금강휴게소 우산리 삼남리.조분 궁촌리 청성면사무소 청성 하서 청산버스공용정류소".split(" ")},
+  "완행":{no:"501번",stops:"옥천버스터미널 옥천종합상가 동성슈퍼 옥천읍사무소 상야리 서대1리 군남초등학교 서대리 서대2리마을회관 귀현 구일리 귀죽리 귀화리 매화리 자고티 귀화리 구일농공단지 소도 평촌리 학령1리.부릉개 연줄 학사골 용죽마을 금암사거리 조령리 금강휴게소 우산보건진료소입구 우산1리 우산리 높은벼루 강촌 고당 고당리 양저리.신기 양저대교 양저리 양저리.외저 묘금리 삼남 삼남리.조분 장승백이 궁촌리 장수리입구 청성농협 청성면사무소 청성치안센터 청성 청산어린이집 하서리.서원 하서 지전삼거리 청산버스공용정류소".split(" ")}};
+const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"};
+const CD=3000,END=1400,CAP=300,PTS=[3,2,1];           // 3·2·1(ms), 마지막 버스가 닿은 뒤 결과까지(ms), 한 판의 가장 긴 시간(초), 순위 점수
+const capOf=n=>Math.max(CAP,Math.min(900,n*20));       // 정류장이 많은 완행은 더 길게 기다린다
+
+/* ---------- 도구 ---------- */
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const put=(id,text)=>{const e=$(id);if(e.textContent!==text)e.textContent=text};
+const store=pick=>({                                  // 저장이 막힌 환경에서도 멈추지 않는다
+  get(k){try{return pick().getItem(k)}catch(e){return null}},
+  set(k,v){try{v==null?pick().removeItem(k):pick().setItem(k,v)}catch(e){}},
+  json(k){try{return JSON.parse(this.get(k)||"null")}catch(e){return null}}});
+const disk=store(()=>localStorage),tab=store(()=>sessionStorage);   // disk: 이 기기에 계속, tab: 이 탭에만(새로고침 대비)
+const rid=()=>Math.random().toString(36).slice(2,10);
+const norm=t=>String(t||"").normalize("NFC").replace(/\s+/g,"");
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+/* 실수로 눌러도 안전하게: ask()가 문구를 주면 버튼이 빨갛게 바뀌고, 3초 안에 한 번 더 눌러야 실행된다(더블클릭은 한 번으로 친다) */
+function guard(id,ask,run){
+  const b=$(id),base=b.textContent;let t=0,at=0;
+  const off=()=>{clearTimeout(t);t=0;b.textContent=base;b.classList.remove("sure")};
+  b.addEventListener("click",()=>{
+    if(t){if(Date.now()-at>300){off();run()}return}
+    const q=ask();if(!q){run();return}
+    b.textContent=q;b.classList.add("sure");at=Date.now();t=setTimeout(off,3000)})}
+/* 글자를 자판 순서로 푼다: 바보를 치는 동안 '밥'이 되어도 '바보'의 앞부분으로 알아보게 */
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",JUNG="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ",JONG=" ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+const TWO={"ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ":"ㅜㅔ","ㅟ":"ㅜㅣ","ㅢ":"ㅡㅣ","ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ"};
+const memo=new Map();
+function keys(s){
+  let r=memo.get(s);if(r!=null)return r;
+  r=[...s].map(ch=>{const n=ch.charCodeAt(0)-0xAC00,a=n>=0&&n<11172?CHO[n/588|0]+JUNG[n%588/28|0]+(n%28?JONG[n%28]:""):ch;return[...a].map(x=>TWO[x]||x).join("")}).join("");
+  if(memo.size>3000)memo.clear();memo.set(s,r);return r}
+const fmt=ms=>{ms=Math.max(0,ms|0);return Math.floor(ms/60000)+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")+"."+Math.floor(ms/100)%10};
+
+/* ---------- 상태 ---------- */
+let role="home",room="",ME=tab.get("busId")||rid();   // home·play(선수)·board(중계판), 방 번호, 이 탭의 번호
+let D=null,db=null,online=false,skew=0;               // Firebase, 연결 여부, 서버 시각과의 차이
+let S={teams:"123",route:"급행",dir:1};               // 중계판이 정한 참가 학년, 노선(급행·완행), 가는 곳(1 청산행, -1 옥천행)
+let P={},K=null;                                      // 들어온 선수, 지금 경기(없으면 대기실)
+let ph="lobby",phKey="",laid="";                      // 지금 단계: lobby → count → run → settle → done
+let me={g:0,nm:"",j:0,rd:false};                      // 이 노트북의 선수: 학년, 이름, 들어온 시각, 준비
+{const s=disk.json("busSet");if(s&&s.teams&&ROUTES[s.route])S={teams:String(s.teams),route:String(s.route),dir:s.dir===-1?-1:1}}
+tab.set("busId",ME);
+const nowS=()=>Date.now()+skew;
+const B=()=>role==="board";
+const seats=g=>Object.keys(P).filter(p=>P[p]&&P[p].g===g).sort((a,b)=>(P[a].j-P[b].j)||(a<b?-1:1));
+const mine=()=>(K?K.teams:S.teams).includes(String(me.g));        // 이번 판에 우리 학년 버스가 달리는지
+const last=()=>K.stops.length-1;                                  // 종점이 몇 번째인지
+const lane=g=>K.l[g]||{i:0,by:"",at:K.at};
+const lineName=(r,d)=>r+" "+ROUTES[r].no+" "+(d<0?"옥천행":"청산행");
+
+/* ---------- 친 글자 견주기 ---------- */
+/* 자판 누른 수로 센다: 바보를 치는 동안 '밥'이 되어도 '바보'의 앞부분으로 알아본다 */
+const bare=t=>norm(t).replace(/\./g,"");
+const dot=w=>w.includes(".")?"가운데 점은 안 쳐도 돼요":"";
+function match(w,v){const a=keys(bare(w)),b=keys(bare(v));let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return{n,all:a.length||1,ok:n===b.length}}
+function chars(box,w,v){                              // 목표 이름을 한 글자씩: 맞음, 틀림, 지금 칠 자리
+  const u=[...bare(v)],ok=match(w,v).ok,key=w+"|"+u.join("");if(box.dataset.k===key)return;box.dataset.k=key;box.textContent="";let k=0;
+  for(const ch of w){
+    if(ch==="."){box.append(el("span",ok&&k<u.length?"ok":"",ch));continue}                       // 점은 지나가면 초록
+    box.append(el("span",k<u.length-1?(u[k]===ch?"ok":"bad"):k===u.length-1?(u[k]===ch?"ok":ok?"now":"bad"):k===u.length&&ok?"now":"",ch));k++}}
+
+/* ---------- 길과 버스 ---------- */
+/* 버스 그림: 흰 차에 학년 색 띠. 가로 28칸, 세로 12칸 */
+const BUS='<svg viewBox="0 0 28 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--c)" d="M1 0h25v1h1v2H0V1h1zM0 8h27v2H0z"/><path fill="#fff" d="M0 3h27v5H0z"/><path fill="#55ffff" d="M2 3h4v3H2zM7 3h4v3H7zM12 3h4v3h-4zM22 3h5v4h-5z"/><path fill="#555" d="M18 3h3v7h-3z"/><path fill="#ffaa00" d="M22 1h4v1h-4z"/><path fill="#ffff55" d="M26 8h1v1h-1z"/><path fill="#aaa" d="M4 9h4v3H4zM20 9h4v3h-4z"/><path fill="#000" d="M5 10h2v1H5zM21 10h2v1h-2z"/></svg>';
+const LN={};
+function lay(){                                       // 이번 판의 길을 새로 깐다
+  laid=K.id;const box=$("lanes"),N=last();box.textContent="";
+  for(const g of [...K.teams].map(Number)){
+    const e=el("div","lane o"+g+(K.dir<0?" rev":"")+(g===me.g&&!B()?" me":"")),tg=el("div","tg"),rd=el("div","road"),lv=el("div","live"),st=[];
+    tg.append(el("b","",GN[g]),el("small"));
+    for(let k=0;k<=N;k++){const s=el("i","stp"+(k===0||k===N?" end":""));s.style.left="calc(var(--bw)/2 + (100% - var(--bw))*"+(K.dir<0?1-k/N:k/N).toFixed(4)+")";rd.append(s);st.push(s)}
+    const bus=el("div","bus");bus.innerHTML=BUS;rd.append(bus);
+    const nx=el("span","nx"),nm=el("span","nm"),ct=el("span","ct");lv.append(nx,nm,ct);e.append(tg,rd,lv);box.append(e);LN[g]={e,tg,st,bus,nx,nm,ct,key:""}}}
+function drawLanes(){
+  if(!K||ph==="lobby")return;if(laid!==K.id)lay();
+  const N=last(),T=result(),moved=T.some(x=>x.i>0);
+  for(const x of T){
+    const g=x.g,L=LN[g],i=x.i,run=ph==="run"&&i<N,w=run?K.stops[i+1]:"",v=run?(g===me.g&&!B()?typ.value:K.t[g]||""):"",m=match(w,v);
+    const p=(i+(run?m.n/m.all*.86:0))/N,key=[i,v,ph,x.pl,moved].join("|");if(L.key===key)continue;L.key=key;
+    L.bus.style.left="calc((100% - var(--bw))*"+(K.dir<0?1-p:p).toFixed(4)+")";
+    L.st.forEach((s,k)=>s.classList.toggle("pass",k<=i&&i>0));
+    L.tg.lastChild.textContent=x.done?x.pl+"위 "+fmt(x.ms):moved&&ph!=="count"?x.pl+"위":"";
+    L.nx.textContent=x.done?"종점 도착":ph==="count"?"곧 출발":run?"이번 정류장":"여기까지";
+    if(run)chars(L.nm,w,v);else{L.nm.dataset.k="";L.nm.textContent=ph==="count"?"":K.stops[i]}
+    L.ct.textContent=i+"/"+N}}
+
+/* ---------- 순위 ---------- */
+/* 종점에 먼저 닿은 순서. 못 닿았으면 더 멀리 간 쪽, 같은 정류장이면 먼저 닿은 쪽 */
+function result(){
+  const N=last(),T=[...K.teams].map(Number).map(g=>{const l=lane(g);return{g,i:l.i,at:l.at,done:l.i>=N,ms:l.i>=N?l.at-(K.at+CD):0}}).sort((a,b)=>b.i-a.i||a.at-b.at||a.g-b.g);
+  T.forEach((x,k)=>{const p=T[k-1];x.pl=p&&p.i===x.i&&p.at===x.at?p.pl:k+1});return T}
+const winText=T=>{const a=T.filter(x=>x.pl===1).map(x=>GN[x.g]);return a.length>1?a.join(", ")+" 공동 1위!":a[0]+" 1위!"};
+/* 중계판이 판마다 점수를 더해 둔다: 1위 3점, 2위 2점, 3위 1점 */
+const tally=()=>{const t=disk.json("busTally");return t&&t.room===room&&t.s?t:{room,n:0,last:"",s:{1:0,2:0,3:0}}};
+function score(T){
+  const t=tally();if(t.last===K.id)return;
+  for(const x of T)t.s[x.g]=(+t.s[x.g]||0)+(x.i>0?PTS[x.pl-1]||0:0);
+  t.n++;t.last=K.id;disk.set("busTally",JSON.stringify(t));
+  S.dir=-K.dir;saveSet()}                             // 다음 판은 돌아오는 길
+const tallyText=()=>{const t=tally();return t.n?"지금까지 "+GR.filter(g=>t.s[g]).map(g=>GN[g]+" "+t.s[g]+"점").join(", ")+" ("+t.n+"판)":""};
+
+/* ---------- 단계 ---------- */
+function allAt(){let m=0;for(const g of K.teams){const l=lane(+g);if(l.i<last())return 0;m=Math.max(m,l.at)}return m}   // 모든 버스가 종점에 닿은 시각. 아직이면 0
+function phase(){
+  if(!K)return"lobby";const n=nowS(),s=K.at+CD,f=allAt(),e=f||s+K.dur*1000;
+  return n<s?"count":!f&&n<e?"run":n<e+END?"settle":n<e+600000?"done":"lobby"}
+function sync(){
+  if(role==="home")return;
+  const p=phase(),k=p+(K?K.id:"");
+  if(k!==phKey){const was=ph;ph=p;phKey=k;enterPhase(was)}
+  clock()}
+setInterval(sync,100);
+const show=o=>{for(const k in o)$(k).hidden=!o[k]};
+let cdN=0;
+function enterPhase(was){
+  const b=B(),lob=ph==="lobby",done=ph==="done",live=!lob&&!done;
+  $("game").dataset.ph=ph;cdN=0;stopPaper();clearTimeout(noteT);noteT=0;toast(base());
+  show({ttl:b&&lob,addr:b&&lob,mytag:!b,line:!lob,tm:!lob&&!(b&&done),win:b&&done,rno2:!b&&lob||b&&!lob,bstop:b&&live,bsnd:b,out:lob,lob:b&&lob,race:!b||!lob,lanes:!lob,sign:!b&&!done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});
+  if(lob){laid="";if(b)drawLobby()}
+  else{put("line",K.name);for(const g in LN)LN[g].key="";drawLanes()}
+  if(!b&&!done){typ.value="";typed();typ.focus()}
+  if(ph==="count"&&!b)say(mine()?"3·2·1 하면 정류장 이름이 나와요":"이번 판은 구경해요");
+  if(ph==="run"){if(b)snd("go");else if(mine()){say("");if(!document.hasFocus())say("화면을 한 번 누르고 치세요","warn")}else say("이번 판은 구경해요")}
+  if(ph==="settle"&&!allAt()){const g=$("big");g.className="big t";g.textContent="";g.append(el("span","","그만!"));g.hidden=false;snd("stop");if(!b)say("")}
+  if(done)finish(was==="settle"||was==="run")}
+function clock(){
+  if(!K||ph==="lobby")return;
+  const n=nowS(),f=allAt();put("tm",fmt(Math.max(0,Math.min(K.dur*1000,(f||n)-(K.at+CD)))).slice(0,-2));
+  if(ph==="count"){const k=Math.max(1,Math.min(3,Math.ceil((K.at+CD-n)/1000)));if(k!==cdN){cdN=k;const g=$("big");g.className="big";g.textContent="";g.append(el("span","",String(k)));g.hidden=false;snd("count")}}}
+function finish(live){
+  const T=result();drawLanes();
+  if(B()){
+    const w=$("win");w.className="win disp o"+T[0].g;w.textContent=winText(T);score(T);drawMvp(T);
+    if(live){snd("win");confetti(T[0].g)}}
+  else drawRes(T)}
+function drawMvp(T){
+  const box=$("mvp"),t=tally();box.textContent="";box.append("이번 판");
+  for(const x of T)box.append(el("span","o"+x.g,x.pl+"위 "+GN[x.g]+(x.i>0?" +"+(PTS[x.pl-1]||0):"")));
+  if(t.n>1){box.append("모두 더하면");for(const g of GR)if(t.s[g])box.append(el("span","o"+g,GN[g]+" "+t.s[g]+"점"))}
+  const b=el("button","go","다음 판 준비");b.onclick=()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요"));box.append(b)}
+function drawRes(T){
+  const box=$("res"),r=el("div","rbox win2"),my=T.find(x=>x.g===me.g),ol=el("ol");box.textContent="";
+  r.append(el("h2","",my?my.pl===1?T.filter(x=>x.pl===1).length>1?"공동 1위!":"우리가 1위!":GN[me.g]+" "+my.pl+"위":winText(T)));
+  for(const x of T){const li=el("li","o"+x.g,x.pl+"위 "+GN[x.g]);li.append(el("b","",x.done?fmt(x.ms):x.i+"/"+last()));ol.append(li)}
+  r.append(ol);box.append(r)}
+
+/* ---------- 선수: 전광판 ---------- */
+const PR={w:"급행버스",done:false,t:0};                // 대기실에서 치는 연습 이름
+const target=()=>ph==="lobby"?(PR.done?"":PR.w):K&&ph==="run"&&mine()&&lane(me.g).i<last()?K.stops[lane(me.g).i+1]:"";
+function drawSign(){
+  if(role!=="play"||ph==="done")return;
+  const w=target(),led=$("led");let a="",b="",hold="",fin=false;
+  if(ph==="lobby"){
+    a=me.rd?"준비 완료! 중계판에서 시작할 때까지 연습해도 돼요":"연습이에요. 아래 이름을 치고 Enter를 눌러 보세요";hold=PR.done?"좋아요":"";
+    b=!hostOn?"중계판이 닫혀 있어요. 다시 열리면 이어서 할 수 있어요":!S.teams.includes(String(me.g))?"다음 판은 "+[...S.teams].map(g=>GN[g]).join(", ")+"이 달려요":dot(w)||"정류장 이름을 치면 버스가 다음 정류장으로 가요"}
+  else if(!mine()){a="이번 판은 구경해요";hold=K.name}
+  else if(ph==="count"){a="곧 출발해요";hold="●●●"}
+  else{const i=lane(me.g).i,N=last();
+    if(i>=N){a="종점 도착!";hold=K.stops[N];b="다른 버스를 기다려요";fin=true}
+    else if(ph==="run"){a="이번 정류장 "+(i+1)+"/"+N;b=dot(w)||(i+2<=N?"다음은 "+K.stops[i+2]:"여기가 종점이에요")}
+    else{a="여기까지";hold=K.stops[i]}}
+  put("slab",a);put("ssub",b);led.classList.toggle("wait",!w&&!fin);led.classList.toggle("fin",fin);led.style.setProperty("--n",Math.max(4,[...(w||hold)].length));
+  if(w)chars(led,w,typ.value);else if(led.dataset.k||led.textContent!==hold){led.dataset.k="";led.textContent=hold}}
+function practice(t){
+  if(PR.done)return;
+  if(bare(t)!==bare(PR.w)){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"다시 한번 쳐 보세요","warn");return}
+  PR.done=true;say("");if(!me.rd){me.rd=true;keepMe();enter()}
+  clearTimeout(PR.t);PR.t=setTimeout(()=>{const r=ROUTES[S.route].stops;PR.done=false;PR.w=r[1+Math.random()*(r.length-1)|0];typed()},900)}
+
+/* ---------- 선수: 입력 ---------- */
+const typ=$("typ");let comp=false,ent=0,entOk=false;  // 한글 조합 중인지, Enter를 눌렀는데 아직 처리 전인지, 이 노트북에서 Enter 누름을 알아챈 적이 있는지
+function say(t,kind){const m=$("msg");m.className="msg"+(kind?" "+kind:"");put("msg",t)}
+const isEnter=e=>e.key==="Enter"||e.code==="Enter"||e.code==="NumpadEnter";
+typ.addEventListener("compositionstart",()=>{comp=true});
+typ.addEventListener("compositionend",()=>{comp=false;if(ent)go();else typed()});   // 미루지 않고 바로 비운다: 빨리 치면 다음 글자가 벌써 들어와 섞인다
+typ.addEventListener("input",()=>typed());
+typ.addEventListener("keydown",e=>{
+  if(e.key==="Tab"&&ph!=="lobby")e.preventDefault();
+  if(!isEnter(e))return;entOk=true;
+  if(e.isComposing||e.keyCode===229||comp){ent=1;return}   // 마지막 글자가 조합 중이면 조합이 끝난 다음에 처리
+  e.preventDefault();if(!e.repeat)go()});
+typ.addEventListener("keyup",e=>{if(isEnter(e)&&!comp&&(ent||!entOk)&&typ.value)setTimeout(go,0)});   // 누를 때 못 알아채는 입력기면 뗄 때 처리
+["paste","drop"].forEach(t=>typ.addEventListener(t,e=>{e.preventDefault();say("직접 쳐 주세요","warn")}));
+typ.addEventListener("animationend",()=>typ.classList.remove("shake"));
+function go(){ent=0;const t=norm(typ.value);typ.value="";if(t)submit(t);typed()}   // Enter를 누르면 맞든 틀리든 비운다
+let pubT=0;const pubSoon=()=>{if(!pubT)pubT=setTimeout(()=>{pubT=0;if(ph==="run"&&K&&mine()&&online)D.set(at("g/t/"+me.g),typ.value.slice(0,40)).catch(()=>{})},80)};   // 치는 글자를 중계판에 보낸다(0.08초에 한 번으로 묶어서)
+function typed(){
+  if(role!=="play")return;
+  if(!comp&&/\s$/.test(typ.value)){const t=norm(typ.value),w=target();if(w&&bare(t)===bare(w)){typ.value="";submit(t)}}   // 다 치고 띄어쓰기를 눌러도 Enter처럼
+  const v=norm(typ.value),w=target(),bad=!!v&&!!w&&!match(w,v).ok,full=!!w&&bare(v)===bare(w);
+  typ.classList.toggle("no",bad);typ.classList.toggle("full",full);
+  if(bad&&/^[a-z]+$/i.test(v))say("한/영 키를 눌러 주세요","warn");else if(full)say("Enter!","good");
+  drawSign();if(ph==="run"){drawLanes();pubSoon()}}
+function shake(){typ.classList.remove("shake");void typ.offsetWidth;typ.classList.add("shake")}
+function submit(t){
+  if(ph==="lobby")return practice(t);
+  if(ph!=="run"||!K)return;
+  if(!mine()){say("이번 판은 구경해요");return}
+  const i=lane(me.g).i;if(i>=last())return;
+  if(!online){say("인터넷이 끊겼어요. 잠깐 기다려 주세요","warn");return}
+  const w=K.stops[i+1];
+  if(bare(t)!==bare(w)){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"오타예요. 「"+w+"」 다시!","warn");return}
+  drive(i+1)}
+/* 다음 정류장으로: 서버는 번호가 딱 하나 늘 때만 받아 준다(같은 학년 노트북이 여러 대여도 한 번만 간다) */
+function drive(n){
+  const id=K.id;say(n>=last()?"종점 도착!":"「"+K.stops[n]+"」 통과!","good");
+  D.set(at("g/l/"+me.g),{i:n,by:ME,at:D.serverTimestamp()}).then(()=>{if(K&&K.id===id&&!me.rd){me.rd=true;keepMe();enter()}},()=>{if(ph==="run")say("같은 학년 친구가 먼저 쳤어요","warn")});
+  D.set(at("g/t/"+me.g),"").catch(()=>{})}
+/* 경기 중에는 언제 키를 눌러도 입력칸으로 */
+document.addEventListener("keydown",e=>{if(role==="play"&&ph!=="done"&&document.activeElement!==typ&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target.closest&&e.target.closest("button")&&(e.key==="Enter"||e.key===" "||e.key==="Tab")))typ.focus()},true);
+$("game").addEventListener("click",e=>{if(role==="play"&&ph!=="done"&&!e.target.closest("button"))typ.focus()});
+addEventListener("blur",()=>{if(role==="play"&&ph==="run")say("화면을 한 번 누르면 이어서 칠 수 있어요","warn")});
+addEventListener("focus",()=>{if(role==="play"&&ph!=="done"){typ.focus();if(ph==="run")say("")}});
+addEventListener("beforeunload",e=>{if(role!=="home"&&(ph==="run"||ph==="count")){e.preventDefault();e.returnValue=""}});
+
+/* ---------- 중계판: 대기실 ---------- */
+let seen=new Set(),arm={p:"",t:0};
+function drawLobby(){
+  if(!B()||ph!=="lobby")return;
+  const box=$("lob"),y=box.scrollTop,now=new Set();box.textContent="";
+  for(const g of GR){
+    const on=S.teams.includes(String(g)),q=seats(g),c=el("div","team o"+g+(on?"":" off")),h=el("h2","",GN[g]),pk=el("div","park");
+    h.append(el("small","",on?q.length?"기사 "+q.length+"명":"기사를 기다려요":"이번 판은 쉬어요"));pk.innerHTML=BUS;c.append(h,pk);
+    for(const p of q.slice(0,3)){
+      const s=el("button","seat on");
+      if(arm.p===p&&Date.now()-arm.t<3000){s.textContent="내보낼까요?";s.classList.add("sure")}
+      else{s.append(P[p].nm||"기사");if(P[p].rd)s.append(el("small","rd","준비"));s.title="두 번 누르면 내보내요";if(!seen.has(p))s.classList.add("in1")}
+      s.onclick=()=>kick(p);c.append(s)}
+    if(!q.length){const s=el("button","seat","빈자리");s.tabIndex=-1;c.append(s)}
+    if(q.length>3)c.append(el("p","wait","그리고 "+q.slice(3).map(p=>P[p].nm||"기사").join(", ")));
+    q.forEach(p=>now.add(p));box.append(c)}
+  const mp=el("div","map"),ol=el("ol"),st=ROUTES[S.route].stops.slice();if(S.dir<0)st.reverse();  // 이번 판에 달릴 길
+  const mh=el("div","mh");mh.append(el("span","",st[0]),el("b","",lineName(S.route,S.dir)+", 정류장 "+st.length+"곳"),el("span","",st[st.length-1]));
+  st.forEach((n,k)=>ol.append(el("li","",k&&k<st.length-1?n:"")));mp.style.setProperty("--ms",st.length);mp.append(mh,ol);box.append(mp);fitMap();
+  for(const p of now)if(!seen.has(p)){snd("join");break}
+  seen=now;box.scrollTop=y;
+  const mark=(id,f)=>document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",f(b.dataset.v)));
+  mark("sroute",v=>v===S.route);mark("sdir",v=>+v===S.dir);mark("steam",v=>S.teams.includes(v));
+  put("last",tallyText());$("bzero").hidden=!tally().n}
+/* 노선도 글자: 정류장이 많거나 이름이 길면 자리에 맞게 줄인다 */
+function fitMap(){
+  const box=$("lob"),ol=box.querySelector(".map ol");if(!ol||box.hidden||!box.clientHeight)return;
+  ol.style.fontSize="";let fs=Math.min(parseFloat(getComputedStyle(ol).fontSize),ol.clientWidth/ol.children.length*.9);
+  for(;;){ol.style.fontSize=fs.toFixed(1)+"px";if(fs<=9||box.scrollHeight<=box.clientHeight+1)break;fs-=.5}}
+addEventListener("resize",fitMap);if(document.fonts)document.fonts.ready.then(fitMap).catch(()=>{});
+function kick(p){
+  if(arm.p===p&&Date.now()-arm.t<3000){if(Date.now()-arm.t<300)return;arm={p:"",t:0};D.set(at("out/"+p),true).then(()=>D.remove(at("players/"+p))).catch(()=>note("내보내지 못했어요. 연결을 확인해 주세요"));return}
+  arm={p,t:Date.now()};drawLobby();setTimeout(drawLobby,3050)}
+function saveSet(){disk.set("busSet",JSON.stringify(S));if(D&&room)D.set(at("set"),{...S,at:D.serverTimestamp()}).catch(()=>{});drawLobby()}
+document.querySelectorAll("#sroute button").forEach(b=>b.onclick=()=>{S.route=b.dataset.v;saveSet()});
+document.querySelectorAll("#sdir button").forEach(b=>b.onclick=()=>{S.dir=+b.dataset.v;saveSet()});
+document.querySelectorAll("#steam button").forEach(b=>b.onclick=()=>{const g=b.dataset.v,t=S.teams.includes(g)?S.teams.replace(g,""):[...S.teams+g].sort().join("");if(t.length<2){note("두 학년은 있어야 해요",2500);return}S.teams=t;saveSet()});
+guard("bzero",()=>"점수를 지울까요?",()=>{disk.set("busTally",null);drawLobby()});
+guard("bgo",()=>{
+  if(!online)return"";
+  const no=[...S.teams].map(Number).filter(g=>!seats(g).length);if(!no.length)return"";
+  note(no.map(g=>GN[g]).join(", ")+" 기사가 아직 없어요. 한 번 더 누르면 그대로 시작해요",3200);return"그래도 시작"},
+()=>{
+  if(!D||!online){note("인터넷에 연결되면 시작할 수 있어요");return}
+  const st=ROUTES[S.route].stops.slice(),l={};if(S.dir<0)st.reverse();
+  for(const g of S.teams)l[g]={i:0,by:"",at:D.serverTimestamp()};audio();
+  D.set(at("g"),{id:rid(),at:D.serverTimestamp(),dur:capOf(st.length-1),teams:S.teams,name:lineName(S.route,S.dir),dir:S.dir,stops:st.join("\n"),l}).catch(e=>{console.warn(e);note("시작하지 못했어요. 한 번 더 눌러 주세요")})});
+guard("bstop",()=>"정말 그만할까요?",()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요")));
+
+/* ---------- 알림: 중계판·선수 화면 공통 ---------- */
+let noteT=0,kind="wait";
+const CONN={wait:"연결하는 중이에요",on:"",lost:"인터넷이 끊겼어요. 다시 연결하는 중이에요",slow:"연결이 안 돼요. 학교 인터넷에서 막혔으면 휴대폰 핫스팟으로 해 보세요",fail:"연결하지 못했어요. 인터넷을 확인해 주세요. 자동으로 다시 해 볼게요"};
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=!t}
+function note(t,ms){clearTimeout(noteT);toast(t);noteT=setTimeout(()=>{noteT=0;toast(base())},ms||5000)}
+const base=()=>CONN[kind]||(B()&&sndOn&&AC&&AC.state!=="running"?"화면을 한 번 누르면 소리가 켜져요":"");
+function conn(k){kind=k;if(!noteT)toast(base());if(role==="home"&&!busy&&!(later&&k==="wait"))hm()}
+/* ---------- 효과음: 중계판에서만. 소리 파일 없이 그때그때 만든다 ---------- */
+let AC=null,bus=null,sndOn=disk.get("flipSound")?disk.get("flipSound")==="1":!matchMedia("(max-width:700px)").matches;
+const sndLive=()=>sndOn&&!!AC&&AC.state==="running";
+function audio(){                                     // 브라우저는 화면을 한 번 누르기 전에는 소리를 막는다
+  if(!B()||!sndOn)return;
+  try{
+    if(!AC){
+      AC=new(window.AudioContext||window.webkitAudioContext)();const lp=AC.createBiquadFilter(),lim=AC.createDynamicsCompressor();
+      bus=AC.createGain();bus.gain.value=.55;lp.type="lowpass";lp.frequency.value=6000;lim.threshold.value=-10;lim.ratio.value=12;bus.connect(lp);lp.connect(lim);lim.connect(AC.destination);AC.onstatechange=sndDraw}
+    if(AC.state!=="running")AC.resume().catch(()=>{})}
+  catch(e){}
+  sndDraw()}
+function tone(f,at,len,vol,type){
+  const t=AC.currentTime+at,o=AC.createOscillator(),v=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.008);v.gain.setValueAtTime(vol,t+len*.35);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v);v.connect(bus);o.start(t);o.stop(t+len+.02)}
+const PITCH={1:523,2:659,3:784};
+const SND={count:()=>tone(440,0,.2,.32,"square"),
+  go:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,i<3?.08:.4,.3,"square")),
+  stop:()=>[784,659,523,392].forEach((f,i)=>tone(f,i*.11,i<3?.12:.6,.32,"square")),
+  bell:g=>{tone(PITCH[g]*2,0,.12,.22,"square");tone(PITCH[g]*1.5,.12,.2,.22,"square")},          // 정류장마다 띵동
+  arrive:g=>[1,1.25,1.5,2].forEach((k,i)=>tone(PITCH[g]*k,i*.08,i<3?.09:.5,.26,"square")),
+  join:()=>{tone(988,0,.08,.28,"square");tone(1319,.08,.32,.28,"square")},                       // 동전 넣는 소리
+  win:()=>{[0,.15,.3].forEach(t=>tone(784,t+.5,.12,.3,"square"));[523,659,784,1047].forEach((f,i)=>tone(f,.96+i*.09,i<3?.1:1.2,.28,"square"))}};
+function snd(k,g){
+  if(!sndOn||!B())return;if(!AC)audio();if(!AC)return;
+  const t=Date.now(),play=()=>{if(Date.now()-t<400)try{SND[k](g)}catch(e){}};if(AC.state==="running")play();else AC.resume().then(play).catch(()=>{})}
+function sndDraw(){const b=$("bsnd"),on=sndLive(),t=on?"소리 끄기":"소리 켜기";b.classList.toggle("off",!on);b.title=t;b.setAttribute("aria-label",t);if(!noteT)toast(base())}
+$("bsnd").onclick=()=>{if(sndLive()){sndOn=false;disk.set("flipSound","0")}else{sndOn=true;disk.set("flipSound","1");audio();snd("flip",2)}sndDraw()};
+["pointerdown","keydown"].forEach(t=>addEventListener(t,e=>{if(B()&&sndOn&&!sndLive()&&!(e.target.closest&&e.target.closest("#bsnd")))audio()},true));
+/* ---------- 색종이: 이긴 학년 색 네모가 칸에 맞춰 뚝뚝 떨어진다 ---------- */
+const PAPER={1:["#5555ff","#55ffff","#ffffff"],2:["#ffff55","#ffffff","#aa5500"],3:["#ff55ff","#ffffff","#aa00aa"]};
+let pr=0,pt=0;const stopPaper=()=>{cancelAnimationFrame(pr);clearTimeout(pt);$("paper").hidden=true};
+function confetti(g){
+  const c=$("paper"),x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,R=Math.random,u=Math.max(8,Math.round(Math.min(w,h)/64));
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const A=Array.from({length:Math.round(Math.min(220,w/8))},()=>({x:Math.floor(R()*w/u)*u,y:-R()*h*.9-u*2,v:h*(.25+R()*.3),c:PAPER[g][R()*3|0]}));
+  stopPaper();c.hidden=false;const t0=performance.now();let t1=t0;
+  const step=t=>{
+    const d=Math.min(.05,Math.max(0,t-t1)/1000);t1=t;let on=false;x.clearRect(0,0,w,h);
+    for(const p of A){p.y+=p.v*d;if(p.y>h+u)continue;on=true;x.fillStyle=p.c;x.fillRect(p.x,Math.floor(p.y/u)*u,u,u)}
+    if(on&&t-t0<8000)pr=requestAnimationFrame(step);else c.hidden=true};
+  pr=requestAnimationFrame(step)}
+/* ---------- 화면 ---------- */
+let wake=null;
+async function awake(){                               // 켜 둔 동안 화면이 꺼지지 않게
+  try{if(role==="home"){if(wake)await wake.release();wake=null}
+    else if(!wake&&document.visibilityState==="visible"&&navigator.wakeLock){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
+document.addEventListener("visibilitychange",awake);
+function view(r){
+  role=r;phKey="";ph="lobby";$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();
+  if(r==="home"){hm();return}
+  if(r==="play"){const m=$("mytag");m.className="mytag disp o"+me.g;m.textContent=GN[me.g]+(me.nm?" "+me.nm:"")}
+  put("rno2","방 "+room);sync()}
+if(!document.fullscreenEnabled)$("full").hidden=true;
+$("full").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener("fullscreenchange",()=>{put("full",document.fullscreenElement?"전체화면 끄기":"전체화면");if(role==="play")typ.focus()});
+function warm(){try{document.fonts.load('40px "NeoDunggeunmo"',"가");document.fonts.load('40px "Press Start 2P"',"0")}catch(e){}}   // 경기 전에 글꼴을 받아 둔다
+
+/* ---------- 실시간 연결: Firebase 실시간 DB  bus/r/{방 번호} ---------- */
+const FB={apiKey:"AIzaSyCXNr_vRO-PaZMEuiFYdLzqNqTKRef3Yf4",authDomain:"chongsangojapan.firebaseapp.com",databaseURL:"https://chongsangojapan-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"chongsangojapan",appId:"1:318409475372:web:f784ed0bd9cc44f5c89889"};
+const SDK="https://www.gstatic.com/firebasejs/10.12.2/";
+const at=p=>D.ref(db,"bus/r/"+room+"/"+p);
+let tries=0,ever=false,offs=[],later=null,busy=false,hostOn=true,hostT=0;
+async function connect(){
+  conn("wait");
+  try{
+    const[A,X]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-database.js")]);
+    const d=X.getDatabase(A.initializeApp(FB,"bus"));
+    const emu=new URLSearchParams(location.search).get("emu");if(emu&&/^(localhost|127\.0\.0\.1):\d+$/.test(emu)){const[h,p]=emu.split(":");X.connectDatabaseEmulator(d,h,+p)}
+    D=X;db=d;
+    D.onValue(D.ref(db,".info/serverTimeOffset"),s=>{skew=+s.val()||0});
+    D.onValue(D.ref(db,".info/connected"),s=>{
+      online=!!s.val();if(online){ever=true;conn("on");if(later){const f=later;later=null;f()}if(role==="play")enter();else if(B()&&room)claim()}else if(ever)conn("lost")});
+    setTimeout(()=>{if(!ever)conn("slow")},12000);
+    const v=tab.get("busView"),m=tab.json("busMe");   // 새로고침하면 보던 화면으로
+    if(v==="board")openBoard();else if(v==="play"&&m&&/^\d{4}$/.test(m.room)&&GR.includes(+m.g)){room=m.room;me={g:+m.g,nm:String(m.nm||""),j:+m.j||nowS(),rd:!!m.rd};view("play");attach();if(online)enter()}}
+  catch(e){console.warn(e);D=null;conn("fail");if(++tries<30)setTimeout(connect,Math.min(15000,2500*tries))}}
+/* 한 번만 읽기 */
+const once=p=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error("시간 초과")),7000);D.onValue(p,s=>{clearTimeout(t);ok(s.val())},e=>{clearTimeout(t);no(e)},{onlyOnce:true})});
+function detach(){offs.forEach(f=>f());offs=[];P={};K=null;seen=new Set()}
+function attach(){
+  detach();const on=(p,f)=>offs.push(D.onValue(at(p),s=>f(s.val()),e=>console.warn(p,e)));
+  on("set",v=>{if(v&&v.teams&&ROUTES[v.route])S={teams:String(v.teams),route:String(v.route),dir:v.dir===-1?-1:1};else if(B())saveSet();again()});
+  on("players",v=>{
+    P={};for(const p in v||{})if(v[p]&&GR.includes(v[p].g))P[p]=v[p];
+    if(role==="play"&&online&&!P[ME])setTimeout(()=>{if(role==="play"&&online&&!P[ME])enter()},700);   // 끊겼던 옛 연결이 정리되면서 내 자리까지 지웠으면 다시 앉는다
+    again()});
+  on("host",v=>{hostOn=!!v;if(B()&&!v){clearTimeout(hostT);hostT=setTimeout(()=>{if(B()&&online&&!hostOn)claim()},800)}else again()});   // 옛 연결이 정리되면서 지워졌으면 다시 적는다
+  on("g",onGame);
+  if(role==="play")on("out/"+ME,v=>{if(v)leave("중계판에서 내보냈어요")})}
+function again(){if(ph!=="lobby")return;if(B())drawLobby();else if(role==="play")drawSign()}
+function onGame(v){
+  if(!v||!v.stops||!v.l){K=null;sync();return}
+  const l={},t={};for(const g of GR){const x=v.l[g];if(x)l[g]={i:+x.i||0,by:String(x.by||""),at:+x.at||0};t[g]=String(v.t&&v.t[g]||"")}
+  if(!K||K.id!==v.id){K={id:String(v.id),at:+v.at||nowS(),dur:+v.dur||CAP,teams:String(v.teams),name:String(v.name||""),dir:v.dir===-1?-1:1,stops:String(v.stops).split("\n"),l,t};sync();return}
+  const old=K.l;K.at=+v.at||K.at;K.l=l;K.t=t;
+  for(const g of GR)if(l[g]&&old[g]&&l[g].i>old[g].i){
+    if(B())snd(l[g].i>=last()?"arrive":"bell",g);
+    else if(g===me.g&&l[g].by!==ME&&norm(typ.value))say("같은 학년 친구가 「"+K.stops[l[g].i]+"」을 쳤어요. 다음 정류장이에요","warn")}
+  sync();
+  if(ph!=="lobby"){drawLanes();if(role==="play")typed()}
+  if(ph==="done")finish(false)}
+
+/* 선수: 자리에 앉기. 노트북을 닫거나 끊기면 저절로 빠진다 */
+function enter(){const r=at("players/"+ME);D.onDisconnect(r).remove().catch(()=>{});D.set(r,{g:me.g,nm:me.nm,rd:me.rd,j:me.j,at:D.serverTimestamp()}).catch(e=>console.warn("자리에 앉지 못함",e))}
+const keepMe=()=>{tab.set("busView","play");tab.set("busMe",JSON.stringify({room,...me}))};
+function hm(t,warnIt){const m=$("hmsg");m.classList.toggle("warn",!!warnIt);m.textContent=t||(kind==="on"?"중계판에 뜬 방 번호를 넣고 자기 학년을 누르세요":CONN[kind])}
+async function join(g){
+  const r=$("rm").value.replace(/\D/g,"");if(busy)return;
+  if(r.length!==4){hm("방 번호 4자리를 먼저 넣어 주세요",1);$("rm").focus();return}
+  if(!D||!online){hm("연결되면 바로 들어갈게요");later=()=>join(g);return}
+  busy=true;hm("들어가는 중이에요");
+  try{
+    if(!await once(D.ref(db,"bus/r/"+r+"/host"))){hm("방 "+r+"이 없어요. 중계판에서 급행버스를 열었는지 확인해 주세요",1);$("rm").select();return}
+    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false};tab.set("gameName",me.nm);
+    Object.assign(PR,{w:"급행버스",done:false});clearTimeout(PR.t);keepMe();view("play");attach();enter();say("");typ.focus()}
+  catch(e){console.warn(e);hm("들어가지 못했어요. 한 번 더 눌러 주세요",1)}
+  finally{busy=false}}
+document.querySelectorAll(".door").forEach(b=>b.onclick=()=>join(+b.dataset.g));
+$("rm").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);if(v!==e.target.value)e.target.value=v;if(v.length===4)$("nm").focus()});
+function leave(t){
+  const r=at("players/"+ME);D.onDisconnect(r).cancel().catch(()=>{});D.remove(r).catch(()=>{});detach();clearTimeout(PR.t);
+  ME=rid();tab.set("busId",ME);tab.set("busView",null);tab.set("busMe",null);room="";view("home");if(t)hm(t,1)}
+
+/* 중계판: 방 번호는 이 컴퓨터에 저장해 두고 계속 쓴다(판뒤집기와 같은 번호) */
+function claim(){const r=at("host");D.onDisconnect(r).remove().catch(()=>{});D.set(r,{by:ME,at:D.serverTimestamp()}).catch(e=>{console.warn(e);note("방을 열지 못했어요")})}
+async function openBoard(){
+  if(!D||!online&&!tab.get("busView")){hm("연결되면 바로 열게요");later=openBoard;return}
+  room=disk.get("flipRoom")||"";
+  if(!/^\d{4}$/.test(room)){
+    for(let i=0;i<8;i++){room=String(1000+Math.floor(Math.random()*9000));try{if(!await once(D.ref(db,"bus/r/"+room+"/host")))break}catch(e){break}}
+    disk.set("flipRoom",room)}
+  tab.set("busView","board");put("rno",room);put("where",location.host+location.pathname.replace(/\/(index\.html)?$/,""));
+  view("board");attach();if(online)claim();D.remove(at("out")).catch(()=>{});audio();sndDraw()}
+$("toBoard").onclick=openBoard;
+guard("out",()=>B()?"방을 닫을까요?":"",()=>{
+  if(!B()){leave();return}
+  D.onDisconnect(at("host")).cancel().catch(()=>{});D.remove(at("host")).catch(()=>{});D.remove(at("g")).catch(()=>{});detach();tab.set("busView",null);room="";view("home")});
+
+/* ---------- 시작 ---------- */
+$("home").hidden=false;
+{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r;$("nm").value=tab.get("gameName")||""}
+warm();connect()}
+</script>
+</body>
+</html>

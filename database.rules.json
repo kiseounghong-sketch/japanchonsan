@@ -597,6 +597,14 @@
                 }
               }
             },
+            "z": {
+              "$pid": {
+                ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.isNumber() && newData.val() >= 10 && newData.val() <= 129"
+              }
+            },
+            "pr": {
+              ".validate": "newData.isBoolean()"
+            },
             "$other": {
               ".validate": false
             }
@@ -667,6 +675,12 @@
             "dir": {
               ".validate": "newData.val() === 1 || newData.val() === -1"
             },
+            "dr": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+            },
+            "solo": {
+              ".validate": "newData.isBoolean()"
+            },
             "at": {
               ".validate": "newData.isNumber() && newData.val() === now"
             },
@@ -684,7 +698,7 @@
               ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
             },
             "dur": {
-              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 900"
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 900"
             },
             "teams": {
               ".validate": "newData.isString() && newData.val().matches(/^[123]{2,3}$/)"
@@ -700,7 +714,7 @@
             },
             "l": {
               "$g": {
-                ".validate": "($g === '1' || $g === '2' || $g === '3') && newData.hasChildren(['i', 'by', 'at']) && (newData.child('i').val() === 0 || (newData.child('i').val() === data.child('i').val() + 1 && newData.child('at').val() === now && now >= newData.parent().parent().child('at').val() + 2500 && now <= newData.parent().parent().child('at').val() + newData.parent().parent().child('dur').val() * 1000 + 3400) || (newData.child('i').val() === data.child('i').val() && newData.child('at').val() === data.child('at').val() && newData.child('by').val() === data.child('by').val()))",
+                ".validate": "($g === '1' || $g === '2' || $g === '3' || (newData.parent().parent().child('solo').val() === true && $g.matches(/^[a-z0-9]{1,20}$/))) && newData.hasChildren(['i', 'by', 'at']) && (newData.child('i').val() === 0 || (newData.child('i').val() === data.child('i').val() + 1 && newData.child('at').val() === now && now >= newData.parent().parent().child('at').val() + 2500 && now <= newData.parent().parent().child('at').val() + newData.parent().parent().child('dur').val() * 1000 + 3400) || (newData.child('i').val() === data.child('i').val() && newData.child('at').val() === data.child('at').val() && newData.child('by').val() === data.child('by').val()))",
                 "i": {
                   ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
                 },
@@ -717,8 +731,34 @@
             },
             "t": {
               "$g": {
-                ".validate": "($g === '1' || $g === '2' || $g === '3') && newData.isString() && newData.val().length <= 40"
+                ".validate": "($g === '1' || $g === '2' || $g === '3' || (newData.parent().parent().child('solo').val() === true && $g.matches(/^[a-z0-9]{1,20}$/))) && newData.isString() && newData.val().length <= 40"
               }
+            },
+            "dr": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+            },
+            "sw": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "solo": {
+              ".validate": "newData.isBoolean()"
+            },
+            "who": {
+              "$pid": {
+                ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.hasChildren(['g', 'nm'])",
+                "g": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+                },
+                "nm": {
+                  ".validate": "newData.isString() && newData.val().length <= 10"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "pr": {
+              ".validate": "newData.isBoolean()"
             },
             "$other": {
               ".validate": false
