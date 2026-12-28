@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="nset"><label for="nH">이번 경기 주자 수</label><div class="nbox"><button class="nb" data-d="-1" aria-label="한 명 줄이기">−</button><input id="nH" type="number" inputmode="numeric" min="1"><button class="nb" data-d="1" aria-label="한 명 늘리기">+</button></div><span class="nhint" id="nHint"></span></div>
   <details class="sets" id="rosterBox">
     <summary>학생 명단 넣기·고치기 <span>(<span id="rcnt">아직 없음</span>)</span></summary>
-    <p>학년마다 한 줄씩 「1학년: 이름, 이름, …」처럼 이름만 적어요. 적은 순서가 처음 달리는 순서가 돼요. 순서 바꾸기와 쉬는 사람 빼기는 각 학년 레인 화면의 [달리는 순서]에서 해요. <span id="rosterWhere">같은 대회 코드로 연결한 기기에는 자동으로 전달돼요.</span></p>
+    <p>학년마다 한 줄씩 「1학년: 이름, 이름, …」처럼 이름만 적어요. 적은 순서가 처음 달리는 순서가 돼요. 순서 바꾸기와 쉬는 사람 빼기는 중계판에서 해요. <span id="rosterWhere">같은 대회 코드로 연결한 기기에는 자동으로 전달돼요.</span></p>
     <textarea id="rosterT" spellcheck="false" placeholder="1학년: 김하나, 이두리, 박세찬&#10;2학년: …&#10;3학년: …"></textarea>
     <div class="btns"><button id="rosterSave">명단 저장</button><button id="rosterDel">명단 지우기</button><span class="nhint" id="rosterHint"></span></div>
   </details>
@@ -116,10 +116,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* 단계마다 쓸 수 있는 것만 보이게 */
 @media(max-height:620px){.lhead{padding-block:8px}.lbody{gap:8px}.ord{gap:4px 10px}.hint{min-height:1.9em}.lfoot{padding-block:8px}}
 .lane:not([data-st=ready]) .ord,.lane.named[data-st=ready] #typ,.lane[data-st=done] #typ{display:none}
-.lane:not([data-st=ready]) :is(#lgo,#lorder),.lane[data-st=ready] #lreset,.lane:is([data-st=count],[data-st=run]) #lhome{display:none}
+.lane:not([data-st=ready]) #lgo,.lane[data-st=ready] #lreset,.lane:is([data-st=count],[data-st=run]) #lhome{display:none}
 .lfoot{display:flex;gap:10px;padding:12px max(4vw,16px);border-top:2px solid var(--line);flex-wrap:wrap;align-items:center}
 .lfoot .grow{flex:1}
-#lorder{background:var(--ink);color:var(--bg)}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:var(--gc);color:var(--gt);z-index:7;text-align:center;padding:20px}
 .over.on{display:flex}.over .disp{font-size:clamp(90px,min(20vw,42vh),420px);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}.over p{font-size:clamp(24px,3.2vw,60px);margin:8px 0 0;font-weight:700;min-height:1.55em}
 @keyframes pop{from{transform:scale(1.35)}}
@@ -160,19 +159,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="hint" id="hint" role="status"></div>
   </div>
   <div class="lfoot">
-    <button id="lgo">출발</button><button id="lreset">처음부터</button><button id="lorder">달리는 순서</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lfull" class="fsb">전체화면</button><button id="lhome">레인 바꾸기</button>
+    <button id="lgo">출발</button><button id="lreset">처음부터</button><span class="grow"></span><span class="conn" id="connLane"></span><button id="lfull" class="fsb">전체화면</button><button id="lhome">레인 바꾸기</button>
   </div>
   <div class="over" id="cd"><span class="disp" id="cdn">3</span><p id="cdp"></p></div>
-  <div class="lu" id="lu" hidden>
-    <div class="luh"><span class="disp" id="lut">달리는 순서</span><span class="lus" id="lus"></span><button id="luDone">순서 정하기 끝</button></div>
-    <div class="lub">
-      <p class="lutip" id="lutip"></p>
-      <div class="lug" id="lug"></div>
-      <div class="lutools"><button id="luShuffle">무작위로 섞기</button><button id="luOrig">처음 순서로</button><button id="luClear">모두 빼고 하나씩 고르기</button></div>
-      <h2 class="lurh">쉬는 사람<small>이름을 누르면 맨 뒤 순서로 들어가요</small></h2>
-      <div class="lur" id="lur"></div>
-    </div>
-  </div>
 </section>
 
 <style>
@@ -212,6 +201,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* 출발 전: 달리는 순서를 두 줄로. 두 번 뛰는 사람은 색칠 */
 .lt.bl{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));align-items:center;gap:2px .3em;line-height:1.2;color:var(--ink);font-size:18px;font-size:clamp(12px,min(23cqh,calc(88cqw/var(--c)/(var(--m) + 1.9))),46px)}
 .bl span{justify-self:start;padding:.02em .3em;border-radius:.3em}.bl i{font:400 .78em "Black Han Sans",sans-serif;color:var(--mute);margin-right:.3em}
+.lw .ob{align-self:center;flex:none;min-height:0;font-size:.95em;line-height:1.2;padding:.25em .7em;border-radius:.6em}
 .bl .two{background:#ffe08a}.bl .w{color:var(--mute);font-weight:400}
 /* 출발 3·2·1: 트랙 자리를 통째로 쓴다. 위쪽 단추는 가리지 않아서 세는 중에도 초기화할 수 있다 */
 .bcd{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:26px;background:var(--track);color:#fff;font:400 min(68vh,60vw)/1 "Black Han Sans","Noto Sans KR",sans-serif}
@@ -236,6 +226,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   <div class="stage"><div class="field" id="field"></div><div class="bcd" id="bcd" hidden></div></div>
   <p class="conn" id="bnote" role="status"></p>
   <canvas id="paper" hidden></canvas>
+  <div class="lu" id="lu" hidden>
+    <div class="luh"><span class="disp" id="lut">달리는 순서</span><span class="lus" id="lus"></span><button id="luDone">순서 정하기 끝</button></div>
+    <div class="lub">
+      <p class="lutip" id="lutip"></p>
+      <div class="lug" id="lug"></div>
+      <div class="lutools"><button id="luShuffle">무작위로 섞기</button><button id="luOrig">처음 순서로</button><button id="luClear">모두 빼고 하나씩 고르기</button></div>
+      <h2 class="lurh">쉬는 사람<small>이름을 누르면 맨 뒤 순서로 들어가요</small></h2>
+      <div class="lur" id="lur"></div>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -342,7 +342,7 @@ function parseRoster(t){
   const r={1:[],2:[],3:[]};let g=0,any=false;
   for(let line of String(t).split("\n")){const m=line.match(/^\s*([123])\s*학년\s*[:：\-]?/);if(m){g=+m[1];any=true;line=line.slice(m[0].length)}if(g)for(const n of names(line))if(!r[g].includes(n))r[g].push(n)}
   return any?r:null}
-function rosterShow(){put("rcnt",hasRoster()?GR.map(g=>g+"학년 "+roster[g].length+"명").join(", "):"아직 없음");if(document.activeElement!==$("rosterT"))$("rosterT").value=rosterText();warm();readyShow()}
+function rosterShow(){put("rcnt",hasRoster()?GR.map(g=>g+"학년 "+roster[g].length+"명").join(", "):"아직 없음");if(document.activeElement!==$("rosterT"))$("rosterT").value=rosterText();warm();orderShow()}
 $("rosterSave").onclick=()=>{
   const t=$("rosterT").value;if(!t.trim()){put("rosterHint","명단을 없애려면 [명단 지우기]를 눌러 주세요");return}
   const r=parseRoster(t);if(!r){put("rosterHint","줄 앞에 「1학년:」처럼 학년을 적어 주세요");return}
@@ -353,19 +353,20 @@ guard("rosterDel",()=>"한 번 더 누르면 명단을 지워요",()=>{roster={1
 let luSel=-1,luDrag=null;
 const luOpen=()=>!$("lu").hidden;
 function luClose(){$("lu").hidden=true;luSel=-1;luDrag=null}
-$("lorder").onclick=()=>{
-  if(L.st!=="ready")return;
-  if(!roster[G].length){say("학생 명단이 아직 없어요. [레인 바꾸기]를 눌러 처음 화면에서 먼저 넣어 주세요","warn");return}
-  put("lut",GN[G]+" 달리는 순서");luSel=-1;$("lu").hidden=false;luDraw()};
-$("luDone").onclick=()=>{luClose();readyShow()};
-function luSave(){lu(G).at=nowS();keep();syncLineup(G);readyShow()}
+let E=0;                                              // 지금 순서를 고치는 학년. 순서는 중계판에서만 바꾼다
+function luShow(g){
+  if(CLAUDE||running()||!roster[g].length)return;
+  E=g;const s=$("lu").style;s.setProperty("--gc",GC[g]);s.setProperty("--gt",GT[g]);put("lut",GN[g]+" 달리는 순서");luSel=-1;$("lu").hidden=false;$("lu").scrollTop=0;luDraw()}
+function orderShow(){readyShow();if(luOpen())luDraw();renderBoard()}
+$("luDone").onclick=()=>{luClose();orderShow()};
+function luSave(){lu(E).at=nowS();keep();syncLineup(E);orderShow()}
 function luPick(i){if(luSel<0){luSel=i;luDraw()}else if(luSel===i){luSel=-1;luDraw()}else{const f=luSel;luSel=-1;luMove(f,i)}}
-function luMove(f,t){const l=lu(G),x=l.run.splice(f,1)[0];l.run.splice(t,0,x);luSave()}
-function luOut(i){const l=lu(G);l.rest.push(l.run.splice(i,1)[0]);luSel=-1;luSave()}
-function luIn(j,at){const l=lu(G),x=l.rest.splice(j,1)[0];at==null?l.run.push(x):l.run.splice(at,0,x);luSel=-1;luSave()}
+function luMove(f,t){const l=lu(E),x=l.run.splice(f,1)[0];l.run.splice(t,0,x);luSave()}
+function luOut(i){const l=lu(E);l.rest.push(l.run.splice(i,1)[0]);luSel=-1;luSave()}
+function luIn(j,at){const l=lu(E),x=l.rest.splice(j,1)[0];at==null?l.run.push(x):l.run.splice(at,0,x);luSel=-1;luSave()}
 function luDropAt(i){const d=luDrag;luDrag=null;if(!d)return;if(d.from==="rest")luIn(d.i,i);else if(d.i!==i)luMove(d.i,i);else luDraw()}
 function luDraw(){
-  const l=lu(G),n=cur.length,k=l.run.length,box=$("lug"),st=$("lus");
+  const l=lu(E),n=eff().length,k=l.run.length,box=$("lug"),st=$("lus");
   const grab=(e,from,i,nm)=>{luDrag={from,i};try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",nm)}catch(_){}};
   st.className="lus "+(k===n?"ok":"warn");
   st.textContent=!k?"뛰는 사람이 없어요":k===n?"뛰는 사람 "+k+"명, 주자 수와 딱 맞아요":k>n?"뛰는 사람 "+k+"명, 주자는 "+n+"명. "+(k-n)+"명을 ✕로 빼 주세요":"뛰는 사람 "+k+"명, 주자는 "+n+"명. 앞에서부터 "+(n-k)+"명이 한 번 더 뛰어요";
@@ -385,9 +386,9 @@ function luDraw(){
   put("lutip",luSel>=0?"「"+l.run[luSel]+"」을 골랐어요. 옮길 자리에 있는 이름을 누르세요. 같은 이름을 다시 누르면 취소돼요.":!k?"아래 쉬는 사람에서 이름을 누르면 1번부터 차례로 들어가요.":"이름을 끌어다 놓거나, 이름을 누른 뒤 옮길 자리를 누르면 순서가 바뀌어요. ✕를 누르면 쉬는 사람으로 빠져요.")}
 $("lug").ondragover=e=>{if(luDrag&&luDrag.from==="rest")e.preventDefault()};$("lug").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="rest")luIn(d.i)};
 $("lur").ondragover=e=>{if(luDrag&&luDrag.from==="run")e.preventDefault()};$("lur").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="run")luOut(d.i)};
-guard("luShuffle",()=>"한 번 더 누르면 섞어요",()=>{shuffle(lu(G).run);luSel=-1;luSave()});
-guard("luOrig",()=>"한 번 더 누르면 처음 순서로",()=>{const l=lu(G);l.run=roster[G].slice();l.rest=[];luSel=-1;luSave()});
-guard("luClear",()=>"한 번 더 누르면 모두 빼요",()=>{const l=lu(G);l.rest=roster[G].slice();l.run=[];luSel=-1;luSave()});
+guard("luShuffle",()=>"한 번 더 누르면 섞어요",()=>{shuffle(lu(E).run);luSel=-1;luSave()});
+guard("luOrig",()=>"한 번 더 누르면 처음 순서로",()=>{const l=lu(E);l.run=roster[E].slice();l.rest=[];luSel=-1;luSave()});
+guard("luClear",()=>"한 번 더 누르면 모두 빼요",()=>{const l=lu(E);l.rest=roster[E].slice();l.run=[];luSel=-1;luSave()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&luOpen()&&luSel>=0){luSel=-1;luDraw()}});
 
 /* ---------- 레인 ---------- */
@@ -417,9 +418,9 @@ function readyShow(){
   const r=lu(G).run,n=cur.length,k=r.length,box=$("lord");box.textContent="";$("vLane").classList.toggle("named",k>0);
   for(let i=0;k&&i<Math.max(n,k);i++){const li=el("li",i>=n?"wait":n>k&&i%k<n-k?"two":"");li.append(el("span","bt",i>=n?"대기":String(i+1)),el("span","",r[i%k]));if(i>=k)li.append(el("small","","한 번 더"));box.append(li)}
   if(k){setWho("첫 주자",r[0],"출발 신호를 기다리는 중");put("target","이 순서대로 줄을 서 주세요");
-    say(k>n?"주자 "+n+"명보다 "+(k-n)+"명 많아요. [달리는 순서]에서 쉬는 사람을 정해 주세요":k<n?"한 번 더 뛰는 사람: "+twice(r,n).join(", "):"",k>n?"warn":"")}
+    say(k>n?"주자 "+n+"명보다 "+(k-n)+"명 많아요. 중계판에서 쉬는 사람을 정해 주세요":k<n?"한 번 더 뛰는 사람: "+twice(r,n).join(", "):"",k>n?"warn":"")}
   else{setWho("출발 신호를 기다리는 중");put("target","한 사람이 한 문장씩, "+n+"명이 이어서 쳐요");say(HOW)}
-  if(luOpen())luDraw();laneBar();fitLane();pub()}
+  laneBar();fitLane();pub()}
 function countdown(){
   if(L.st==="run"||L.st==="count")return;
   stopTimers();L.order=lu(G).run.slice();setSt("count");luClose();L.idx=0;laneBar();
@@ -550,8 +551,9 @@ function drawRow(g,place){
   else if(st==="count"){line(nm?"첫 주자":"첫 번째 주자",nm);box.append("준비!")}
   else if(on){
     const d=rc-tot,tw=twice(ro,tot);
-    if(rc)line("첫 주자",nm,d>0?d+"명 많아요. "+GN[g]+" 노트북에서 빼 주세요":d<0?(tw.length?"한 번 더 뛰는 사람":"앞에서부터 "+(-d)+"명이 한 번 더 뛰어요"):rc+"명 준비됐어요",d<0?tw.join(", "):"",d>0?"off":"");
+    if(rc)line("첫 주자",nm,d>0?d+"명 많아요. [순서 바꾸기]에서 빼 주세요":d<0?(tw.length?"한 번 더 뛰는 사람":"앞에서부터 "+(-d)+"명이 한 번 더 뛰어요"):rc+"명 준비됐어요",d<0?tw.join(", "):"",d>0?"off":"");
     if(ro.length){
+      const b=el("button","ob","순서 바꾸기");b.onclick=()=>luShow(g);w.append(b);
       const all=Math.max(tot,ro.length);box.classList.add("bl");box.style.setProperty("--c",Math.ceil(all/2));box.style.setProperty("--m",Math.max(...ro.map(x=>x.length)));
       for(let i=0;i<all;i++){const x=el("span",i>=tot?"w":i%ro.length<tw.length?"two":"");x.append(el("i","",i>=tot?"대기":String(i+1)),ro[i%ro.length]);box.append(x)}}
     else{box.classList.add("idle");box.append("출발 신호를 기다리는 중")}}
@@ -576,7 +578,7 @@ guard("bmix",()=>{if(!hasRoster())return"";note("한 번 더 누르면 세 학�
   for(const g of GR)if(roster[g].length){const l=lu(g);shuffle(l.run);l.at=nowS();syncLineup(g)}
   keep();renderBoard();snd("over");note("세 학년 순서를 새로 섞었어요",2500)});
 guard("breset",()=>{note("한 번 더 누르면 기록이 지워지고 출발 대기로 돌아가요");return"정말요?"},()=>{clearHold();if(send)Promise.resolve(send("reset")).catch(()=>{});note("출발 대기로 돌렸어요",1500)});
-$("bhome").onclick=()=>{stopFx();view("home");showPicks();pub()};
+$("bhome").onclick=()=>{luClose();stopFx();view("home");showPicks();pub()};
 
 /* ---------- 경기 장면: 바통이 넘어간 순간, 역전, 완주를 잡아낸다 ---------- */
 let last={},front={},ovT={};                          // 학년별 직전 상태, 두 학년 가운데 마지막으로 앞섰던 쪽, 역전 표시 지우는 타이머
@@ -599,6 +601,7 @@ function stopFx(){last={};front={};clearTimeout(cdT);$("bcd").hidden=true;cancel
 /* 3·2·1: 출발 신호를 받은 순간부터 노트북과 같은 박자로 센다 */
 let cdT=0;
 function boardCount(){
+  luClose();
   const show=n=>{
     const b=$("bcd");b.textContent="";b.append(el("span","",n?String(n):"출발!"));b.classList.toggle("go",!n);b.hidden=false;snd(n?"count":"go");
     cdT=setTimeout(()=>{if(n)show(n-1);else b.hidden=true},n?1000:700)};
@@ -747,7 +750,7 @@ function link(D,db,base){
     for(const g of GR){const r=v["g"+g],me=lineup[g];
       if(r&&(+r.at||0)>=((me&&me.at)||0)){const a=names(r.run),b=names(r.rest);if(!me||a.join()!==me.run.join()||b.join()!==me.rest.join())ch=true;lineup[g]={run:a,rest:b,at:+r.at||0}}
       else if(f&&me&&me.at)syncLineup(g)}
-    keep();if(ch){luSel=-1;readyShow()}});
+    keep();if(ch){luSel=-1;orderShow()}});
   D.onValue(at("cfg"),s=>{const v=s.val(),f=n0;n0=false;if(v&&+v.n){if(+v.n!==nOk()){N=+v.n;disk.set("relayN",String(N));showN()}}else if(f&&disk.get("relayN"))syncN()})}
 
 /* ---------- 실시간 연결: Claude 미리보기(같은 페이지를 연 사람끼리) ---------- */
