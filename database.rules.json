@@ -801,6 +801,17 @@
         }
       }
     },
+    "hub": {
+      "r": {
+        "$room": {
+          ".read": "$room.matches(/^[0-9]{4}$/)",
+          "$game": {
+            ".write": "$room.matches(/^[0-9]{4}$/) && ($game === 'flip' || $game === 'bus' || $game === 'typing')",
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+          }
+        }
+      }
+    },
     "avatar": {
       "r": {
         "$code": {
