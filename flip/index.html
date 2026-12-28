@@ -5,53 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>판뒤집기</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f8152'/%3E%3Cg stroke='%23fff' stroke-width='2'%3E%3Crect x='4' y='5' width='11' height='9.5' rx='2' fill='%231f5fd6'/%3E%3Crect x='17' y='5' width='11' height='9.5' rx='2' fill='%23e9a800'/%3E%3Crect x='4' y='17.5' width='11' height='9.5' rx='2' fill='%238b36c9'/%3E%3Crect x='17' y='17.5' width='11' height='9.5' rx='2' fill='%231f5fd6'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16'/%3E%3Crect x='2' y='3' width='5' height='4' fill='%235555ff'/%3E%3Crect x='9' y='3' width='5' height='4' fill='%23ffff55'/%3E%3Crect x='2' y='9' width='5' height='4' fill='%23ff55ff'/%3E%3Crect x='9' y='9' width='5' height='4' fill='%235555ff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="../arcade/neodgm.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* 운동장을 위에서 내려다본 모습. 잔디 위에 판이 깔려 있고, 둘레의 붉은 트랙을 주자가 한 바퀴 도는 동안이 경기 시간.
-   글꼴과 학년 색은 타자 이어달리기 중계판과 같다(제목·숫자 Black Han Sans, 나머지 Noto Sans KR) */
-:root{color-scheme:light;--bg:#fff;--ink:#17181c;--mute:#5d6069;--line:#e3e1dc;--panel:#f5f3ef;--turf:#2f8152;--turf2:#2a764a;--track:#c4502d;--trackd:#74382a;--g1:#1f5fd6;--g2:#e9a800;--g3:#8b36c9;--t1:#fff;--t2:#1a1300;--t3:#fff;--ok:#15803d;--bad:#d8352a}
+/* 옛날 오락실·컴퓨터 게임 화면: 까만 화면에 16색, 도트 글꼴, 각진 블록.
+   글꼴은 Neo둥근모(한글)와 Press Start 2P(큰 숫자). 둘 다 SIL OFL이고 /arcade/에 글꼴 파일과 라이선스를 같이 둔다 */
+@font-face{font-family:"NeoDunggeunmo";src:url(../arcade/neodgm.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(../arcade/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#aaa;--line:#555;--navy:#0000aa;--cy:#55ffff;--g1:#5555ff;--g2:#ffff55;--g3:#ff55ff;--t1:#fff;--t2:#000;--t3:#000;--ok:#55ff55;--bad:#ff5555;
+  --f:"NeoDunggeunmo","Noto Sans KR","Malgun Gothic",sans-serif;--fn:"Press Start 2P","NeoDunggeunmo",monospace;--px:clamp(2px,.32vmin,4px);
+  --hi:rgba(255,255,255,.55);--lo:rgba(0,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
-h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:6px 18px;font-weight:700}
-button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f);font-synthesis:none;word-break:keep-all}
+h1,h2,.disp{font:inherit;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0;border:var(--px) solid var(--ink);background:var(--bg);color:var(--ink);padding:6px 16px}
+button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#000!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--px) solid var(--cy);outline-offset:3px}
 .o1{--c:var(--g1);--t:var(--t1)}.o2{--c:var(--g2);--t:var(--t2)}.o3{--c:var(--g3);--t:var(--t3)}
-.turf{background:repeating-linear-gradient(90deg,var(--turf) 0 12.5%,var(--turf2) 12.5% 25%)}
+@keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 게임 고르기: 어느 주소로 들어와도 게임을 오갈 수 있다. 지금 게임 앞에 깜빡이는 ▶ */
+.games{display:flex;flex-wrap:wrap;gap:0 clamp(14px,2.4vw,34px)}
+.games h1,.games a{font:400 clamp(20px,4.2vw,52px)/1.25 var(--f);white-space:nowrap}
+.games h1::before{content:"▶";color:var(--cy);animation:blink 1s steps(1) infinite}
+.games a{color:var(--mute);text-decoration:none}
+.games a:hover{color:var(--cy)}
+/* 겹줄 테두리 창 */
+.win2{background:var(--navy);border:var(--px) solid var(--ink);outline:var(--px) solid var(--ink);outline-offset:calc(var(--px)*-3)}
 </style>
 </head>
 <body>
 
 <style>
 .home{max-width:1180px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.htop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
+.htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
 #toBoard{white-space:nowrap}
-/* 게임 고르기: 어느 주소로 들어와도 두 게임을 오갈 수 있다 */
-.games{display:flex;gap:clamp(14px,2.6vw,34px);border-bottom:4px solid var(--line)}
-.games h1,.games a{margin:0 0 -4px;padding:0 2px .16em;font:400 clamp(26px,5.2vw,58px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap;border-bottom:clamp(5px,.7vw,8px) solid var(--track)}
-.games a{color:#868992;text-decoration:none;border-bottom-color:transparent}
-.games a:hover{color:var(--ink);border-bottom-color:#868992}
-.games a:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
-.yard{border:clamp(12px,2vw,24px) solid var(--track);border-radius:clamp(26px,4vw,48px);padding:clamp(16px,3.4vw,40px);display:grid;gap:clamp(16px,3.4vh,32px)}
-.frm{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px);color:#fff;font-weight:700;font-size:clamp(17px,1.7vw,22px)}
+.yard{padding:clamp(18px,3.4vw,40px);display:grid;gap:clamp(16px,3.4vh,32px)}
+.frm{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px);font-size:clamp(18px,1.8vw,24px)}
 .frm label{display:flex;align-items:center;gap:12px;flex:1 1 240px;white-space:nowrap}
-.frm input{flex:1;width:0;min-height:58px;font:700 clamp(22px,2.6vw,32px) "Noto Sans KR",sans-serif;padding:4px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
-.frm input::placeholder{font-weight:400;font-size:.62em;color:var(--mute)}
+.frm input{flex:1;width:0;min-height:58px;font:400 clamp(24px,2.8vw,36px) var(--f);padding:4px 14px;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);caret-color:var(--cy)}
+.frm input::placeholder{font-size:.62em;color:var(--mute)}
 #rm{letter-spacing:.12em}#rm::placeholder{letter-spacing:0}
 .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
-.door{min-height:clamp(110px,24vh,190px);border:4px solid #fff;border-radius:16px;background:var(--c);color:var(--t);font:400 clamp(28px,5vw,60px)/1 "Black Han Sans","Noto Sans KR",sans-serif;padding:0;box-shadow:0 7px 0 rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s}
-.door:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.door{--b:calc(var(--px)*2);min-height:clamp(110px,24vh,190px);border:0;background:var(--c);color:var(--t);font:400 clamp(30px,5.4vw,64px)/1 var(--f);padding:0;box-shadow:inset var(--b) var(--b) 0 var(--hi),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--lo)}
+.door:active{box-shadow:inset var(--b) var(--b) 0 var(--lo),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--hi)}
 .hmsg{margin:clamp(12px,2.6vh,22px) 0 0;font-size:clamp(17px,1.8vw,22px);color:var(--mute);min-height:1.5em}
-.hmsg.warn{color:var(--bad);font-weight:700}
+.hmsg.warn{color:var(--bad)}
 </style>
 <section class="home" id="home">
-  <div class="htop"><nav class="games" aria-label="게임 고르기"><h1>판뒤집기</h1><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
-  <div class="yard turf">
+  <div class="htop"><nav class="games" aria-label="게임 고르기"><h1>판뒤집기</h1><a href="../bus/">급행버스</a><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
+  <div class="yard win2">
     <div class="frm">
       <label>방 번호<input id="rm" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4자리"></label>
       <label>이름<input id="nm" maxlength="8" autocomplete="off" spellcheck="false" placeholder="중계판에 보여요"></label>
@@ -67,133 +72,133 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .hd{flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,28px);min-height:clamp(44px,9vh,84px)}
 .game[data-role=board] .hd{min-height:clamp(58px,12vh,140px)}
 .hd h1{font-size:clamp(34px,7.4vh,84px);white-space:nowrap}
-.mytag{flex:none;background:var(--c);color:var(--t);border-radius:12px;padding:.22em .6em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
-.tm{flex:none;min-width:2.2em;text-align:center;font-size:clamp(28px,min(7.4vh,6vw),72px);font-variant-numeric:tabular-nums}
-.game[data-role=board] .tm,.win{font-size:clamp(44px,11.5vh,132px)}
-.game[data-role=board] .tm{min-width:2.05em;text-align:left}
-.win{white-space:nowrap;color:var(--c)}.win.o2{color:var(--ink);background:var(--c);border-radius:.16em;padding:.06em .2em}
-.hurry .tm{color:var(--bad)}
-.bar{flex:1;display:flex;gap:4px;height:clamp(38px,7.4vh,70px)}
+.mytag{flex:none;background:var(--c);color:var(--t);padding:.2em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.tm{flex:none;font:400 clamp(16px,min(4.2vh,3.4vw),40px)/1 var(--fn);white-space:nowrap}
+.game[data-role=board] .tm{font-size:clamp(26px,6.6vh,76px)}
+.win{font-size:clamp(40px,10.5vh,120px);white-space:nowrap;color:var(--c)}
+.hurry .tm{color:var(--bad);animation:hot .5s steps(1) infinite}
+@keyframes hot{50%{color:var(--ink)}}
+.bar{flex:1;display:flex;gap:var(--px);height:clamp(38px,7.4vh,70px)}
 .game[data-role=board] .bar{height:clamp(50px,10.4vh,120px)}
-.sg{flex:1 1 0;min-width:4.6em;display:flex;align-items:center;justify-content:center;gap:.35em;background:var(--c);color:var(--t);font-size:clamp(12px,min(2.3vh,1.7vw),22px);font-weight:700;white-space:nowrap;transition:flex-grow .35s;border-radius:6px}
-.game[data-role=board] .sg{font-size:clamp(15px,3vh,34px)}
-.sg:first-child{border-radius:14px 6px 6px 14px}.sg:last-child{border-radius:6px 14px 14px 6px}
-.sg b{font:400 2.1em/1 "Black Han Sans","Noto Sans KR",sans-serif}
-.sg.me{box-shadow:inset 0 0 0 3px var(--ink)}
-.addr{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 clamp(12px,2.2vw,44px);font-weight:700;font-size:clamp(17px,min(3.8vh,2.1vw),40px)}
-.addr .no{display:flex;align-items:center;gap:.4em;white-space:nowrap}
-.addr .no b{font:400 clamp(52px,12vh,140px)/1 "Black Han Sans",sans-serif;letter-spacing:.04em;color:var(--track)}
+.sg{flex:1 1 0;min-width:5.9em;display:flex;align-items:center;justify-content:center;gap:.4em;background:var(--c);color:var(--t);font-size:clamp(13px,min(2.5vh,1.8vw),24px);white-space:nowrap;transition:flex-grow .36s steps(6);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.game[data-role=board] .sg{font-size:clamp(16px,3.2vh,36px)}
+.sg b{font:400 1.3em/1 var(--fn)}
+.sg.me{box-shadow:inset 0 0 0 var(--px) #000,inset 0 0 0 calc(var(--px)*2) #fff}
+.addr{flex:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:0 clamp(12px,2.2vw,44px);font-size:clamp(17px,min(3.8vh,2.1vw),40px)}
+.addr .no{display:flex;align-items:center;gap:.5em;white-space:nowrap}
+.addr .no b{font:400 clamp(30px,7.4vh,84px)/1 var(--fn);letter-spacing:.04em;color:var(--cy)}
 .ctl{flex:none;display:flex;gap:8px;align-items:center;margin-left:auto}
 .ctl button{font-size:clamp(14px,2vh,20px);padding:6px clamp(10px,1vw,18px)}
-.rno2{color:var(--mute);font-weight:700;font-size:clamp(14px,2vh,20px);white-space:nowrap}
+.rno2{color:var(--mute);font-size:clamp(14px,2vh,20px);white-space:nowrap}
 .ico{display:inline-grid;place-items:center}
-.ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico.off .wv,.ico:not(.off) .xx{display:none}
+.ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}.ico.off .wv,.ico:not(.off) .xx{display:none}
 
-/* 운동장: 둘레의 트랙은 남은 시간, 가운데 잔디에 판 36장 */
-.field{flex:1;min-height:0;position:relative;border-radius:calc(var(--rw,20px)*2);--rw:20px}
+/* 화면: 둘레의 칸은 남은 시간, 가운데에 블록 36장 */
+.field{flex:1;min-height:0;position:relative;--rw:20px}
 .ring{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none}
-.ground{position:absolute;inset:var(--rw);border-radius:var(--rw);padding:clamp(2px,.6vmin,8px)}
+#rgA{stroke:#333}#rgB{stroke:var(--cy)}.hurry #rgB{stroke:var(--bad)}
+.ground{position:absolute;inset:var(--rw);padding:clamp(2px,.6vmin,8px)}
 .lawn{position:relative;width:100%;height:100%}
-.c{position:absolute;padding:clamp(2px,.42vmin,5px);container-type:size;perspective:900px;transition:left .7s cubic-bezier(.3,.9,.3,1),top .7s cubic-bezier(.3,.9,.3,1),width .7s,height .7s}
-.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(calc(var(--r,0)*180deg));transition:transform .36s cubic-bezier(.35,.6,.3,1)}
+.c{position:absolute;padding:clamp(2px,.42vmin,5px);container-type:size;transition:left .6s steps(8),top .6s steps(8),width .6s steps(8),height .6s steps(8)}
+/* 뒤집기는 네 장면으로 뚝뚝 끊어서 */
+.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(calc(var(--r,0)*180deg));transition:transform .26s steps(4)}
 .still .c,.still .in{transition:none}
-.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:clamp(6px,1.1vmin,14px);border:clamp(2px,.36vmin,4px) solid #fff;background:var(--c);color:var(--t);display:flex;align-items:center;justify-content:center;box-shadow:0 clamp(2px,.45vmin,6px) 0 rgba(0,0,0,.28);white-space:nowrap;overflow:hidden}
+.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--c);color:var(--t);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .f1{transform:rotateX(180deg)}
-.w{font-weight:900;line-height:1;font-size:18px;font-size:min(50cqh,calc(86cqw/var(--n,3)))}
-/* 중계판에서는 판마다 학년 숫자를 작게 적어 둔다(색이 비슷해 보이는 프로젝터 대비) */
-.tb{position:absolute;left:.4em;top:.26em;font:400 12px/1 "Black Han Sans",sans-serif;font-size:max(11px,17cqh);font-style:normal;opacity:.82}
-/* 선수 화면: 상대 판은 흰 바탕에 까만 단어, 우리 판은 우리 색만 */
-.game[data-role=play]:not([data-ph=done]) .f:not(.mine){background:#fff;color:var(--ink);justify-content:flex-start}
-.game[data-role=play]:not([data-ph=done]) .f:not(.mine) .tb{position:static;opacity:1;flex:none;align-self:stretch;width:min(34cqh,17cqw);display:grid;place-items:center;background:var(--c);color:var(--t);font-size:max(12px,min(30cqh,15cqw))}
-.game[data-role=play]:not([data-ph=done]) .f:not(.mine) .w{flex:1;text-align:center;font-size:min(56cqh,calc(76cqw/var(--n,3)))}
-.game[data-role=play]:not([data-ph=done]) .mine .tb{display:none}
-.hit .f:not(.mine){box-shadow:0 0 0 clamp(3px,.6vmin,6px) var(--ink)}
-.hit .f:not(.mine) .w{color:var(--track)}
+.w{font-weight:400;line-height:1;font-size:18px;font-size:min(52cqh,calc(84cqw/var(--n,3)))}
+/* 블록마다 학년 숫자를 작게 적어 둔다(색이 비슷해 보이는 프로젝터 대비) */
+.tb{position:absolute;left:.7em;top:.6em;font:400 9px/1 var(--fn);font-size:max(8px,10cqh);font-style:normal;opacity:.75}
+/* 선수 화면: 상대 블록에만 단어가 있고, 우리 블록은 테두리만 남는다 */
+.game[data-role=play]:not([data-ph=done]) .mine{background:#000;color:var(--c);box-shadow:inset 0 0 0 var(--px) var(--c)}
+.game[data-role=play]:not([data-ph=done]) .tb{display:none}   /* 선수에게는 우리 것인지 아닌지만 중요하다 */
+.hit .f:not(.mine){background:#fff;color:#000;box-shadow:0 0 0 var(--px) #000,0 0 0 calc(var(--px)*2) #fff}
 .c.hit{z-index:2}
 /* 방금 뒤집은 사람 이름 */
-.by{position:absolute;inset:0;display:grid;place-items:center;background:var(--c);color:var(--t);font:400 20px/1 "Black Han Sans","Noto Sans KR",sans-serif;font-size:min(46cqh,calc(80cqw/var(--bn,3)));animation:fade .16s .8s reverse both}
+.by{position:absolute;inset:0;display:grid;place-items:center;background:var(--c);color:var(--t);font:400 20px/1 var(--f);font-size:min(46cqh,calc(80cqw/var(--bn,3)));box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo);animation:fade .1s .82s reverse both steps(1)}
 @keyframes fade{from{opacity:0}}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@keyframes pop{from{transform:scale(1.3)}}
+@keyframes pop{from{transform:scale(1.4)}}
 
 /* 3·2·1과 끝 */
-.big{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;color:#fff;font:400 min(52vh,40vw)/1 "Black Han Sans","Noto Sans KR",sans-serif;text-shadow:0 .035em 0 rgba(0,0,0,.32)}
-.big span{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
-.big.t{font-size:min(30vh,22vw);inset:var(--rw);border-radius:var(--rw);background:rgba(23,24,28,.62)}
-.toast{position:absolute;left:50%;bottom:calc(var(--rw) + 10px);transform:translateX(-50%);z-index:6;width:max-content;max-width:88%;background:var(--ink);color:#fff;border-radius:12px;padding:.5em 1em;font-weight:700;font-size:clamp(15px,2.5vh,26px);text-align:center}
+.big{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;color:#fff;font:400 min(34vh,26vw)/1 var(--fn)}
+.big span{background:#000;padding:.16em .2em .12em .26em;border:calc(var(--px)*2) solid #fff;animation:pop .2s steps(2)}
+.big.t{font:400 min(30vh,22vw)/1 var(--f);inset:var(--rw);background:rgba(0,0,0,.7)}
+.big.t span{padding:.1em .24em;border-color:var(--bad)}
+.toast{position:absolute;left:50%;bottom:calc(var(--rw) + 10px);transform:translateX(-50%);z-index:6;width:max-content;max-width:88%;background:var(--navy);color:#fff;border:var(--px) solid #fff;padding:.4em 1em;font-size:clamp(15px,2.5vh,26px);text-align:center;margin:0}
 
-/* 결과: 판을 학년끼리 모아 줄을 세운다 */
+/* 결과: 블록을 학년끼리 모아 줄을 세운다 */
 .band{position:absolute;left:0;right:0}
-.band .pl{position:absolute;left:1.2%;top:50%;transform:translateY(-50%);width:17%;color:#fff;font:400 clamp(20px,4.6vh,54px)/1.12 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap}
+.band .pl{position:absolute;left:1.2%;top:50%;transform:translateY(-50%);width:17%;color:#fff;font:400 clamp(20px,4.6vh,54px)/1.15 var(--f);white-space:nowrap}
 .band .pl b{display:block;font-weight:400;font-size:1.75em}
-.band .ct{position:absolute;top:50%;transform:translateY(-50%);padding-left:.25em;color:#fff;font:400 clamp(28px,8.6vh,104px)/1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap}
-.band+.band::before{content:"";position:absolute;left:0;right:0;top:0;border-top:3px solid rgba(255,255,255,.5)}
+.band .ct{position:absolute;top:50%;transform:translateY(-50%);padding-left:.3em;color:#fff;font:400 clamp(28px,8.6vh,104px)/1 var(--f);white-space:nowrap}
+.band+.band::before{content:"";position:absolute;left:0;right:0;top:0;border-top:var(--px) dashed var(--line)}
 
-/* 중계판 대기실: 자리마다 판 한 장. 들어오면 학년 색으로 채워진다 */
+/* 중계판 대기실: 자리마다 블록 한 장. 들어오면 학년 색으로 채워진다 */
 .lob{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,30px);padding:clamp(4px,1vh,14px) clamp(4px,1vw,20px);overflow:auto}
-.team{display:flex;flex-direction:column;gap:clamp(5px,1vh,12px);color:#fff}
-.team h2{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(24px,5.4vh,60px)}
-.team h2 small{font:700 .5em "Noto Sans KR",sans-serif}
-.seat{flex:1 1 0;min-height:clamp(34px,6vh,60px);max-height:clamp(60px,14vh,150px);display:flex;align-items:center;justify-content:center;gap:.4em;border-radius:12px;border:3px dashed rgba(255,255,255,.6);background:transparent;color:#fff;font-size:clamp(17px,4vh,42px);padding:0 .5em;white-space:nowrap;overflow:hidden;cursor:default;font-weight:700}
-.seat.on{border:3px solid #fff;background:var(--c);color:var(--t);box-shadow:0 5px 0 rgba(0,0,0,.28);cursor:pointer;font:400 clamp(18px,min(5vh,2.5vw),54px)/1 "Black Han Sans","Noto Sans KR",sans-serif}
-.seat.in1{animation:turn .4s cubic-bezier(.35,.6,.3,1)}
-@keyframes turn{from{transform:perspective(700px) rotateX(-90deg)}}
-.seat small{font:700 .46em "Noto Sans KR",sans-serif}
-.seat .rd{background:#fff;color:var(--ok);border-radius:99px;padding:.18em .6em}
-.team.off{opacity:.42}
-.team .wait{margin:0;font-weight:700;font-size:clamp(14px,2.2vh,22px)}
+.team{display:flex;flex-direction:column;gap:clamp(5px,1vh,12px)}
+.team h2{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(24px,5.4vh,60px);color:var(--c)}
+.team h2 small{font-size:.5em;color:var(--ink)}
+.seat{flex:1 1 0;min-height:clamp(34px,6vh,60px);max-height:clamp(60px,14vh,150px);display:flex;align-items:center;justify-content:center;gap:.5em;border:var(--px) dashed var(--line);background:transparent;color:var(--mute);font-size:clamp(17px,4vh,42px);padding:0 .5em;white-space:nowrap;overflow:hidden;cursor:default}
+.seat.on{border:0;background:var(--c);color:var(--t);cursor:pointer;font-size:clamp(18px,min(5vh,2.5vw),54px);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.seat.in1{animation:turn .24s steps(3)}
+@keyframes turn{from{transform:scaleY(0)}}
+.seat small{font-size:.5em}
+.seat .rd{background:#000;color:var(--ok);padding:.2em .5em}
+.team.off{opacity:.4}
+.team .wait{margin:0;font-size:clamp(14px,2.2vh,22px);color:var(--mute)}
 
-/* 선수 대기실: 연습 판 한 장 */
-.prac{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.4vh,26px);color:#fff;text-align:center;padding:8px}
-.prac p{margin:0;font-weight:700;font-size:clamp(17px,3.6vh,32px);text-wrap:balance}
+/* 선수 대기실: 연습 블록 한 장 */
+.prac{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.4vh,26px);text-align:center;padding:8px}
+.prac p{margin:0;font-size:clamp(17px,3.6vh,32px);text-wrap:balance}
 .prac .c{position:relative;width:min(74%,560px);height:min(46%,210px)}
 .prac .c .w{font-size:min(52cqh,calc(76cqw/var(--n,4)))!important}
 
 /* 선수 결과 */
 .res{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:10px}
-.rbox{background:#fff;border-radius:22px;padding:clamp(14px,3.4vh,36px) clamp(20px,4vw,56px);text-align:center;min-width:min(86%,460px);box-shadow:0 8px 0 rgba(0,0,0,.28)}
-.rbox h2{font-size:clamp(34px,9.5vh,80px);margin-bottom:.25em}
+.rbox{padding:clamp(16px,3.6vh,38px) clamp(22px,4vw,56px);text-align:center;min-width:min(86%,460px)}
+.rbox h2{font-size:clamp(30px,8.5vh,72px);margin-bottom:.3em}
 .rbox ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rbox li{display:flex;align-items:center;gap:.7em;font-size:clamp(18px,3.8vh,32px);font-weight:700;border-radius:12px;padding:.18em .7em;background:var(--c);color:var(--t)}
-.rbox li b{font:400 1.25em "Black Han Sans",sans-serif;margin-left:auto}
+.rbox li{display:flex;align-items:center;gap:.7em;font-size:clamp(18px,3.8vh,32px);padding:.18em .7em;background:var(--c);color:var(--t);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.rbox li b{font-weight:400;margin-left:auto}
 .rbox p{margin:.7em 0 0;font-size:clamp(17px,3.2vh,28px)}
 
 /* 아래쪽 */
 .ft{flex:none}
 .inp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px clamp(10px,1.6vw,26px);align-items:center}
-#typ{width:100%;height:clamp(48px,11vh,92px);font:900 clamp(24px,6vh,54px) "Noto Sans KR",sans-serif;text-align:center;border-radius:14px;border:4px solid var(--ink);background:var(--panel);color:var(--ink);padding:0 .4em}
-#typ::placeholder{font-weight:400;font-size:.6em;color:var(--mute)}
-#typ:focus-visible{outline:none;background:#fff}
-#typ.full{border-color:var(--ok)}#typ.no{border-color:var(--bad);color:var(--bad)}
-#typ.shake{animation:sh .3s}
-.msg{margin:0;font-weight:700;font-size:clamp(17px,3.5vh,32px);line-height:1.25;color:var(--mute)}
+#typ{width:100%;height:clamp(48px,11vh,92px);font:400 clamp(26px,6.4vh,58px) var(--f);text-align:center;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);padding:0 .4em;caret-color:var(--cy)}
+#typ::placeholder{font-size:min(.6em,4.4vw);color:var(--mute)}
+#typ:focus-visible{outline:none;border-color:var(--cy)}
+#typ.full{border-color:var(--ok);color:var(--ok)}#typ.no{border-color:var(--bad);color:var(--bad)}
+#typ.shake{animation:sh .28s steps(4)}
+.msg{margin:0;font-size:clamp(17px,3.5vh,32px);line-height:1.25;color:var(--mute)}
 .msg.good{color:var(--ok)}.msg.warn{color:var(--bad)}
-.rule{margin:0 0 clamp(6px,1vh,12px);font-weight:700;font-size:clamp(17px,3vh,32px)}
-.rule span{color:var(--track)}
+.rule{margin:0 0 clamp(6px,1vh,12px);font-size:clamp(17px,3vh,32px)}
+.rule span{color:var(--cy)}
 .set{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(12px,1.8vw,34px);font-size:clamp(15px,2.1vh,22px)}
-.opt{display:flex;align-items:center;gap:8px;font-weight:700}
-.seg{display:flex;align-items:center;gap:4px}
-.seg button{padding:4px clamp(9px,.9vw,16px);border-color:var(--line);background:var(--panel);font-weight:700}
-.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt{display:flex;align-items:center;gap:8px}
+.seg{display:flex;align-items:center;gap:var(--px)}
+.seg button{padding:4px clamp(9px,.9vw,16px);border-color:var(--line);color:var(--mute)}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#000}
 .seg b{min-width:2.4em;text-align:center}
-.go{margin-left:auto;background:var(--track);border-color:var(--track);color:#fff;font:400 clamp(24px,4.6vh,48px)/1 "Black Han Sans","Noto Sans KR",sans-serif;padding:.32em 1.3em}
-.mvp{display:flex;align-items:center;flex-wrap:wrap;gap:8px clamp(10px,1.4vw,24px);font-weight:700;font-size:clamp(17px,3vh,34px);min-height:clamp(48px,9vh,92px)}
-.mvp span{background:var(--c);color:var(--t);border-radius:12px;padding:.2em .6em;white-space:nowrap}.mvp span b{font:400 1.2em "Black Han Sans","Noto Sans KR",sans-serif}
+.go{margin-left:auto;background:var(--cy);border:0;color:#000;font-size:clamp(24px,4.6vh,48px);line-height:1;padding:.32em 1.3em;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.mvp{display:flex;align-items:center;flex-wrap:wrap;gap:8px clamp(10px,1.4vw,24px);font-size:clamp(17px,3vh,34px);min-height:clamp(48px,9vh,92px)}
+.mvp span{background:var(--c);color:var(--t);padding:.2em .6em;white-space:nowrap}.mvp span b{font-weight:400}
+.mvp small{color:var(--mute);font-size:.7em}
 .mvp .go{margin-left:auto}
 #paper{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
 
 /* 단어 바꾸기 */
 .wd{position:fixed;inset:0;z-index:9;background:var(--bg);padding:clamp(16px,3vh,36px) max(5vw,16px);display:flex;flex-direction:column;gap:12px}
-.wd h2{font-size:clamp(28px,5vh,48px)}.wd p{margin:0;color:var(--mute)}.wd p.warn{color:var(--bad);font-weight:700}
-.wd textarea{flex:1;min-height:160px;width:100%;resize:none;font:18px/1.9 "Noto Sans KR",sans-serif;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.wd h2{font-size:clamp(28px,5vh,48px)}.wd p{margin:0;color:var(--mute)}.wd p.warn{color:var(--bad)}
+.wd textarea{flex:1;min-height:160px;width:100%;resize:none;font:400 20px/1.8 var(--f);padding:14px;border-radius:0;border:var(--px) solid var(--line);background:#000;color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 
 @media(max-width:1100px){.game[data-role=board] .rno2{display:none}}
 @media(max-width:700px){
   .frm input{min-height:52px}.door{min-height:92px}
-  .game[data-role=board]{height:auto;min-height:100dvh;overflow:visible}.game[data-role=board] .hd{flex-wrap:wrap}.game[data-role=board] .field{min-height:62vh}.addr{justify-content:flex-start;font-size:15px}.addr .no b{font-size:44px}
-  .game[data-role=play] .hd{gap:6px;min-height:40px}.mytag{font-size:15px;max-width:26vw}.tm{font-size:26px}.bar{height:36px}.sg{font-size:0;min-width:36px}.sg b{font-size:22px}
-  .game[data-role=board] .sg{font-size:12px;min-width:3.6em}.game[data-role=board] .tm,.win{font-size:40px}
+  .game[data-role=board]{height:auto;min-height:100dvh;overflow:visible}.game[data-role=board] .hd{flex-wrap:wrap}.game[data-role=board] .field{min-height:62vh}.addr{justify-content:flex-start;font-size:15px}.addr .no b{font-size:28px}
+  .game[data-role=play] .hd{gap:6px;min-height:40px}.mytag{font-size:15px;max-width:26vw}.tm{font-size:16px}.bar{height:36px}.sg{font-size:0;min-width:36px}.sg b{font-size:14px}
+  .game[data-role=board] .sg{font-size:12px;min-width:5.6em}.game[data-role=board] .tm{font-size:24px}.win{font-size:36px}
   .game[data-role=play]:not([data-ph=lobby]) .ctl{display:none}
   .inp{grid-template-columns:minmax(0,1fr)}.msg{order:-1;font-size:15px;min-height:1.25em;text-align:center}
   .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go{margin-left:0}
@@ -211,8 +216,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="ctl"><button id="bstop">그만하기</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
   </header>
   <div class="field" id="field">
-    <svg class="ring" id="ring" aria-hidden="true"><path id="rgA" fill="none"/><path id="rgB" fill="none"/><rect id="rgC" fill="none"/><rect id="rgD" fill="none"/><path id="rgE" fill="none" stroke="#fff"/><path id="rgF" fill="none" stroke="#17181c"/><g id="rgR"><circle fill="#fff" stroke="#17181c"/></g></svg>
-    <div class="ground turf"><div class="lawn">
+    <svg class="ring" id="ring" aria-hidden="true"><defs><mask id="rgM" maskUnits="userSpaceOnUse"><path id="rgP" fill="none" stroke="#fff"/></mask></defs><path id="rgA" fill="none"/><path id="rgB" fill="none" mask="url(#rgM)"/><path id="rgE" fill="none" stroke="#fff"/><path id="rgF" fill="none" stroke="#000"/><g id="rgR"><rect fill="#fff"/></g></svg>
+    <div class="ground"><div class="lawn">
       <div id="bands" hidden></div>
       <div id="cards" hidden></div>
       <div class="lob" id="lob" hidden></div>
@@ -352,30 +357,29 @@ function bands(T){
 function drawBar(){
   const c={1:0,2:0,3:0};K.cards.forEach(x=>c[x.o]++);const box=$("bar"),T=[...K.teams].map(Number);
   if(box.dataset.k!==K.teams+me.g+role){box.dataset.k=K.teams+me.g+role;box.textContent="";for(const g of T){const s=el("div","sg o"+g+(g===me.g&&!B()?" me":""));s.append(GN[g],el("b"));box.append(s)}}
-  T.forEach((g,i)=>{const s=box.children[i];s.style.flexGrow=c[g];s.lastChild.textContent=c[g]})}
+  T.forEach((g,i)=>{const s=box.children[i];s.style.flexGrow=c[g];s.lastChild.textContent=String(c[g]).padStart(2,"0")})}
 
-/* ---------- 트랙: 남은 시간 ---------- */
+/* ---------- 둘레 칸: 남은 시간. 한 칸씩 꺼지고, 흰 네모가 그 끝을 따라 돈다 ---------- */
 let RG=null;
 function ring(){
   const f=$("field"),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;
-  const t=Math.round(Math.max(12,Math.min(34,Math.min(w,h)*.045))),r=t*1.5,a=t/2,x=w-a,y=h-a,s=a+(x-a)*.86;
+  const t=Math.round(Math.max(12,Math.min(30,Math.min(w,h)*.04))),a=t/2,x=w-a,y=h-a,s=Math.round(a+(x-a)*.86);
   f.style.setProperty("--rw",t+"px");
-  /* 진짜 트랙처럼 시계 반대 방향. 출발선은 아래쪽 직선 끝 */
-  const p=`M${s} ${y}H${x-r}A${r} ${r} 0 0 0 ${x} ${y-r}V${a+r}A${r} ${r} 0 0 0 ${x-r} ${a}H${a+r}A${r} ${r} 0 0 0 ${a} ${a+r}V${y-r}A${r} ${r} 0 0 0 ${a+r} ${y}H${s}`;
-  for(const[id,c]of[["rgA","var(--trackd)"],["rgB","var(--track)"]]){const e=$(id);e.setAttribute("d",p);e.setAttribute("stroke-width",t);e.style.stroke=c}
-  [["rgC",1/3],["rgD",2/3]].forEach(([id,k])=>{const e=$(id),o={x:t*k,y:t*k,width:w-2*t*k,height:h-2*t*k,rx:r+a-t*k,stroke:"#fff","stroke-opacity":.5,"stroke-width":1.5};for(const n in o)e.setAttribute(n,o[n])});
-  const q=t/4;                                        // 결승선: 바둑판무늬 두 줄
+  const p=`M${s} ${y}H${x}V${a}H${a}V${y}H${s}`,len=2*(x-a)+2*(y-a),u=len/Math.round(len/(t*1.15));   // 시계 반대 방향으로 한 바퀴. 아래쪽에서 출발
+  for(const id of["rgA","rgB","rgP"]){const e=$(id);e.setAttribute("d",p);e.setAttribute("stroke-width",id==="rgP"?t:t*.56);if(id!=="rgP")e.setAttribute("stroke-dasharray",(u*.72).toFixed(2)+" "+(u*.28).toFixed(2))}
+  const m=$("rgM"),o={x:-t,y:-t,width:w+2*t,height:h+2*t};for(const k in o)m.setAttribute(k,o[k]);
+  const q=t/4;                                        // 출발선: 바둑판무늬 두 줄
   $("rgE").setAttribute("d",`M${s} ${h-t}V${h}M${s+q} ${h-t}V${h}`);$("rgE").setAttribute("stroke-width",q);
   $("rgF").setAttribute("d",`M${s} ${h-t}v${q}m0 ${q}v${q}M${s+q} ${h-t+q}v${q}m0 ${q}v${q}`);$("rgF").setAttribute("stroke-width",q);
-  const c=$("rgR").firstChild;c.setAttribute("r",t*.6);c.setAttribute("stroke-width",Math.max(3,t*.16));
-  const A=$("rgA");RG={len:A.getTotalLength(),A};runner()}
+  const c=$("rgR").firstChild,z=t*.9;c.setAttribute("x",-z/2);c.setAttribute("y",-z/2);c.setAttribute("width",z);c.setAttribute("height",z);
+  RG={len,u,A:$("rgA")};runner()}
 function runner(){
   if(!RG)return;
-  const k=!K||ph==="lobby"||ph==="count"?0:ph==="run"?Math.max(0,Math.min(1,1-(endAt()-nowS())/(K.dur*1000))):1,d=RG.len*k,p=RG.A.getPointAtLength(d),b=$("rgB").style;
-  b.strokeDasharray=(RG.len-d).toFixed(1)+" "+(RG.len+9).toFixed(1);b.strokeDashoffset=(-d).toFixed(1);
+  const k=!K||ph==="lobby"||ph==="count"?0:ph==="run"?Math.max(0,Math.min(1,1-(endAt()-nowS())/(K.dur*1000))):1,d=k>=1?RG.len:Math.floor(RG.len*k/RG.u)*RG.u,p=RG.A.getPointAtLength(d),b=$("rgP");
+  if(RG.d===d)return;RG.d=d;
+  b.setAttribute("stroke-dasharray",(RG.len-d).toFixed(1)+" "+(RG.len+9).toFixed(1));b.setAttribute("stroke-dashoffset",(-d).toFixed(1));
   $("rgR").setAttribute("transform",`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`)}
 new ResizeObserver(ring).observe($("field"));
-let raf=0;const loop=()=>{raf=0;if(!B()||ph!=="run")return;runner();raf=requestAnimationFrame(loop)};   // 중계판에서는 부드럽게, 노트북에서는 0.1초마다
 
 /* ---------- 단계 ---------- */
 function phase(){
@@ -399,7 +403,7 @@ function enterPhase(was){
     drawBar()}
   if(!b&&!done){typ.value="";typed();typ.focus()}
   if(ph==="count"){if(!b){me.n=0;say(mine()?"상대 판의 단어를 찾아 치세요":"이번 판은 구경해요")}}
-  if(ph==="run"){if(b){snd("go");if(!raf)loop()}else if(mine()){say("");if(!document.hasFocus())say("화면을 한 번 누르고 치세요","warn")}else say("이번 판은 구경해요")}
+  if(ph==="run"){if(b)snd("go");else if(mine()){say("");if(!document.hasFocus())say("화면을 한 번 누르고 치세요","warn")}else say("이번 판은 구경해요")}
   if(ph==="settle"){const g=$("big");g.className="big t";g.textContent="";g.append(el("span","","그만!"));g.hidden=false;snd("stop");if(!b)say("")}
   if(done)finish(was==="settle");
   ring()}
@@ -408,7 +412,7 @@ function clock(){
   const n=nowS(),left=Math.max(0,Math.min(K.dur*1000,endAt()-n)),s=Math.ceil(left/1000);put("tm",mmss(s));
   if(ph==="count"){const k=Math.max(1,Math.min(3,Math.ceil((K.at+CD-n)/1000)));if(k!==cdN){cdN=k;const g=$("big");g.className="big";g.textContent="";g.append(el("span","",String(k)));g.hidden=false;snd("count")}}
   if(ph==="run"){$("game").classList.toggle("hurry",s<=10);if(s<=10&&s!==lastS)snd("tick");lastS=s;slow()}
-  if(!raf)runner()}
+  runner()}
 function finish(live){
   const T=result();
   if(B()){
@@ -423,7 +427,7 @@ function drawMvp(){
   const T=result(),tie=T.some((x,i)=>i&&T[i-1].c===x.c&&T[i-1].pl!==x.pl);if(tie)box.append(el("small","","판 수가 같으면 더 많이 뒤집은 학년이 앞서요"));
   const b=el("button","go","다음 판 준비");b.onclick=()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요"));box.append(b)}
 function drawRes(T){
-  const box=$("res"),r=el("div","rbox"),my=T.find(x=>x.g===me.g),ol=el("ol");box.textContent="";
+  const box=$("res"),r=el("div","rbox win2"),my=T.find(x=>x.g===me.g),ol=el("ol");box.textContent="";
   r.append(el("h2","",my?my.pl===1?T.filter(x=>x.pl===1).length>1?"공동 1위!":"우리가 이겼어요!":GN[me.g]+" "+my.pl+"위":winText(T)));
   for(const x of T){const li=el("li","o"+x.g,x.pl+"위 "+GN[x.g]);li.append(el("b","",x.c+"판"));ol.append(li)}
   r.append(ol);if(me.n)r.append(el("p","","내가 뒤집은 판 "+me.n+"번"));box.append(r)}
@@ -574,17 +578,13 @@ function audio(){                                     // 브라우저는 화면�
 function tone(f,at,len,vol,type){
   const t=AC.currentTime+at,o=AC.createOscillator(),v=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.008);v.gain.setValueAtTime(vol,t+len*.35);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v);v.connect(bus);o.start(t);o.stop(t+len+.02)}
-function knock(vol){                                  // 판이 바닥에 탁 놓이는 소리
-  const n=AC.sampleRate*.045|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0),s=AC.createBufferSource(),v=AC.createGain();
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);s.buffer=b;v.gain.value=vol;s.connect(v);v.connect(bus);s.start()}
-function whistle(at,len){                             // 심판 호루라기
-  const t=AC.currentTime+at,o=AC.createOscillator(),m=AC.createOscillator(),k=AC.createGain(),v=AC.createGain();
-  o.type="sine";o.frequency.value=2500;m.frequency.value=30;k.gain.value=190;m.connect(k);k.connect(o.frequency);
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.5,t+.02);v.gain.setValueAtTime(.5,t+len-.06);v.gain.linearRampToValueAtTime(0,t+len);o.connect(v);v.connect(bus);o.start(t);m.start(t);o.stop(t+len);m.stop(t+len)}
 const PITCH={1:523,2:659,3:784};
-const SND={count:()=>tone(660,0,.24,.6,"square"),go:()=>whistle(0,.55),tick:()=>tone(990,0,.09,.4,"square"),stop:()=>{whistle(0,.18);whistle(.26,.75)},
-  flip:g=>{knock(.5);tone(PITCH[g],0,.16,.32)},join:g=>{knock(.4);tone(PITCH[g]*2,.02,.18,.2)},
-  win:()=>{[0,.16,.32].forEach(t=>tone(784,t+.1,.14,.6,"sawtooth"));[523,1047,1319,1568].forEach(f=>tone(f,.58,1.5,.33,"sawtooth"))}};
+const SND={count:()=>tone(440,0,.2,.32,"square"),tick:()=>tone(880,0,.07,.28,"square"),
+  go:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,i<3?.08:.4,.3,"square")),
+  stop:()=>[784,659,523,392].forEach((f,i)=>tone(f,i*.11,i<3?.12:.6,.32,"square")),
+  flip:g=>{tone(PITCH[g],0,.06,.24,"square");tone(PITCH[g]*2,.05,.09,.24,"square")},
+  join:()=>{tone(988,0,.08,.28,"square");tone(1319,.08,.32,.28,"square")},                       // 동전 넣는 소리
+  win:()=>{[0,.15,.3].forEach(t=>tone(784,t+.1,.12,.3,"square"));[523,659,784,1047].forEach((f,i)=>tone(f,.56+i*.09,i<3?.1:1.2,.28,"square"))}};
 function snd(k,g){
   if(!sndOn||!B())return;if(!AC)audio();if(!AC)return;
   const t=Date.now(),play=()=>{if(Date.now()-t<400)try{SND[k](g)}catch(e){}};if(AC.state==="running")play();else AC.resume().then(play).catch(()=>{})}
@@ -592,18 +592,18 @@ function sndDraw(){const b=$("bsnd"),on=sndLive(),t=on?"소리 끄기":"소리 �
 $("bsnd").onclick=()=>{if(sndLive()){sndOn=false;disk.set("flipSound","0")}else{sndOn=true;disk.set("flipSound","1");audio();snd("flip",2)}sndDraw()};
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,e=>{if(B()&&sndOn&&!sndLive()&&!(e.target.closest&&e.target.closest("#bsnd")))audio()},true));
 
-/* ---------- 색종이: 이긴 학년 색으로 ---------- */
-const PAPER={1:["#1f5fd6","#5f92ef","#a9c6ff"],2:["#e9a800","#ffc933","#ffdf80"],3:["#8b36c9","#b476e4","#d9b8f5"]};
+/* ---------- 색종이: 이긴 학년 색 네모가 칸에 맞춰 뚝뚝 떨어진다 ---------- */
+const PAPER={1:["#5555ff","#55ffff","#ffffff"],2:["#ffff55","#ffffff","#aa5500"],3:["#ff55ff","#ffffff","#aa00aa"]};
 let pr=0,pt=0;const stopPaper=()=>{cancelAnimationFrame(pr);clearTimeout(pt);$("paper").hidden=true};
 function confetti(g){
-  const c=$("paper"),x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,R=Math.random,u=Math.max(9,Math.min(w,h)/58);
+  const c=$("paper"),x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,R=Math.random,u=Math.max(8,Math.round(Math.min(w,h)/64));
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  const A=Array.from({length:Math.round(Math.min(260,w/7))},()=>({x:R()*w,y:-R()*h*.9-u*2,v:h*(.3+R()*.22),w:u*(.7+R()*.6),k:R()*6.3,s:2+R()*3,f:4+R()*5,c:PAPER[g][R()*3|0]}));
+  const A=Array.from({length:Math.round(Math.min(220,w/8))},()=>({x:Math.floor(R()*w/u)*u,y:-R()*h*.9-u*2,v:h*(.25+R()*.3),c:PAPER[g][R()*3|0]}));
   stopPaper();c.hidden=false;const t0=performance.now();let t1=t0;
   const step=t=>{
-    const d=Math.min(.05,Math.max(0,t-t1)/1000),q=(t-t0)/1000;t1=t;let on=false;x.clearRect(0,0,w,h);
-    for(const p of A){p.y+=p.v*d;if(p.y>h+u*2)continue;on=true;x.save();x.translate(p.x+Math.sin(q*p.s+p.k)*u*1.6,p.y);x.rotate(p.k+q*p.s*.5);x.scale(1,Math.cos(q*p.f+p.k));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w*.8,p.w,p.w*1.6);x.restore()}
-    if(on&&q<8)pr=requestAnimationFrame(step);else c.hidden=true};
+    const d=Math.min(.05,Math.max(0,t-t1)/1000);t1=t;let on=false;x.clearRect(0,0,w,h);
+    for(const p of A){p.y+=p.v*d;if(p.y>h+u)continue;on=true;x.fillStyle=p.c;x.fillRect(p.x,Math.floor(p.y/u)*u,u,u)}
+    if(on&&t-t0<8000)pr=requestAnimationFrame(step);else c.hidden=true};
   pr=requestAnimationFrame(step)}
 
 /* ---------- 화면 ---------- */
@@ -621,11 +621,7 @@ if(!document.fullscreenEnabled)$("full").hidden=true;
 $("full").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 document.addEventListener("fullscreenchange",()=>{put("full",document.fullscreenElement?"전체화면 끄기":"전체화면");if(role==="play")typ.focus()});
 addEventListener("resize",()=>{if(K&&ph!=="lobby"&&ph!=="done"){$("cards").classList.add("still");grid();void $("cards").offsetWidth;$("cards").classList.remove("still")}});
-/* 한글 글꼴은 글자 묶음별로 내려온다. 경기에 쓸 글자를 미리 받아 둔다 */
-function warm(){
-  if(!document.fonts||!document.fonts.load)return;
-  const w=K?K.words:words,s=[...new Set(w.join("")+Object.values(P).map(p=>p.nm).join(""))].join("");
-  Promise.all([document.fonts.load('900 40px "Noto Sans KR"',s),document.fonts.load('40px "Black Han Sans"',Object.values(P).map(p=>p.nm).join("")+"0123456789:위판번그만승리공동학년")]).catch(()=>{})}
+function warm(){try{document.fonts.load('40px "NeoDunggeunmo"',"가");document.fonts.load('40px "Press Start 2P"',"0")}catch(e){}}   // 경기 전에 글꼴을 받아 둔다
 
 /* ---------- 실시간 연결: Firebase 실시간 DB  flip/r/{방 번호} ---------- */
 const FB={apiKey:"AIzaSyCXNr_vRO-PaZMEuiFYdLzqNqTKRef3Yf4",authDomain:"chongsangojapan.firebaseapp.com",databaseURL:"https://chongsangojapan-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"chongsangojapan",appId:"1:318409475372:web:f784ed0bd9cc44f5c89889"};
@@ -689,7 +685,7 @@ async function join(g){
   busy=true;hm("들어가는 중이에요");
   try{
     if(!await once(D.ref(db,"flip/r/"+r+"/host"))){hm("방 "+r+"이 없어요. 중계판에 뜬 번호를 확인해 주세요",1);$("rm").select();return}
-    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false,n:0};
+    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false,n:0};tab.set("gameName",me.nm);
     Object.assign(PR,{v:0,w:"판뒤집기",my:false,n:0});clearTimeout(PR.t);keepMe();view("play");attach();enter();say("");typ.focus()}
   catch(e){console.warn(e);hm("들어가지 못했어요. 한 번 더 눌러 주세요",1)}
   finally{busy=false}}
@@ -716,7 +712,7 @@ guard("out",()=>B()?"방을 닫을까요?":"",()=>{
 
 /* ---------- 시작 ---------- */
 $("home").hidden=false;
-{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r}
+{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r;$("nm").value=tab.get("gameName")||""}
 warm();connect()}
 </script>
 </body>

@@ -6,39 +6,46 @@
 <title>타자 이어달리기</title>
 <meta name="claude:search" content="학년마다 노트북 한 대로, 한 사람이 한 문장씩 치고 바통을 넘기는 타자 계주 페이지. 노트북은 학년 레인 화면을, 프로젝터는 세 레인의 바통 위치와 지금 치는 글자를 보여 주는 중계판 화면을 연다. 달리는 순서 정하기, 문장 고치기, 출발 신호 보내기를 할 수 있다. 중계판은 3·2·1을 크게 세고, 효과음과 역전 표시, 1위 학년 색 색종이를 보여 준다. 붉은 육상 트랙 모양의 전광판. 타자 릴레이, 타자 대회, 이어달리기 게임.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c4502d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%231f5fd6' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16'/%3E%3Cpath stroke='%23fff' d='M1 4.5h14M1 11.5h14'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%235555ff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="../arcade/neodgm.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* 운동회 계주 전광판. 붉은 트랙 위 세 레인, 숫자가 든 동그라미가 바통.
-   노트북·프로젝터 설정과 상관없이 항상 밝은 화면(강당에서 잘 보이게).
-   글꼴: 제목·이름·숫자 Black Han Sans, 나머지 Noto Sans KR */
-:root{color-scheme:light;--bg:#fff;--ink:#17181c;--mute:#5d6069;--line:#e3e1dc;--panel:#f5f3ef;--track:#c4502d;--g1:#1f5fd6;--g2:#e9a800;--g3:#7a3fd1;--ok:#15803d;--bad:#d8352a}
+/* 옛날 오락실·컴퓨터 게임 화면: 까만 화면에 16색, 도트 글꼴, 각진 블록.
+   글꼴은 Neo둥근모(한글)와 Press Start 2P(큰 숫자). 둘 다 SIL OFL이고 /arcade/에 글꼴 파일과 라이선스를 같이 둔다 */
+@font-face{font-family:"NeoDunggeunmo";src:url(../arcade/neodgm.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url(../arcade/press-start-2p.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#aaa;--line:#555;--navy:#0000aa;--cy:#55ffff;--g1:#5555ff;--g2:#ffff55;--g3:#ff55ff;--t1:#fff;--t2:#000;--t3:#000;--ok:#55ff55;--bad:#ff5555;
+  --f:"NeoDunggeunmo","Noto Sans KR","Malgun Gothic",sans-serif;--fn:"Press Start 2P","NeoDunggeunmo",monospace;--px:clamp(2px,.32vmin,4px);
+  --hi:rgba(255,255,255,.55);--lo:rgba(0,0,0,.45)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 18px;font-weight:700}
-button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--f);font-synthesis:none;word-break:keep-all}
+h1,h2,.disp{font:inherit;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:0;border:var(--px) solid var(--ink);background:var(--bg);color:var(--ink);padding:6px 16px}
+button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#000!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--px) solid var(--cy);outline-offset:3px}
+.o1{--c:var(--g1);--t:var(--t1)}.o2{--c:var(--g2);--t:var(--t2)}.o3{--c:var(--g3);--t:var(--t3)}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 게임 고르기: 어느 주소로 들어와도 게임을 오갈 수 있다. 지금 게임 앞에 깜빡이는 ▶ */
+.games{display:flex;flex-wrap:wrap;gap:0 clamp(14px,2.4vw,34px)}
+.games h1,.games a{font:400 clamp(20px,4.2vw,52px)/1.25 var(--f);white-space:nowrap}
+.games h1::before{content:"▶";color:var(--cy);animation:blink 1s steps(1) infinite}
+.games a{color:var(--mute);text-decoration:none}
+.games a:hover{color:var(--cy)}
+/* 겹줄 테두리 창 */
+.win2{background:var(--navy);border:var(--px) solid var(--ink);outline:var(--px) solid var(--ink);outline-offset:calc(var(--px)*-3)}
+:root{--panel:var(--navy);--track:var(--cy)}
 .view{display:none}.view.on{display:block}
 .conn{color:var(--mute);font-size:14px}
-.conn[data-k=on]::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--ok);margin-right:.45em}
-.conn[data-k=lost],.conn[data-k=slow],.conn[data-k=fail],.conn.warn{color:var(--bad);font-weight:700}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.conn[data-k=on]::before{content:"";display:inline-block;width:.6em;height:.6em;background:var(--ok);margin-right:.45em}
+.conn[data-k=lost],.conn[data-k=slow],.conn[data-k=fail],.conn.warn{color:var(--bad)}
 </style>
 </head>
 <body>
 
 <style>
 .home{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:auto}
-/* 게임 고르기: 어느 주소로 들어와도 두 게임을 오갈 수 있다 */
-.games{display:flex;gap:clamp(14px,2.6vw,34px);border-bottom:4px solid var(--line)}
-.games h1,.games a{margin:0 0 -4px;padding:0 2px .16em;font:400 clamp(26px,5.2vw,58px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap;border-bottom:clamp(5px,.7vw,8px) solid var(--track)}
-.games a{color:#868992;text-decoration:none;border-bottom-color:transparent}
-.games a:hover{color:var(--ink);border-bottom-color:#868992}
-.games a:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
 .home .sub{color:var(--mute);margin:16px 0 28px;text-wrap:pretty}
 .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .pick{min-height:150px;border:0;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px;border-radius:18px}
@@ -48,7 +55,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .nset{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--panel)}
 .nset.need{outline:3px solid var(--track)}
 .nset label{font-weight:700}.nbox{display:flex;gap:6px}.nb{min-width:48px;padding:6px 0;font-size:22px}
-.nset input{width:84px;min-height:44px;font:700 22px "Noto Sans KR",sans-serif;text-align:center;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);appearance:textfield;-moz-appearance:textfield}
+.nset input{width:84px;min-height:44px;font:700 22px var(--f);text-align:center;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);appearance:textfield;-moz-appearance:textfield}
 .nset input::-webkit-inner-spin-button,.nset input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .nset input.rc{width:220px;font-size:20px;text-transform:lowercase}.nset input.rc::placeholder{font-weight:400;font-size:16px;text-transform:none}
 .nset input.rc:not(:focus):not(:placeholder-shown){-webkit-text-security:disc}
@@ -58,14 +65,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .sets summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 .4em}
 .sets summary::before{content:"";width:.5em;height:.5em;margin:0 .55em 0 .15em;border:solid var(--ink);border-width:0 .16em .16em 0;transform:rotate(-45deg);transition:transform .15s}
 .sets[open]>summary::before{transform:translateY(-.12em) rotate(45deg)}
-.sets textarea{width:100%;min-height:300px;font:16px/1.7 "Noto Sans KR",sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.sets textarea{width:100%;min-height:300px;font:16px/1.7 var(--f);padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
 .sets #rosterT{min-height:180px}
 .sets p{color:var(--mute);font-size:15px;margin:6px 0 10px;text-wrap:pretty;word-break:keep-all}
 .btns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;align-items:center}
 @media(max-width:760px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{min-height:120px}}
 </style>
 <section class="view on home" id="vHome">
-  <nav class="games" aria-label="게임 고르기"><a href="../flip/" id="toFlip">판뒤집기</a><h1>이어달리기</h1></nav>
+  <nav class="games" aria-label="게임 고르기"><a href="../flip/">판뒤집기</a><a href="../bus/">급행버스</a><h1>이어달리기</h1></nav>
   <p class="sub">학년마다 노트북 한 대, 한 사람이 한 문장씩. 오타 없이 치고 Enter를 눌러야 다음 주자에게 바통이 넘어가요.</p>
   <div class="picks">
     <button class="pick" data-g="1"><span class="disp">1학년 레인</span><small id="use1">1학년 노트북에서 선택</small></button>
@@ -95,16 +102,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lhead{display:flex;align-items:center;gap:8px 16px;padding:14px max(4vw,16px);background:var(--gc);color:var(--gt);flex-wrap:wrap}
 .lhead .disp{font-size:clamp(30px,min(4.4vw,7.5vh),84px)}
 .lhead .run{margin-left:auto;display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
-.lhead .k{font-size:clamp(15px,min(1.4vw,2.6vh),26px)}.lhead .v{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,min(4vw,7vh),76px);white-space:nowrap}
+.lhead .k{font-size:clamp(15px,min(1.4vw,2.6vh),26px)}.lhead .v{font-family:var(--f);font-size:clamp(28px,min(4vw,7vh),76px);white-space:nowrap}
 .lbar{height:clamp(12px,1.6vh,22px);background:var(--line)}.lbar i{display:block;height:100%;width:0;background:var(--track);transition:width .35s}
 .lbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(12px,2.6vh,40px) clamp(16px,4vw,72px);gap:clamp(12px,2.4vh,34px);width:100%;margin:auto}
 .who{font-size:clamp(18px,min(1.8vw,3.4vh),34px);color:var(--mute);font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1em 1.4em}
-.who b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:1.9em;line-height:1.05;color:var(--ink);margin-left:.3em}
+.who b{font-family:var(--f);font-weight:400;font-size:1.9em;line-height:1.05;color:var(--ink);margin-left:.3em}
 .who .nx b{font-size:1.5em}
 .target{font-size:clamp(30px,min(5.4vw,9.5vh),110px);font-weight:700;line-height:1.35;letter-spacing:.01em;white-space:nowrap}
 .lane[data-st=ready] .target{font-size:clamp(24px,min(3.8vw,6.6vh),76px)}
 .target .ok{color:var(--ok)}.target .bad{color:#fff;background:var(--bad);border-radius:4px}.target .now{box-shadow:inset 0 min(-4px,-.07em) 0 var(--track)}
-#typ{width:100%;font:700 clamp(24px,min(4vw,7vh),80px)/1.3 "Noto Sans KR",sans-serif;padding:.35em .5em;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
+#typ{width:100%;font:700 clamp(24px,min(4vw,7vh),80px)/1.3 var(--f);padding:.35em .5em;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink)}
 #typ.full{border-color:var(--ok);background:#fff}
 #typ.shake{animation:sh .35s;border-color:var(--bad)}
 @keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
@@ -114,8 +121,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 /* 줄 서는 순서표(출발 전) */
 .ord{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(136px,13vw,260px),1fr));gap:clamp(6px,1.1vh,14px) clamp(8px,1vw,18px)}
 .ord li{display:flex;align-items:center;gap:.4em;font-weight:700;font-size:clamp(18px,min(2.1vw,3.9vh),42px);white-space:nowrap}
-.bt{flex:none;min-width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:999px;background:var(--gc);color:var(--gt);font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:.86em;padding:0 .35em}
-.ord .wait{color:var(--mute);font-weight:400}.ord .wait .bt,.luc.wait .bt{background:var(--line);color:var(--ink);font:700 .6em "Noto Sans KR",sans-serif;height:1.9em}
+.bt{flex:none;min-width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:999px;background:var(--gc);color:var(--gt);font-family:var(--f);font-weight:400;font-size:.86em;padding:0 .35em}
+.ord .wait{color:var(--mute);font-weight:400}.ord .wait .bt,.luc.wait .bt{background:var(--line);color:var(--ink);font:700 .6em var(--f);height:1.9em}
 .ord .two span:nth-child(2){background:#ffe08a;border-radius:.3em;padding:0 .25em}
 .ord small{font-size:.55em;font-weight:400;color:var(--mute)}
 /* 단계마다 쓸 수 있는 것만 보이게 */
@@ -146,7 +153,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .luc.wait{color:var(--mute);border-color:var(--line)}
 .luc.ghost{border-style:dashed;border-color:var(--mute);cursor:default;color:var(--mute);background:transparent}.luc .again{flex:none;font-size:.6em;font-weight:400;padding-right:8px}
 .lutools{display:flex;gap:10px;flex-wrap:wrap}
-.lurh{font-size:clamp(20px,1.6vw,30px)}.lurh small{font:400 .6em "Noto Sans KR",sans-serif;color:var(--mute);margin-left:.6em}
+.lurh{font-size:clamp(20px,1.6vw,30px)}.lurh small{font:400 .6em var(--f);color:var(--mute);margin-left:.6em}
 .lur{display:flex;gap:10px;flex-wrap:wrap;min-height:64px;padding:10px;border-radius:14px;border:2px dashed var(--line)}
 .lurc{font-size:clamp(17px,1.4vw,28px);cursor:grab}.lunone{color:var(--mute);align-self:center}
 </style>
@@ -182,39 +189,39 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .stage{flex:1;position:relative;display:grid}
 .field{background:var(--track);border-radius:26px;padding:clamp(10px,1.5vh,22px) clamp(12px,1.6vw,30px) clamp(18px,2.4vh,32px);display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(8px,1.3vh,18px);box-shadow:inset 0 -10px 0 rgba(0,0,0,.18)}
 .row{display:grid;grid-template-columns:clamp(90px,12vw,280px) minmax(0,1fr) clamp(150px,20vw,420px);grid-template-rows:auto minmax(0,1fr);gap:clamp(6px,.9vh,12px) clamp(10px,1vw,20px);align-items:center}
-.tag{font-family:"Black Han Sans",sans-serif;font-size:clamp(22px,min(3.3vw,6vh),72px);color:#fff;text-align:center;border-radius:14px;padding:.2em 4px;line-height:1.1}
+.tag{font-family:var(--f);font-size:clamp(22px,min(3.3vw,6vh),72px);color:#fff;text-align:center;border-radius:14px;padding:.2em 4px;line-height:1.1}
 .tr{--n:17;--tk:clamp(42px,min(8vh,7vw),120px);position:relative;height:clamp(52px,min(9.5vh,9vw),150px);border-top:3px solid rgba(255,255,255,.85);border-bottom:3px solid rgba(255,255,255,.85)}
 /* 세로줄 = 바통을 넘기는 자리(주자 수만큼) */
 .tr::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--tk)*.4);right:calc(var(--tk)*.6);background:repeating-linear-gradient(90deg,rgba(255,255,255,.38) 0 2px,transparent 2px calc(100%/var(--n)))}
 .tr .fin{position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(0deg,#fff 0 10px,#111 10px 20px)}
-.tr .tok{position:absolute;top:50%;left:0;width:var(--tk);aspect-ratio:1;border-radius:50%;transform:translate(-10%,-50%);display:grid;place-items:center;color:#fff;font-family:"Black Han Sans",sans-serif;font-size:calc(var(--tk)*.45);border:max(4px,calc(var(--tk)*.06)) solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:left .5s cubic-bezier(.3,1.4,.6,1)}
+.tr .tok{position:absolute;top:50%;left:0;width:var(--tk);aspect-ratio:1;border-radius:50%;transform:translate(-10%,-50%);display:grid;place-items:center;color:#fff;font-family:var(--f);font-size:calc(var(--tk)*.45);border:max(4px,calc(var(--tk)*.06)) solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:left .5s cubic-bezier(.3,1.4,.6,1)}
 .stat{background:var(--bg);border-radius:14px;padding:clamp(4px,.7vh,10px) clamp(10px,.9vw,18px);line-height:1.12}
-.stat .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,min(3.3vw,6vh),80px);white-space:nowrap}
+.stat .t{font-family:var(--f);font-size:clamp(26px,min(3.3vw,6vh),80px);white-space:nowrap}
 .stat .s{font-size:clamp(13px,min(1.3vw,2.4vh),28px);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat .s.off{color:var(--bad);font-weight:700}
 .live{grid-column:1/-1;align-self:stretch;container-type:size;min-height:clamp(66px,12.4vh,260px);background:var(--bg);border-radius:14px;padding:clamp(4px,.8vh,12px) clamp(14px,1.3vw,26px);display:flex;flex-direction:column;justify-content:center;gap:2px}
 .lw{display:flex;justify-content:space-between;align-items:baseline;gap:0 1.5em;color:var(--mute);white-space:nowrap;font-size:clamp(14px,1.4vw,28px);font-size:clamp(14px,min(1.6vw,16cqh),32px)}
-.lw b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;color:var(--ink);margin-left:.3em;font-size:1.8em;font-size:clamp(20px,min(3.4vw,31cqh),64px)}
+.lw b{font-family:var(--f);font-weight:400;line-height:1.12;color:var(--ink);margin-left:.3em;font-size:1.8em;font-size:clamp(20px,min(3.4vw,31cqh),64px)}
 .lw .nx b{font-size:1.4em;font-size:clamp(17px,min(2.4vw,23cqh),46px)}
 .lw .off{color:var(--bad);font-weight:700}
 .lt{font-size:clamp(22px,min(3.2vw,5.6vh),72px);font-weight:700;line-height:1.35;white-space:nowrap}
 .lt.idle{color:var(--mute);font-weight:400}
 .lt .ok{color:var(--ok)}.lt .bad{color:#fff;background:var(--bad);border-radius:4px}.lt .now{box-shadow:inset 0 min(-4px,-.07em) 0 var(--track)}.lt .rest{color:var(--mute)}
 .lt .extra{color:#fff;background:var(--bad);border-radius:4px}
-.place{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:1.35em;line-height:1.2;color:#fff;border-radius:14px;padding:0 .35em;margin-right:.3em;display:inline-block}
+.place{font-family:var(--f);font-weight:400;font-size:1.35em;line-height:1.2;color:#fff;border-radius:14px;padding:0 .35em;margin-right:.3em;display:inline-block}
 .board .conn{margin:clamp(4px,.8vh,10px) 0 0;font-size:clamp(15px,1vw,20px);min-height:1.55em}
 /* 출발 전: 달리는 순서를 두 줄로. 두 번 뛰는 사람은 색칠 */
 .lt.bl{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));align-items:center;gap:2px .3em;line-height:1.2;color:var(--ink);font-size:18px;font-size:clamp(12px,min(23cqh,calc(88cqw/var(--c)/(var(--m) + 1.9))),46px)}
-.bl span{justify-self:start;padding:.02em .3em;border-radius:.3em}.bl i{font:400 .78em "Black Han Sans",sans-serif;color:var(--mute);margin-right:.3em}
+.bl span{justify-self:start;padding:.02em .3em;border-radius:.3em}.bl i{font:400 .78em var(--f);color:var(--mute);margin-right:.3em}
 .lw .ob{align-self:center;flex:none;min-height:0;font-size:.95em;line-height:1.2;padding:.25em .7em;border-radius:.6em}
 .bl .two{background:#ffe08a}.bl .w{color:var(--mute);font-weight:400}
 /* 출발 3·2·1: 트랙 자리를 통째로 쓴다. 위쪽 단추는 가리지 않아서 세는 중에도 초기화할 수 있다 */
-.bcd{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:26px;background:var(--track);color:#fff;font:400 min(68vh,60vw)/1 "Black Han Sans","Noto Sans KR",sans-serif}
+.bcd{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:26px;background:var(--track);color:#fff;font:400 min(68vh,60vw)/1 var(--f)}
 .bcd.go{font-size:min(44vh,30vw);padding-top:.12em}.bcd span{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 /* 역전: 바통 바로 옆에 잠깐 */
 .tr .ov{position:absolute;top:0;bottom:0;z-index:2;display:grid;align-items:center;left:calc((100% - var(--tk))*var(--p,0) + var(--tk)*1.12);transition:left .5s cubic-bezier(.3,1.4,.6,1),right .5s cubic-bezier(.3,1.4,.6,1)}
 .tr .ov.r{left:auto;right:calc((100% - var(--tk))*(1 - var(--p,0)) + var(--tk)*1.2)}
-.ov b{font:400 calc(var(--tk)*.6)/1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap;background:#fff;color:var(--ink);border-radius:14px;padding:.24em .45em;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
+.ov b{font:400 calc(var(--tk)*.6)/1 var(--f);white-space:nowrap;background:#fff;color:var(--ink);border-radius:14px;padding:.24em .45em;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
 #paper{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .btop .ico{display:inline-grid;place-items:center;padding:8px 12px}
 .ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico.off .w,.ico:not(.off) .x{display:none}
@@ -222,6 +229,40 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(max-height:620px) and (min-width:701px){.btop{margin-bottom:6px}.btop #bgo{padding:4px 22px;min-height:46px}.board .conn{font-size:14px;margin-top:2px}}
 @media(max-width:1180px){.btop h1{font-size:clamp(30px,3.5vw,42px)}.btop .ctl{gap:8px}.btop .ctl button{font-size:15px;padding:8px 13px}.btop .ico{padding:8px 10px}#nBoard{display:none}.btop #bgo{font-size:19px;padding:10px 16px}}
 @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}.field{grid-auto-rows:auto}.row .tr{grid-column:1/-1;grid-row:2}.live{container-type:normal;min-height:0}.lw{flex-wrap:wrap;font-size:14px}.lw b,.lw .nx b{font-size:20px}.lt{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:20px}.lt.bl{grid-template-columns:repeat(3,minmax(0,1fr));font-size:16px}}
+/* ===== 옛날 오락실·컴퓨터 게임 화면 ===== 앞의 배치는 그대로 두고 색과 모양만 바꾼다 */
+*,*::before,*::after{border-radius:0!important}
+.home .sub{color:var(--mute)}
+.pick{color:#fff;box-shadow:inset calc(var(--px)*2) calc(var(--px)*2) 0 var(--hi),inset calc(var(--px)*-2) calc(var(--px)*-2) 0 var(--lo)}
+.pick[data-g="2"],.pick[data-g="3"],.pick[data-g="0"]{color:#000}
+.nset{border:var(--px) solid var(--ink)}
+.nset.need{outline:var(--px) solid var(--cy);outline-offset:var(--px)}
+.nset input,.sets textarea{background:#000;color:var(--ink);border-color:var(--ink);caret-color:var(--cy)}
+.nset input::placeholder{color:var(--mute)}
+.sets{border-top-color:var(--line)}
+/* 레인 */
+.target .bad,.lt .bad,.lt .extra{color:#000}
+#typ,#typ.full{background:#000;caret-color:var(--cy)}
+#typ:focus-visible{outline:none;border-color:var(--cy)}#typ.full{border-color:var(--ok)}#typ.shake{border-color:var(--bad)}
+.hint.warn span{color:#000}
+.ord .two span:nth-child(2),.bl .two{background:var(--ink);color:#000}
+.luc.over2{background:#333}
+.lus{border:var(--px) solid var(--ink)}
+.over .disp{animation-timing-function:steps(3)}
+/* 중계판 */
+.btop #bgo{color:#000;border:0;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.field{background:#000;border:var(--px) solid var(--line);box-shadow:none}
+.tag{box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.g3.tag,.tr .g3,.g3.place,.g2.tag,.tr .g2,.g2.place{color:#000}
+.tr .tok{border:0;box-shadow:inset calc(var(--px)*1.5) calc(var(--px)*1.5) 0 var(--hi),inset calc(var(--px)*-1.5) calc(var(--px)*-1.5) 0 var(--lo);transition:left .45s steps(6);font-family:var(--fn);font-size:calc(var(--tk)*.4)}
+.tr .fin{background:repeating-linear-gradient(0deg,#fff 0 10px,#000 10px 20px)}
+.stat,.live{border:var(--px) solid var(--line)}
+.bcd{background:#000;border:var(--px) solid var(--ink)}
+.bcd span{animation-timing-function:steps(3)}
+.ov b{background:var(--ink);color:#000;box-shadow:none;animation-timing-function:steps(3)}
+.tr .ov{transition-timing-function:steps(6)}
+.bcd:not(.go){font-family:var(--fn);font-size:min(44vh,40vw)}
+.btop h1{font-size:clamp(24px,min(3vw,6vh),72px);white-space:nowrap}
+@media(max-width:1180px){.btop h1{font-size:clamp(20px,2.5vw,30px)}}
 </style>
 <section class="view board" id="vBoard">
   <div class="btop">
@@ -268,7 +309,7 @@ const DEF=["신나는 겨울방학이다. 할렐야루!",
 "정답은 3번인데... 왜 나는 4번을 골랐을까?",
 "선생님 \"사랑해요\" -_-;; 아니, 진짜로요!",
 "넘어져도 괜찮아. 다시 일어나, 일어나! 조금씩 해도 괜찮아, 함께라면."];
-const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"},GC={1:"var(--g1)",2:"var(--g2)",3:"var(--g3)"},GT={1:"#fff",2:"#1a1300",3:"#fff"};
+const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"},GC={1:"var(--g1)",2:"var(--g2)",3:"var(--g3)"},GT={1:"#fff",2:"#000",3:"#000"};
 const HOW="똑같이 다 치고 Enter를 누르면 다음 주자 차례예요";
 const CLAUDE=!!(window.claude&&typeof claude.use==="function");   // Claude 미리보기 화면이면 true, 배포 주소면 false
 
@@ -511,10 +552,7 @@ function fitLive(g){const e=$("lt"+g);if(!e)return;e.style.fontSize="";const w=e
 function refit(){if(mode==="lane")fitLane();if(mode==="board")GR.forEach(fitLive)}
 addEventListener("resize",refit);
 /* 한글 글꼴은 글자 묶음별로 내려온다. 쓸 글자를 미리 받아 두고(경기 중 끊겨도 글꼴이 안 바뀌게), 늦게 도착하면 너비를 다시 맞춘다 */
-function warm(){
-  if(!document.fonts||!document.fonts.load)return;
-  const s=[...new Set(list.join("")+GR.map(g=>roster[g].join("")).join("")+"0123456789:./ 번째주자첫다음마지막위로완주기록출발준비!")].join("");
-  Promise.all([document.fonts.load('700 40px "Noto Sans KR"',s),document.fonts.load('40px "Black Han Sans"',s)]).then(refit).catch(()=>{})}
+function warm(){try{Promise.all([document.fonts.load('40px "NeoDunggeunmo"',"가"),document.fonts.load('40px "Press Start 2P"',"0")]).then(refit).catch(()=>{})}catch(e){}}
 if(document.fonts){document.fonts.ready.then(refit).catch(()=>{});if(document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",refit)}
 
 /* ---------- 중계판 ---------- */
@@ -613,7 +651,7 @@ function boardCount(){
   clearTimeout(cdT);show(3)}
 /* 색종이: 1위가 들어온 순간, 그 학년 색으로. 3분의 1은 그 레인 결승선에서 터지고 나머지는 위에서 내려온다 */
 let raf=0;
-const PAPER={1:["#1f5fd6","#5f92ef","#a9c6ff"],2:["#e9a800","#ffc933","#ffdf80"],3:["#7a3fd1","#a67bea","#cdb4ff"]};   // 흰색은 흰 칸 위 글자를 지운 것처럼 보여서 뺐다
+const PAPER={1:["#5555ff","#55ffff","#ffffff"],2:["#ffff55","#ffffff","#aa5500"],3:["#ff55ff","#ffffff","#aa00aa"]};
 function confetti(g){
   const c=$("paper"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,R=Math.random,u=Math.max(9,Math.min(W,H)/58),o=$("tok"+g).getBoundingClientRect();
   const still=matchMedia("(prefers-reduced-motion:reduce)").matches;   // 화면 움직임을 꺼 둔 컴퓨터에서는 멈춘 색종이만 잠깐
@@ -760,7 +798,7 @@ function link(D,db,base){
 
 /* ---------- 실시간 연결: Claude 미리보기(같은 페이지를 연 사람끼리) ---------- */
 function useRoom(){
-  $("toFlip").hidden=true;
+  document.querySelectorAll(".games a").forEach(a=>a.hidden=true);
   $("rcRow").hidden=true;put("rosterWhere","이 미리보기에서는 기기마다 따로 넣어야 해요.");
   CONN.none[0]=CONN.on[0]="미리보기 화면이에요. 대회 날에는 chongsangojapan.web.app/typing 으로 여세요";conn("none");
   claude.use("room").then(r=>{
