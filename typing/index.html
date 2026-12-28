@@ -33,8 +33,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 <style>
 .home{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:auto}
-.home h1{font-size:clamp(40px,6vw,64px)}
-.home .sub{color:var(--mute);margin:10px 0 28px;text-wrap:pretty}
+/* 게임 고르기: 어느 주소로 들어와도 두 게임을 오갈 수 있다 */
+.games{display:flex;gap:clamp(14px,2.6vw,34px);border-bottom:4px solid var(--line)}
+.games h1,.games a{margin:0 0 -4px;padding:0 2px .16em;font:400 clamp(26px,5.2vw,58px)/1.1 "Black Han Sans","Noto Sans KR",sans-serif;white-space:nowrap;border-bottom:clamp(5px,.7vw,8px) solid var(--track)}
+.games a{color:#868992;text-decoration:none;border-bottom-color:transparent}
+.games a:hover{color:var(--ink);border-bottom-color:#868992}
+.games a:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+.home .sub{color:var(--mute);margin:16px 0 28px;text-wrap:pretty}
 .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .pick{min-height:150px;border:0;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px;border-radius:18px}
 .pick .disp{font-size:clamp(26px,3.4vw,42px)}.pick small{font-weight:400;font-size:14px}
@@ -60,7 +65,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(max-width:760px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{min-height:120px}}
 </style>
 <section class="view on home" id="vHome">
-  <h1>타자 이어달리기</h1>
+  <nav class="games" aria-label="게임 고르기"><a href="../flip/" id="toFlip">판뒤집기</a><h1>이어달리기</h1></nav>
   <p class="sub">학년마다 노트북 한 대, 한 사람이 한 문장씩. 오타 없이 치고 Enter를 눌러야 다음 주자에게 바통이 넘어가요.</p>
   <div class="picks">
     <button class="pick" data-g="1"><span class="disp">1학년 레인</span><small id="use1">1학년 노트북에서 선택</small></button>
@@ -755,6 +760,7 @@ function link(D,db,base){
 
 /* ---------- 실시간 연결: Claude 미리보기(같은 페이지를 연 사람끼리) ---------- */
 function useRoom(){
+  $("toFlip").hidden=true;
   $("rcRow").hidden=true;put("rosterWhere","이 미리보기에서는 기기마다 따로 넣어야 해요.");
   CONN.none[0]=CONN.on[0]="미리보기 화면이에요. 대회 날에는 chongsangojapan.web.app/typing 으로 여세요";conn("none");
   claude.use("room").then(r=>{
