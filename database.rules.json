@@ -509,6 +509,135 @@
         }
       }
     },
+    "flip": {
+      "r": {
+        "$room": {
+          ".read": "$room.matches(/^[0-9]{4}$/)",
+          "host": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['by', 'at'])",
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "set": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['dur', 'teams', 'per', 'at'])",
+            "dur": {
+              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 600"
+            },
+            "teams": {
+              ".validate": "newData.isString() && newData.val().matches(/^[123]{2,3}$/)"
+            },
+            "per": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "g": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['id', 'at', 'dur', 'teams', 'words', 'cards'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
+            },
+            "dur": {
+              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 600"
+            },
+            "teams": {
+              ".validate": "newData.isString() && newData.val().matches(/^[123]{2,3}$/)"
+            },
+            "words": {
+              ".validate": "newData.isString() && newData.val().length <= 8000"
+            },
+            "cards": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['o', 'v', 'by']) && (newData.child('v').val() === 0 || (newData.child('v').val() === data.child('v').val() + 1 && newData.child('o').val() !== data.child('o').val() && now >= newData.parent().parent().child('at').val() + 2500 && now <= newData.parent().parent().child('at').val() + newData.parent().parent().child('dur').val() * 1000 + 3400) || (newData.child('v').val() === data.child('v').val() && newData.child('o').val() === data.child('o').val() && newData.child('by').val() === data.child('by').val()))",
+                "o": {
+                  ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3"
+                },
+                "v": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "by": {
+                  ".validate": "newData.isString() && newData.val().length <= 20"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "n": {
+              "$pid": {
+                ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.hasChildren(['g', 'nm', 'n'])",
+                "g": {
+                  ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+                },
+                "nm": {
+                  ".validate": "newData.isString() && newData.val().length <= 10"
+                },
+                "n": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "players": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{4}$/)",
+              ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.hasChildren(['g', 'nm', 'rd', 'j', 'at'])",
+              "g": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+              },
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 10"
+              },
+              "rd": {
+                ".validate": "newData.isBoolean()"
+              },
+              "j": {
+                ".validate": "newData.isNumber()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "out": {
+            ".write": "$room.matches(/^[0-9]{4}$/) && !newData.exists()",
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{4}$/)",
+              ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.val() === true"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "avatar": {
       "r": {
         "$code": {
