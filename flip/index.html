@@ -24,6 +24,9 @@ button{font:inherit;cursor:pointer;min-height:44px;border-radius:0;border:var(--
 button.sure{background:var(--bad)!important;border-color:var(--bad)!important;color:#000!important}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:var(--px) solid var(--cy);outline-offset:3px}
 .o1{--c:var(--g1);--t:var(--t1)}.o2{--c:var(--g2);--t:var(--t2)}.o3{--c:var(--g3);--t:var(--t3)}
+/* 색을 가리기 어려운 눈에는 1학년 파랑과 3학년 분홍이 같은 색으로 보인다. 그래서 3학년 블록에는 아래쪽에 빗살무늬를 두른다 */
+.o3{--hem:repeating-linear-gradient(90deg,rgba(0,0,0,.78) 0 var(--px),transparent 0 calc(var(--px)*3))}
+.blk{background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t)}
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 게임 고르기: 어느 주소로 들어와도 게임을 오갈 수 있다. 지금 게임 앞에 깜빡이는 ▶ */
@@ -34,36 +37,86 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .games a:hover{color:var(--cy)}
 /* 겹줄 테두리 창 */
 .win2{background:var(--navy);border:var(--px) solid var(--ink);outline:var(--px) solid var(--ink);outline-offset:calc(var(--px)*-3)}
+/* 진행자용 단추는 눈에 덜 띄게: 학생 노트북에서 잘못 누르지 않도록 */
+.staff{margin:clamp(18px,5vh,48px) 0 0;display:flex;justify-content:flex-end;gap:8px 20px;flex-wrap:wrap}
+.staff button,.staff a{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;color:var(--mute);font:400 15px/1.2 var(--f);padding:6px 4px;text-decoration:underline;text-underline-offset:.25em}
+.staff button:hover,.staff a:hover{color:var(--cy)}
 </style>
 </head>
 <body>
 
 <style>
-.home{max-width:1180px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
-#toBoard{white-space:nowrap}
-.yard{padding:clamp(18px,3.4vw,40px);display:grid;gap:clamp(16px,3.4vh,32px)}
-.frm{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px);font-size:clamp(18px,1.8vw,24px)}
-.frm label{display:flex;align-items:center;gap:12px;flex:1 1 240px;white-space:nowrap}
-.frm input{flex:1;width:0;min-height:58px;font:400 clamp(24px,2.8vw,36px) var(--f);padding:4px 14px;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);caret-color:var(--cy)}
-.frm input::placeholder{font-size:.62em;color:var(--mute)}
-#rm{letter-spacing:.12em}#rm::placeholder{letter-spacing:0}
-.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
-.door{--b:calc(var(--px)*2);min-height:clamp(110px,24vh,190px);border:0;background:var(--c);color:var(--t);font:400 clamp(30px,5.4vw,64px)/1 var(--f);padding:0;box-shadow:inset var(--b) var(--b) 0 var(--hi),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--lo)}
+/* 들어가기(세 게임 공통): 방 번호 → 학년 → 이름. 한 화면에 하나만 묻는다 */
+.entry{max-width:1180px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(12px,2.8vh,34px) max(5vw,16px) clamp(6px,1.4vh,16px)}
+.etop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-bottom:clamp(10px,2.2vh,22px)}
+.etop h1{font:400 clamp(22px,3.2vw,40px)/1.2 var(--f);white-space:nowrap}
+.etop h1::before{content:"▶";color:var(--cy);margin-right:.18em;animation:blink 1s steps(1) infinite}
+/* 어디까지 왔는지: 지금 칸은 흰 바탕, 끝난 칸은 넣은 값을 하늘색으로(누르면 그 칸으로 돌아간다) */
+.steps{list-style:none;margin:0;padding:0;display:flex;align-items:center;font-size:clamp(15px,1.7vw,22px)}
+.steps li{display:flex;align-items:center}
+.steps li+li::before{content:"";width:clamp(8px,1.8vw,26px);height:var(--px);background:var(--line)}
+.steps button{min-height:44px;display:flex;align-items:center;gap:.5em;padding:.2em .7em;border:var(--px) solid var(--line);background:none;color:var(--mute);white-space:nowrap;cursor:default}
+.steps i{font:400 .78em/1 var(--fn);font-style:normal}
+.steps .now button{border-color:var(--ink);background:var(--ink);color:#000}
+.steps .done button{border-color:var(--cy);color:var(--cy);cursor:pointer}
+.ewin{flex:1;display:grid;place-items:center;padding:clamp(12px,min(3vw,3.6vh),40px);min-height:clamp(220px,46vh,560px)}
+.epane{display:none;width:100%;justify-items:center;gap:clamp(10px,2.8vh,30px);text-align:center}
+.entry[data-step=room] .epane[data-s=room],.entry[data-step=grade] .epane[data-s=grade],.entry[data-step=name] .epane[data-s=name],.entry[data-step=card] .epane[data-s=card]{display:grid}
+.epane h2{font:400 clamp(24px,min(4.2vw,7.4vh),54px)/1.2 var(--f)}
+.etip{margin:0;color:#c8c8ff;font-size:clamp(16px,1.8vw,22px)}
+/* 방 번호: 중계판의 큰 숫자와 같은 글꼴로, 네 칸에 하나씩 */
+.rno4{box-sizing:content-box;display:block;width:6em;margin:0 auto;padding:.125em 0 0 .4em;border:0;border-radius:0;outline:0;
+  font:400 clamp(36px,min(8.4vw,14.5vh),108px)/1.7 var(--fn);letter-spacing:.45em;text-indent:.1em;color:var(--cy);caret-color:var(--ink);
+  background:repeating-linear-gradient(90deg,var(--line) 0 1.2em,transparent 1.2em 1.45em) .4em 100%/5.55em calc(var(--px)*2) no-repeat,repeating-linear-gradient(90deg,#000 0 1.2em,transparent 1.2em 1.45em) .4em 0/5.55em 100% no-repeat}
+.rno4:focus{outline:0;background-image:repeating-linear-gradient(90deg,var(--cy) 0 1.2em,transparent 1.2em 1.45em),repeating-linear-gradient(90deg,#000 0 1.2em,transparent 1.2em 1.45em)}
+.rno4.shake,.enrow input.shake{animation:eshake .3s steps(4)}
+@keyframes eshake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.doors{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,24px)}
+.door{--b:calc(var(--px)*2);position:relative;min-height:clamp(96px,28vh,250px);border:0;background:var(--hem,none) 0 100%/100% 12% no-repeat var(--c);color:var(--t);font:400 clamp(30px,5.6vw,72px)/1 var(--f);padding:0;box-shadow:inset var(--b) var(--b) 0 var(--hi),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--lo)}
 .door:active{box-shadow:inset var(--b) var(--b) 0 var(--lo),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--hi)}
-.hmsg{margin:clamp(12px,2.6vh,22px) 0 0;font-size:clamp(17px,1.8vw,22px);color:var(--mute);min-height:1.5em}
+.door small{position:absolute;left:0;right:0;bottom:16%;font:400 clamp(14px,1.5vw,19px)/1.2 var(--f)}
+.door.sure{outline:calc(var(--px)*2) solid var(--bad);outline-offset:var(--px)}
+.enrow{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,18px)}
+.enrow input{flex:0 1 9em;width:0;min-height:1.9em;font:400 clamp(28px,4.6vw,60px)/1.2 var(--f);text-align:center;padding:.1em .3em;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);caret-color:var(--cy)}
+.ego{--b:calc(var(--px)*2);border:0;background:var(--cy);color:#000;font:400 clamp(24px,3.4vw,44px)/1 var(--f);padding:.5em 1em;box-shadow:inset var(--b) var(--b) 0 var(--hi),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--lo)}
+.ego:active{box-shadow:inset var(--b) var(--b) 0 var(--lo),inset calc(var(--b)*-1) calc(var(--b)*-1) 0 var(--hi)}
+.ewho{margin:0;font:400 clamp(30px,5.6vw,76px)/1.15 var(--f);padding:.3em .7em;max-width:100%;overflow-wrap:anywhere}
+.ecrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(10px,1.6vw,18px)}
+.ecrow .ealt{font-size:clamp(17px,1.9vw,24px);padding:.6em 1em;background:none;border-color:#c8c8ff;color:#fff}
+.hmsg{margin:clamp(8px,1.8vh,16px) 0 0;min-height:1.5em;text-align:center;font-size:clamp(17px,1.8vw,22px);color:var(--mute)}
 .hmsg.warn{color:var(--bad)}
+/* 다른 게임 차례가 되면 선수 화면의 [나가기]가 [○○로 가기]로 바뀐다 */
+#out.hot,#lhome.hot{background:var(--cy);border-color:var(--cy);color:#000}
+/* 진행자용은 맨 아래 작은 글씨. 누르면 아래에 펼쳐진다 */
+.entry .staff{margin-top:clamp(2px,1vh,12px)}
+.hostbox{margin:4px 0 16px;padding:clamp(12px,2vw,22px);border:var(--px) solid var(--line);display:grid;gap:14px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.hrow a{color:var(--mute);font-size:16px;text-underline-offset:.25em;min-height:44px;display:inline-flex;align-items:center}
+.hrow a:hover{color:var(--cy)}
+.hrow .open{border-color:var(--cy);color:var(--cy);font-size:clamp(18px,1.9vw,24px);padding:.45em 1em}
+@media(max-width:700px){.steps span{display:none}.steps .done span,.steps .now span{display:inline}.doors{grid-template-columns:minmax(0,1fr)}.door{min-height:76px}.door small{position:static;display:block;margin-top:4px}}
+@media(max-height:520px){.ewin{min-height:0}.door{min-height:84px}}
 </style>
-<section class="home" id="home">
-  <div class="htop"><nav class="games" aria-label="게임 고르기"><h1>판뒤집기</h1><a href="../bus/">급행버스</a><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
-  <div class="yard win2">
-    <div class="frm">
-      <label>방 번호<input id="rm" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4자리"></label>
-      <label>이름<input id="nm" maxlength="8" autocomplete="off" spellcheck="false" placeholder="중계판에 보여요"></label>
-    </div>
-    <div class="doors"><button class="door o1" data-g="1">1학년</button><button class="door o2" data-g="2">2학년</button><button class="door o3" data-g="3">3학년</button></div>
+<section class="home entry" id="home" data-step="room">
+  <header class="etop">
+    <h1>판뒤집기</h1>
+    <ol class="steps" aria-label="들어가는 순서">
+      <li data-s="room"><button type="button" disabled><i>1</i><span>방 번호</span><b></b></button></li>
+      <li data-s="grade"><button type="button" disabled><i>2</i><span>학년</span><b></b></button></li>
+      <li data-s="name"><button type="button" disabled><i>3</i><span>이름</span><b></b></button></li>
+    </ol>
+  </header>
+  <div class="ewin win2">
+    <div class="epane" data-s="room"><h2><label for="rm">방 번호를 넣으세요</label></h2><input id="rm" class="rno4" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" aria-describedby="rmtip"><p class="etip" id="rmtip">앞 화면에 크게 떠 있어요</p></div>
+    <div class="epane" data-s="grade"><h2>학년을 고르세요</h2><div class="doors"><button class="door o1" data-g="1">1학년</button><button class="door o2" data-g="2">2학년</button><button class="door o3" data-g="3">3학년</button></div></div>
+    <div class="epane" data-s="name"><h2><label for="nm">이름을 쓰세요</label></h2><div class="enrow"><input id="nm" maxlength="8" autocomplete="off" spellcheck="false"><button class="ego name">들어가기</button></div></div>
+    <div class="epane" data-s="card"><p class="ewho"></p><div class="ecrow"><button class="ego card">들어가기</button><button class="ealt">다른 사람이에요</button></div></div>
   </div>
   <p class="hmsg" id="hmsg" role="status"></p>
+  <p class="staff"><button id="staff" aria-expanded="false" aria-controls="hostbox">진행자</button></p>
+  <div class="hostbox" id="hostbox" hidden>
+    <div class="hrow"><button class="open" id="toBoard">판뒤집기 중계판 열기</button><a href="../bus/#board">급행버스 중계판</a><a href="../typing/#board">이어달리기 중계판</a><a href="../score/">점수판</a></div>
+  </div>
 </section>
 
 <style>
@@ -72,15 +125,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .hd{flex:none;display:flex;align-items:center;gap:clamp(8px,1.4vw,28px);min-height:clamp(44px,9vh,84px)}
 .game[data-role=board] .hd{min-height:clamp(58px,12vh,140px)}
 .hd h1{font-size:clamp(34px,7.4vh,84px);white-space:nowrap}
-.mytag{flex:none;background:var(--c);color:var(--t);padding:.2em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.mytag{flex:none;background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t);padding:.2em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
 .tm{flex:none;font:400 clamp(16px,min(4.2vh,3.4vw),40px)/1 var(--fn);white-space:nowrap}
 .game[data-role=board] .tm{font-size:clamp(26px,6.6vh,76px)}
 .win{font-size:clamp(40px,10.5vh,120px);white-space:nowrap;color:var(--c)}
 .hurry .tm{color:var(--bad);animation:hot .5s steps(1) infinite}
+/* 연습 경기 표시 */
+.prb{flex:none;background:var(--led,#ffaa00);color:#000;padding:.16em .5em;font-size:clamp(17px,min(3.8vh,2.5vw),34px);line-height:1.2;white-space:nowrap;animation:blink 1s steps(1) infinite}
+.game[data-role=board] .prb{font-size:clamp(24px,6vh,66px)}
 @keyframes hot{50%{color:var(--ink)}}
 .bar{flex:1;display:flex;gap:var(--px);height:clamp(38px,7.4vh,70px)}
 .game[data-role=board] .bar{height:clamp(50px,10.4vh,120px)}
-.sg{flex:1 1 0;min-width:5.9em;display:flex;align-items:center;justify-content:center;gap:.4em;background:var(--c);color:var(--t);font-size:clamp(13px,min(2.5vh,1.8vw),24px);white-space:nowrap;transition:flex-grow .36s steps(6);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.sg{flex:1 1 0;min-width:5.9em;display:flex;align-items:center;justify-content:center;gap:.4em;background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t);font-size:clamp(13px,min(2.5vh,1.8vw),24px);white-space:nowrap;transition:flex-grow .36s steps(6);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .game[data-role=board] .sg{font-size:clamp(16px,3.2vh,36px)}
 .sg b{font:400 1.3em/1 var(--fn)}
 .sg.me{box-shadow:inset 0 0 0 var(--px) #000,inset 0 0 0 calc(var(--px)*2) #fff}
@@ -103,11 +159,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 /* 뒤집기는 네 장면으로 뚝뚝 끊어서 */
 .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(calc(var(--r,0)*180deg));transition:transform .26s steps(4)}
 .still .c,.still .in{transition:none}
-.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--c);color:var(--t);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .f1{transform:rotateX(180deg)}
 .w{font-weight:400;line-height:1;font-size:18px;font-size:min(52cqh,calc(84cqw/var(--n,3)))}
-/* 블록마다 학년 숫자를 작게 적어 둔다(색이 비슷해 보이는 프로젝터 대비) */
-.tb{position:absolute;left:.7em;top:.6em;font:400 9px/1 var(--fn);font-size:max(8px,10cqh);font-style:normal;opacity:.75}
+/* 블록마다 학년 숫자를 적어 둔다: 색이 비슷해 보이는 프로젝터나, 파랑과 분홍을 가리기 어려운 눈에도 구별되게 */
+.tb{position:absolute;left:0;top:0;font:400 10px/1 var(--fn);font-size:max(10px,17cqh);font-style:normal;background:#000;color:#fff;padding:.34em .26em .22em .38em}
+/* 내 구역 표시(선수 화면): 하늘색 테두리 */
+.c.zn::after{content:"";position:absolute;z-index:1;inset:clamp(2px,.42vmin,5px);border:calc(var(--px)*1.5) solid var(--cy);box-shadow:inset 0 0 0 var(--px) #000;pointer-events:none}
+.c.zn.hit::after{display:none}
 /* 선수 화면: 상대 블록에만 단어가 있고, 우리 블록은 테두리만 남는다 */
 .game[data-role=play]:not([data-ph=done]) .mine{background:#000;color:var(--c);box-shadow:inset 0 0 0 var(--px) var(--c)}
 .game[data-role=play]:not([data-ph=done]) .tb{display:none}   /* 선수에게는 우리 것인지 아닌지만 중요하다 */
@@ -139,7 +198,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .team h2{display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(24px,5.4vh,60px);color:var(--c)}
 .team h2 small{font-size:.5em;color:var(--ink)}
 .seat{flex:1 1 0;min-height:clamp(34px,6vh,60px);max-height:clamp(60px,14vh,150px);display:flex;align-items:center;justify-content:center;gap:.5em;border:var(--px) dashed var(--line);background:transparent;color:var(--mute);font-size:clamp(17px,4vh,42px);padding:0 .5em;white-space:nowrap;overflow:hidden;cursor:default}
-.seat.on{border:0;background:var(--c);color:var(--t);cursor:pointer;font-size:clamp(18px,min(5vh,2.5vw),54px);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.seat.on{border:0;background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t);cursor:pointer;font-size:clamp(18px,min(5vh,2.5vw),54px);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .seat.in1{animation:turn .24s steps(3)}
 @keyframes turn{from{transform:scaleY(0)}}
 .seat small{font-size:.5em}
@@ -158,7 +217,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .rbox{padding:clamp(16px,3.6vh,38px) clamp(22px,4vw,56px);text-align:center;min-width:min(86%,460px)}
 .rbox h2{font-size:clamp(30px,8.5vh,72px);margin-bottom:.3em}
 .rbox ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.rbox li{display:flex;align-items:center;gap:.7em;font-size:clamp(18px,3.8vh,32px);padding:.18em .7em;background:var(--c);color:var(--t);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
+.rbox li{display:flex;align-items:center;gap:.7em;font-size:clamp(18px,3.8vh,32px);padding:.18em .7em;background:var(--hem,none) 0 100%/100% 14% no-repeat var(--c);color:var(--t);box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .rbox li b{font-weight:400;margin-left:auto}
 .rbox p{margin:.7em 0 0;font-size:clamp(17px,3.2vh,28px)}
 
@@ -172,19 +231,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 #typ.shake{animation:sh .28s steps(4)}
 .msg{margin:0;font-size:clamp(17px,3.5vh,32px);line-height:1.25;color:var(--mute)}
 .msg.good{color:var(--ok)}.msg.warn{color:var(--bad)}
-.rule{margin:0 0 clamp(6px,1vh,12px);font-size:clamp(17px,3vh,32px)}
-.rule span{color:var(--cy)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(12px,1.8vw,34px);margin-bottom:clamp(6px,1vh,12px)}
+.rule{margin:0;flex:1 1 12em;font-size:clamp(17px,3vh,32px)}
+.last{margin-left:auto;color:var(--cy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .set{display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(12px,1.8vw,34px);font-size:clamp(15px,2.1vh,22px)}
 .opt{display:flex;align-items:center;gap:8px}
 .seg{display:flex;align-items:center;gap:var(--px)}
 .seg button{padding:4px clamp(9px,.9vw,16px);border-color:var(--line);color:var(--mute)}
 .seg button.on{background:var(--ink);border-color:var(--ink);color:#000}
 .seg b{min-width:2.4em;text-align:center}
+.lnk{color:var(--cy);text-underline-offset:.25em;white-space:nowrap;font-size:clamp(15px,2.4vh,26px)}
+.gos{display:flex;align-items:center;gap:clamp(8px,1vw,18px)}
+.go2{font-size:clamp(17px,2.8vh,28px);padding:.3em .9em}
+.gos .go{margin-left:0}
 .go{margin-left:auto;background:var(--cy);border:0;color:#000;font-size:clamp(24px,4.6vh,48px);line-height:1;padding:.32em 1.3em;box-shadow:inset var(--px) var(--px) 0 var(--hi),inset calc(var(--px)*-1) calc(var(--px)*-1) 0 var(--lo)}
 .mvp{display:flex;align-items:center;flex-wrap:wrap;gap:8px clamp(10px,1.4vw,24px);font-size:clamp(17px,3vh,34px);min-height:clamp(48px,9vh,92px)}
 .mvp span{background:var(--c);color:var(--t);padding:.2em .6em;white-space:nowrap}.mvp span b{font-weight:400}
 .mvp small{color:var(--mute);font-size:.7em}
-.mvp .go{margin-left:auto}
+.mvp .lnk{margin-left:auto}
+.mvp .lnk+.go{margin-left:0}
 #paper{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
 
 /* 단어 바꾸기 */
@@ -195,19 +260,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 @media(max-width:1100px){.game[data-role=board] .rno2{display:none}}
 @media(max-width:700px){
-  .frm input{min-height:52px}.door{min-height:92px}
   .game[data-role=board]{height:auto;min-height:100dvh;overflow:visible}.game[data-role=board] .hd{flex-wrap:wrap}.game[data-role=board] .field{min-height:62vh}.addr{justify-content:flex-start;font-size:15px}.addr .no b{font-size:28px}
   .game[data-role=play] .hd{gap:6px;min-height:40px}.mytag{font-size:15px;max-width:26vw}.tm{font-size:16px}.bar{height:36px}.sg{font-size:0;min-width:36px}.sg b{font-size:14px}
-  .game[data-role=board] .sg{font-size:12px;min-width:5.6em}.game[data-role=board] .tm{font-size:24px}.win{font-size:36px}
+  .game[data-role=board] .sg{font-size:12px;min-width:5.6em}.game[data-role=board] .tm{font-size:24px}.win{font-size:36px}.prb,.game[data-role=board] .prb{font-size:15px}
   .game[data-role=play]:not([data-ph=lobby]) .ctl{display:none}
   .inp{grid-template-columns:minmax(0,1fr)}.msg{order:-1;font-size:15px;min-height:1.25em;text-align:center}
-  .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go{margin-left:0}
+  .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go,.gos{margin-left:0}
 }
 </style>
 <section class="game" id="game" data-role="board" data-ph="lobby" hidden>
   <header class="hd">
     <h1 id="ttl">판뒤집기</h1>
     <span class="mytag disp" id="mytag"></span>
+    <span class="prb" id="prb" hidden>연습</span>
     <span class="tm disp" id="tm">2:00</span>
     <span class="win disp" id="win"></span>
     <div class="bar" id="bar"></div>
@@ -230,13 +295,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
   <footer class="ft" id="ft">
     <div class="inp" id="inrow"><input id="typ" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="단어를 치고 Enter" aria-label="단어 입력"><p class="msg" id="msg" role="status"></p></div>
     <div id="setrow">
-      <p class="rule">상대 판에 적힌 단어를 치고 Enter! 우리 색으로 뒤집혀요. 끝났을 때 판이 가장 많은 학년이 이겨요. <span id="last"></span></p>
+      <div class="top"><p class="rule">상대 판의 단어를 치고 Enter! 끝났을 때 판이 가장 많은 학년이 이겨요.</p><a class="lnk" id="tosc" href="../score/">점수판</a><div class="gos"><button id="bprac" class="go2">연습 경기</button><button id="bgo" class="go">시작</button></div></div>
       <div class="set">
         <div class="opt">시간<div class="seg" id="sdur"><button data-v="60">1분</button><button data-v="90">1분 30초</button><button data-v="120">2분</button><button data-v="180">3분</button></div></div>
         <div class="opt">참가<div class="seg" id="steam"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button></div></div>
         <div class="opt">학년마다<div class="seg"><button id="pm" aria-label="한 명 줄이기">−</button><b id="pn">4명</b><button id="pp" aria-label="한 명 늘리기">+</button></div></div>
         <button id="bword">단어 바꾸기</button>
-        <button id="bgo" class="go">시작</button>
+        <span class="last" id="last"></span>
       </div>
     </div>
     <div class="mvp" id="mvp"></div>
@@ -254,16 +319,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 <script>
 {
 /* 기본 단어: 한 줄이 판 36장. 중계판의 [단어 바꾸기]에서도 고칠 수 있다 */
-const DEF=`눈사람 눈싸움 눈썰매 함박눈 첫눈 고드름 빙판길 스케이트 스키장 목도리 털모자 벙어리장갑 롱패딩 핫팩 손난로 수면양말 전기장판 가습기 벽난로 입김 한파주의보 겨울잠 동장군 북극곰 펭귄 이글루 오로라 붕어빵 잉어빵 군고구마 군밤 호떡 호빵 찐빵 계란빵 국화빵
-핫초코 유자차 만둣국 팥죽 식혜 수정과 곶감 크리스마스 산타클로스 루돌프 캐럴 썰매 새해 해돋이 떡국 세뱃돈 복주머니 윷놀이 보신각 송년회 달력 카운트다운 작심삼일 겨울방학 방학식 개학식 졸업식 입학식 체육대회 수학여행 축제 동아리 학생회 급식실 매점 운동장
-체육관 도서관 과학실 음악실 미술실 보건실 교무실 칠판 분필 사물함 게시판 시간표 출석부 교과서 공책 필통 형광펜 지우개 삼색볼펜 연필깎이 실내화 체육복 이름표 반장 부반장 짝꿍 단짝 후배 선배 신입생 졸업생 타자왕 키보드 마우스 노트북 모니터
-오타 띄어쓰기 맞춤법 이어달리기 판뒤집기 결승선 금메달 챔피언 트로피 응원단 함성 박수갈채 떡볶이 순대 튀김 김밥 라면 김치찌개 된장찌개 비빔밥 불고기 삼겹살 돈가스 제육볶음 닭갈비 닭강정 치킨 피자 햄버거 감자튀김 짜장면 짬뽕 탕수육 마라탕 칼국수 수제비
-생선국수 도리뱅뱅이 냉면 갈비탕 볶음밥 오므라이스 스파게티 초코우유 바나나우유 요구르트 아이스크림 팥빙수 와플 마카롱 도넛 젤리 초콜릿 인절미 약과 고양이 강아지 고라니 너구리 다람쥐 청설모 멧돼지 두더지 고슴도치 부엉이 올빼미 까마귀 앵무새 코끼리 호랑이 치타 수달
-돌고래 해파리 불가사리 거북이 카멜레온 장수풍뎅이 사슴벌레 무당벌레 잠자리 귀뚜라미 알파카 카피바라 판다 미어캣 나무늘보 광합성 미토콘드리아 세포분열 염색체 블랙홀 은하수 태양계 망원경 현미경 주기율표 공룡 화석 무지개 소나기 번개 민주주의 헌법 국회의원 대통령 삼권분립 다수결
-변호사 모의재판 용돈 지구촌 나침반 훈민정음 거북선 첨성대 석굴암 경복궁 이차함수 방정식 피타고라스 줴줴이야 나는바보다 할렐야루 영크크 갓생 귀차니즘 월요병 늦잠 꿀잠 하품 기지개 멍때리기 이불 베개 딸꾹질 재채기 콧구멍 발가락 배꼽시계 꼬르륵 뒹굴뒹굴 반짝반짝 말랑말랑
-살금살금 두근두근 알쏭달쏭 티격태격 우당탕탕 뒤죽박죽 시끌벅적 삐뚤빼뚤 엉금엉금 빙글빙글 싱글벙글 깡충깡충 속리산 대청호 제주도 한라산 독도 울릉도 축구공 농구공 배드민턴 탁구 피구 줄다리기 줄넘기 숨바꼭질 보물찾기 오목 보드게임 노래방 놀이공원 롤러코스터 영화관 팝콘 만화책 웹툰`.split(/\s+/);
+const DEF=`하늘 바다 구름 바람 햇빛 무지개 소나기 번개 천둥 안개 얼음 파도 모래 바위 계곡 폭포 호수 노을 새벽 아침 점심 저녁 여름 가을 겨울 단풍 낙엽 나무 열매 바닷가 날씨 계절 첫눈 함박눈 고드름 눈사람
+눈싸움 눈썰매 고양이 강아지 토끼 거북이 다람쥐 사슴 여우 호랑이 사자 코끼리 기린 원숭이 펭귄 돌고래 고래 상어 문어 오징어 참새 비둘기 까치 독수리 부엉이 병아리 송아지 돼지 개구리 나비 잠자리 꿀벌 개미 달팽이 금붕어 햄스터
+앵무새 판다 북극곰 사과 포도 딸기 수박 참외 복숭아 바나나 레몬 감자 고구마 옥수수 당근 배추 오이 토마토 버섯 장미 민들레 해바라기 코스모스 무궁화 벚꽃 소나무 대나무 김밥 라면 떡볶이 만두 국수 냉면 짜장면 짬뽕 탕수육
+볶음밥 비빔밥 불고기 떡국 돈가스 피자 햄버거 치킨 케이크 초콜릿 팥빙수 호떡 붕어빵 인절미 우유 주스 계란 김치 반찬 도시락 간식 학교 교실 칠판 책상 의자 연필 지우개 공책 가방 교과서 시간표 숙제 시험 방학 선생님
+친구 짝꿍 반장 급식 운동장 체육관 도서관 과학실 음악실 미술실 보건실 교무실 계단 사물함 게시판 체육복 발표 질문 공부 독서 일기 편지 그림 노래 달리기 줄넘기 수영 축구 농구 야구 탁구 동아리 수학여행 체육대회 축제 가족
+부모님 할머니 할아버지 동생 언니 오빠 누나 거실 부엌 화장실 마당 창문 침대 이불 베개 거울 시계 달력 전화 냉장고 세탁기 청소기 선풍기 에어컨 컴퓨터 노트북 키보드 마우스 모니터 휴대폰 우산 장갑 목도리 모자 양말 신발
+운동화 바지 치마 안경 열쇠 비누 숟가락 젓가락 서울 부산 대전 제주도 독도 한강 백두산 한라산 옥천 청산 버스 택시 기차 지하철 비행기 자전거 자동차 정류장 기차역 주차장 신호등 시장 편의점 빵집 병원 우체국 경찰서 소방서
+박물관 미술관 영화관 놀이터 공원 수영장 식당 카페 마을 도시 시골 고향 의사 간호사 교사 학생 경찰 소방관 요리사 농부 작가 가수 배우 선수 판사 변호사 과학자 발명가 우주인 조종사 사랑 행복 희망 용기 우정 약속
+기억 추억 마음 생각 웃음 눈물 미소 감사 칭찬 응원 박수 성공 노력 연습 실력 평화 재미 휴식 건강 미래 오늘 내일 어제 주말 생일 선물 축하 소풍 여행 이야기 나라 국민 국회 선거 투표 헌법
+권리 경제 문화 역사 지구 태양 별자리 우주 은하수 공기 에너지 전기 자석 소리 그림자 식물 동물 공룡 화산 나눗셈 삼각형 사각형 그래프 문장 한글 영어 과학 수학 국어 음악 미술 체육 영화 만화 게임 퍼즐
+윷놀이 썰매 스키 캠핑 낚시 등산 산책 요리 사진 노래방 피아노 기타 색연필 풍선 인형 로봇 인터넷 글자 타자 오타 속도 결승 우승 금메달 트로피 눈보라 보름달 초승달 별똥별 은행잎 솔방울 도토리 꽃다발 물방울 빗방울 눈송이
+돌멩이 너구리 두더지 올빼미 까마귀 갈매기 기러기 두루미 꾀꼬리 뻐꾸기 해파리 코뿔소 고릴라 침팬지 족제비 당나귀 사마귀 떡갈비 칼국수 수제비 주먹밥 닭강정 닭갈비 꽈배기 마카롱 솜사탕 단팥빵 색종이 계산기 독후감 일기장 알림장 준비물 문제집 연습장 책가방
+신발장 급식실 운동회 졸업식 입학식 개학식 방학식 책꽂이 옷걸이 손수건 다리미 가습기 라디오 카메라 이어폰 스피커 손전등 건전지 벽시계 저금통 장난감 동물원 식물원 수족관 전망대 휴게소 주유소 야구장 축구장 스키장 캠핑장 산책로 구급차 소방차 경찰차 유람선
+잠수함 우주선 제빵사 수의사 경찰관 탐험가 소설가 만화가 즐거움 고마움 반가움 그리움 뿌듯함 자신감 책임감 호기심 상상력 집중력 대통령 태극기 애국가 거북선 첨성대 경복궁 광화문 광합성 태양계 북극성 온도계 현미경 망원경 나침반 물놀이 손가락 맞춤법 정확도
+첫걸음 발자국 한마음 응원가 나뭇가지 아지랑이 고슴도치 딱따구리 미꾸라지 불가사리 귀뚜라미 반딧불이 사슴벌레 무당벌레 계란말이 김치찌개 된장찌개 잔치국수 스파게티 샌드위치 요구르트 초코우유 감자튀김 군고구마 호두과자 스케치북 크레파스 받아쓰기 분리수거 점심시간 컴퓨터실 손톱깎이 전기장판 텔레비전 손목시계 놀이공원
+횡단보도 고속도로 눈썰매장 해수욕장 오토바이 케이블카 헬리콥터 운동선수 축구선수 치과의사 디자이너 아나운서 민주주의 국회의원 대한민국 세종대왕 훈민정음 북두칠성 정사각형 직사각형 보물찾기 숨바꼭질 줄다리기 술래잡기 공기놀이 제기차기 연날리기 끝말잇기 수수께끼 종이접기 불꽃놀이 미끄럼틀 회전목마 보드게임 장기자랑 띄어쓰기`.split(/\s+/);
 const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"};
-const CN=36,CD=3000,END=1000,WMIN=CN*2;               // 판 수, 3·2·1(ms), 끝난 뒤 결과를 확정하기까지(ms), 단어 최소 개수
+const CN=36,CD=3000,END=1000,WMIN=CN*2,PRD=30;        // 판 수, 3·2·1(ms), 끝난 뒤 결과를 확정하기까지(ms), 단어 최소 개수, 연습 경기 시간(초)
 
 /* ---------- 도구 ---------- */
 const $=id=>document.getElementById(id);
@@ -296,6 +369,113 @@ function keys(s){
   if(memo.size>3000)memo.clear();memo.set(s,r);return r}
 
 /* ---------- 상태 ---------- */
+/* ---------- 들어가기(세 게임 공통): 방 번호 → 학년 → 이름을 한 화면에 하나씩 ----------
+   방 번호를 넣으면 그 방에서 지금 하는 게임을 찾아(hub/r/{방}/{게임} = 그 중계판을 마지막으로 열거나 시작한 때), 다른 게임이면 그 화면으로 옮겨 간다.
+   그래서 학생은 세 게임 어느 주소로 들어와도 된다.
+   c.game 이 화면의 게임, c.name 이름을 받는지, c.box 첫 화면, c.room·c.nm 입력 칸, c.msg(글,경고) 안내 한 줄, c.on() 첫 화면이 보이는지,
+   c.ready() 연결됐는지, c.wait(f) 연결되면 f 부르기, c.read(경로) DB 한 번 읽기, c.has(방) 이 게임의 방이 열려 있는지(hub에 없을 때 쓰는 예전 방식),
+   c.tune(방) 방이 정해졌을 때 새로 연결해야 하면 true(이어달리기), c.taken(학년) 그 학년 자리를 다른 노트북이 쓰는 중인지(기다렸다가 답한다),
+   c.enter(방,학년,이름) 들어가기(안 되면 까닭을 글로 돌려줌), c.link 주소에 적혀 온 방, c.fixed 바꿀 수 없는 방(예전 코드·미리보기),
+   c.loose 방을 확인하지 못해도 들여보낼지(이어달리기) */
+const GNAME={flip:"판뒤집기",bus:"급행버스",typing:"이어달리기"};
+function entry(c){
+  const NAME=GNAME,four=r=>/^\d{4}$/.test(r||""),isEnt=e=>e.key==="Enter"||e.code==="Enter"||e.code==="NumpadEnter";
+  const E={r:"",g:0,nm:"",sure:false},box=c.box,doors=[...box.querySelectorAll(".door")],J=(s,k)=>{try{return JSON.parse(s.get(k)||"null")}catch(e){return null}};
+  let busy=false,sureG=0,sureT=0,step="room",stepAt=0;
+  const mine=()=>{const m=J(disk,"cupMe");return m&&Date.now()-m.t<4*36e5&&four(m.r)&&[1,2,3].includes(+m.g)?m:null};   // 네 시간 안에 이 노트북으로 들어왔던 사람
+  function show(s,t,w){
+    step=box.dataset.step=s;stepAt=Date.now();
+    for(const li of box.querySelectorAll(".steps li")){
+      const k=li.dataset.s,v=k==="room"?(E.r&&!c.fixed?"방 "+E.r:""):k==="grade"?(E.g?GN[E.g]:""):E.nm,now=k===s,done=!now&&!!v;
+      li.className=now?"now":done?"done":"";li.querySelector("b").textContent=now?"":v;li.querySelector("span").hidden=!now&&!!v;li.querySelector("button").disabled=!done}
+    if(s==="room"){c.room.value="";if(c.on())c.room.focus()}
+    else if(s==="name"){c.nm.value=E.nm;if(c.on()){c.nm.focus();c.nm.select()}}
+    else if(s==="card"){const w=box.querySelector(".ewho");w.className="ewho blk o"+E.g;w.textContent=GN[E.g]+(c.name&&E.nm?" "+E.nm:"");if(c.on())box.querySelector(".ego.card").focus()}
+    else if(box.contains(document.activeElement))document.activeElement.blur();
+    c.msg(t||"",w)}
+  /* 다음에 물을 것. 다 알면 들어간다 */
+  const next=()=>{if(!E.r)show("room");else if(!E.g)show("grade");else if(c.name&&!E.nm)show("name");else{if(step==="room")show("card");go()}};
+  const hand=(r,g,nm)=>tab.set("cupGo",JSON.stringify({r,g:g==null?E.g:g,nm:nm==null?E.nm:nm,t:Date.now()}));   // 다른 게임 화면으로 넘어가거나 새로 연결할 때 들고 가는 것
+  const move=(w,r,g,nm)=>{hand(r,g,nm);const e=new URLSearchParams(location.search).get("emu");location.href="../"+w+"/?r="+r+(e?"&emu="+encodeURIComponent(e):"")};   // 그 게임 화면으로 옮겨 간다
+  async function where(r){
+    let h=null;try{h=await c.read("hub/r/"+r)}catch(e){if(!/permission/i.test(String(e&&(e.code||e.message)||e)))throw e}   // DB 규칙이 아직 옛것이면 읽지 못한다. 그때는 예전처럼 이 게임의 방만 찾는다(연결이 안 되는 것이면 바로 알린다)
+    let best="",t=0;for(const k in h||{})if(NAME[k]&&+h[k]>t){t=+h[k];best=k}
+    return best||(await c.has(r)?c.game:"")}
+  async function pickRoom(r){
+    if(busy)return;
+    if(!c.ready()){c.msg("연결하는 중이에요");c.wait(()=>pickRoom(r));return}
+    busy=true;c.msg("찾는 중이에요");
+    try{
+      const w=await where(r);
+      if(!w){E.r="";E.sure=false;show("room","없는 방이에요. 앞 화면의 번호를 다시 보세요",1);c.room.classList.remove("shake");void c.room.offsetWidth;c.room.classList.add("shake");return}
+      if(w!==c.game){c.msg(NAME[w]+"로 가요");move(w,r);return}
+      E.r=r;E.sure=true;
+      if(c.tune&&c.tune(r)){hand(r);location.reload();return}}
+    catch(e){console.warn(e);
+      if(!c.loose){c.msg("확인하지 못했어요. 다시 해 주세요",1);return}
+      E.r=r;E.sure=true;if(c.tune&&c.tune(r)){hand(r);location.reload();return}}   // 이어달리기는 연결이 안 돼도 노트북만으로 달릴 수 있으니 그대로 들여보낸다
+    finally{busy=false}
+    next()}
+  async function go(){
+    if(busy)return;
+    if(!E.sure){pickRoom(E.r);return}                                 // 돌아온 사람: 그 방이 아직 열려 있는지, 지금 무슨 게임인지부터 본다
+    if(!c.ready()){c.msg("연결하는 중이에요");c.wait(go);return}
+    busy=true;c.msg("들어가는 중이에요");
+    try{
+      if(c.taken&&!(sureG===E.g&&Date.now()-sureT<4000)&&await c.taken(E.g)){   // 그 학년 노트북이 이미 있으면 한 번 더 눌러야 바꾼다
+        const g=E.g;sureG=g;sureT=Date.now();show("grade",GN[g]+" 노트북이 이미 있어요. 이 노트북으로 바꾸려면 한 번 더 누르세요",1);
+        doors.forEach(d=>d.classList.toggle("sure",+d.dataset.g===g));setTimeout(()=>{if(Date.now()-sureT>=3900)doors.forEach(d=>d.classList.remove("sure"))},4000);return}
+      const no=await c.enter(E.r,E.g,E.nm);
+      if(no)c.msg(no,1);else if(four(E.r))disk.set("cupMe",JSON.stringify({r:E.r,g:E.g,nm:E.nm,t:Date.now()}))}
+    catch(e){console.warn(e);c.msg("들어가지 못했어요. 한 번 더 눌러 주세요",1)}
+    finally{busy=false}}
+  /* 1. 방 번호: 네 자리를 다 치면 바로 찾는다 */
+  c.room.addEventListener("input",()=>{const v=c.room.value.replace(/\D/g,"").slice(0,4);if(v!==c.room.value)c.room.value=v;if(v.length===4)pickRoom(v);else if(step==="room")c.msg("")});
+  c.room.addEventListener("keydown",e=>{if(!isEnt(e))return;if(four(c.room.value))pickRoom(c.room.value);else c.msg("숫자 4개를 넣어 주세요",1)});
+  c.room.addEventListener("animationend",()=>c.room.classList.remove("shake"));
+  /* 2. 학년 */
+  doors.forEach(b=>b.onclick=()=>{
+    const g=+b.dataset.g;if(busy)return;
+    if(sureG!==g){sureG=0;doors.forEach(d=>d.classList.remove("sure"))}
+    E.g=g;next()});
+  document.addEventListener("keydown",e=>{                           // 자판 1·2·3으로도 고른다
+    if(step!=="grade"||!c.on()||busy||Date.now()-stepAt<600||e.ctrlKey||e.altKey||e.metaKey||!/^[123]$/.test(e.key)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))return;
+    e.preventDefault();doors.find(d=>d.dataset.g===e.key).click()});
+  /* 3. 이름: 한글을 조합하는 중에 Enter를 눌러도 한 번에 들어가게 */
+  if(c.nm){
+    const nm=c.nm,nameGo=()=>{const v=String(nm.value||"").normalize("NFC").replace(/\s+/g,"").slice(0,8);if(!v){c.msg("이름을 써 주세요",1);nm.classList.remove("shake");void nm.offsetWidth;nm.classList.add("shake");nm.focus();return}E.nm=v;next()};
+    let comp=false,ent=false,seen=false;
+    nm.addEventListener("compositionstart",()=>{comp=true});
+    nm.addEventListener("compositionend",()=>{comp=false;if(ent){ent=false;nameGo()}});
+    nm.addEventListener("keydown",e=>{if(!isEnt(e))return;seen=true;if(e.isComposing||e.keyCode===229||comp){ent=true;return}e.preventDefault();if(!e.repeat)nameGo()});
+    nm.addEventListener("keyup",e=>{if(isEnt(e)&&!comp&&(ent||!seen)&&nm.value){ent=false;setTimeout(nameGo,0)}});
+    nm.addEventListener("animationend",()=>nm.classList.remove("shake"));
+    nm.addEventListener("input",()=>{if(step==="name")c.msg(/^[a-zA-Z]{2,}$/.test(nm.value)?"한글이 안 써지면 한/영 키를 누르세요":"")});
+    box.querySelector(".ego.name").onclick=nameGo}
+  /* 돌아온 사람: 그대로 들어가거나, 다른 사람이면 학년부터 다시 */
+  box.querySelector(".ego.card").onclick=go;
+  box.querySelector(".ealt").onclick=()=>{if(busy)return;disk.set("cupMe",null);E.g=0;E.nm="";E.sure=false;show("grade")};
+  /* 끝난 칸을 누르면 그 칸으로 돌아가 고친다 */
+  box.querySelectorAll(".steps li").forEach(li=>li.querySelector("button").onclick=()=>{
+    const k=li.dataset.s;if(busy||!li.classList.contains("done"))return;
+    if(k==="room"){E.r="";E.sure=false;show("room")}else show(k)});
+  /* 첫 화면으로 돌아왔을 때 */
+  function home(){
+    const m=mine();E.sure=false;sureG=0;doors.forEach(d=>d.classList.remove("sure"));
+    if(c.fixed){E.r=c.fixed;E.sure=true;E.g=0;E.nm="";show("grade")}
+    else if(m){E.r=m.r;E.g=+m.g;E.nm=String(m.nm||"");show("card")}
+    else{E.r="";E.g=0;E.nm="";show("room")}}
+  /* 시작: 다른 게임 화면에서 넘어왔으면 이어서, 주소에 방이 적혀 있으면 그 방부터 */
+  const h=J(tab,"cupGo");tab.set("cupGo",null);
+  if(c.fixed)home();
+  else if(h&&Date.now()-h.t<60000&&four(h.r)){E.r=h.r;E.g=[1,2,3].includes(+h.g)?+h.g:0;E.nm=String(h.nm||"");E.sure=true;next()}
+  else if(four(c.link)){show("room");c.room.value=c.link;pickRoom(c.link)}
+  else home();
+  return{home,show,move,at:()=>step}}
+let EN=null;                                          // 첫 화면의 들어가는 순서(맨 아래 '시작'에서 만든다)
+let NOWG="";const GAME="flip";                         // 이 방에서 지금 하는 게임. 다른 게임이면 선수 화면의 [나가기]가 [○○로 가기]가 된다
+const jump=()=>role==="play"&&NOWG&&NOWG!==GAME&&(ph==="lobby"||ph==="done")?NOWG:"";
+function outDraw(){if(role!=="play")return;const j=jump(),o=$("out");put("out",j?GNAME[j]+"로 가기":"나가기");o.classList.toggle("hot",!!j);if(!noteT)toast(base())}
 let role="home",room="",ME=tab.get("flipId")||rid();  // home·play(선수)·board(중계판), 방 번호, 이 탭의 번호
 let D=null,db=null,online=false,skew=0;               // Firebase, 연결 여부, 서버 시각과의 차이
 let S={dur:120,teams:"123",per:4};                    // 중계판이 정한 경기 시간(초), 참가 학년, 학년마다 인원
@@ -313,6 +493,12 @@ const word=(i,v)=>K.words[(i+v*CN)%K.words.length];   // 판마다 쓰는 단어
 const seats=g=>Object.keys(P).filter(p=>P[p]&&P[p].g===g).sort((a,b)=>(P[a].j-P[b].j)||(a<b?-1:1));
 const mine=()=>(K?K.teams:S.teams).includes(String(me.g))&&seats(me.g).indexOf(ME)<S.per;   // 이번 판에 뛰는 자리인지
 const nameOf=p=>{const x=(K&&K.n&&K.n[p])||P[p]||who[p];return x?x.nm||GN[x.g]:""};
+/* 내 구역: 같은 학년끼리 같은 판을 치느라 헛수고하지 않게, 선수마다 먼저 칠 자리를 알려 준다(다른 자리를 쳐도 된다).
+   시작할 때 중계판이 선수마다 '인원×10+순번'을 적어 둔다. 4명이면 네 귀퉁이, 그 밖에는 위에서부터 차례로 나눈다 */
+const cols=()=>innerWidth<=700?4:6;
+function inZone(i){
+  const z=K&&K.z&&+K.z[ME]||0,n=Math.floor(z/10),k=z%10,C=cols();if(n<2)return false;
+  return n===4&&C===6?(Math.floor(i/C)>=3?2:0)+(i%C>=3?1:0)===k:Math.min(n-1,Math.floor(i*n/CN))===k}
 
 /* ---------- 판 그리기 ---------- */
 const DOM=[];
@@ -332,11 +518,12 @@ function wordOn(i){
   return shown[i]&&shown[i]!==w&&typing(shown[i])?shown[i]:shown[i]=w}
 function paint(i,name){
   const c=K.cards[i],d=DOM[i],f=face(d,c.v,c.o,wordOn(i),!B()&&c.o===me.g);
+  d.c.classList.toggle("zn",role==="play"&&ph!=="done"&&c.o!==me.g&&inZone(i));
   if(d.lab){d.lab.remove();d.lab=null;clearTimeout(d.t)}
   if(name){const l=el("span","by",name);l.style.setProperty("--bn",Math.max(3,[...name].length));f.e.append(l);d.lab=l;d.t=setTimeout(()=>{l.remove();if(d.lab===l)d.lab=null},960)}}
 const paintAll=()=>{for(let i=0;i<CN;i++)paint(i)};
 const pos=(d,x,y,w,h,late)=>{const s=d.c.style;s.left=x*100+"%";s.top=y*100+"%";s.width=w*100+"%";s.height=h*100+"%";s.transitionDelay=late?late+"ms":""};
-function grid(){const C=innerWidth<=700?4:6,R=CN/C;DOM.forEach((d,i)=>pos(d,(i%C)/C,Math.floor(i/C)/R,1/C,1/R))}
+function grid(){const C=cols(),R=CN/C;DOM.forEach((d,i)=>pos(d,(i%C)/C,Math.floor(i/C)/R,1/C,1/R))}
 /* 움직임 없이 새로 깐다 */
 function deal(){dealt=K.id;shown.length=alt.length=0;const f=$("cards");f.classList.add("still");grid();paintAll();void f.offsetWidth;f.classList.remove("still")}
 
@@ -396,13 +583,13 @@ let cdN=0,lastS=99;
 function enterPhase(was){
   const b=B(),lob=ph==="lobby",done=ph==="done",live=!lob&&!done;
   $("game").dataset.ph=ph;$("game").classList.remove("hurry");cdN=0;lastS=99;stopPaper();clearTimeout(noteT);noteT=0;toast(base());
-  show({ttl:b&&lob,addr:b&&lob,mytag:!b,tm:!lob&&!(b&&done),win:b&&done,bar:!lob,rno2:!b&&lob||b&&!lob,bstop:b&&live,bsnd:b,out:lob,lob:b&&lob,prac:!b&&lob,cards:!lob,bands:b&&done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});
+  show({ttl:b&&lob,addr:b&&lob,mytag:!b,prb:!lob&&K.pr,tm:!lob&&!(b&&done),win:b&&done,bar:!lob,rno2:!b&&lob||b&&!lob,bstop:b&&live,bsnd:b,out:lob||!b&&done,lob:b&&lob,prac:!b&&lob,cards:!lob,bands:b&&done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});outDraw();
   if(lob){dealt="";if(b)drawLobby();else pracDraw()}
   else{
     if(dealt!==K.id)deal();else paintAll();
     drawBar()}
   if(!b&&!done){typ.value="";typed();typ.focus()}
-  if(ph==="count"){if(!b){me.n=0;say(mine()?"상대 판의 단어를 찾아 치세요":"이번 판은 구경해요")}}
+  if(ph==="count"){if(!b){me.n=0;say(!mine()?"이번 판은 구경해요":K.z&&K.z[ME]>=20?"하늘색 테두리가 내 구역이에요. 다른 판을 쳐도 돼요":"상대 판의 단어를 찾아 치세요")}}
   if(ph==="run"){if(b)snd("go");else if(mine()){say("");if(!document.hasFocus())say("화면을 한 번 누르고 치세요","warn")}else say("이번 판은 구경해요")}
   if(ph==="settle"){const g=$("big");g.className="big t";g.textContent="";g.append(el("span","","그만!"));g.hidden=false;snd("stop");if(!b)say("")}
   if(done)finish(was==="settle");
@@ -417,7 +604,7 @@ function finish(live){
   const T=result();
   if(B()){
     const w=$("win");w.className="win disp o"+T[0].g;w.textContent=winText(T);bands(T);
-    tab.set("flipLast","지난 판: "+T.map(x=>x.pl+"위 "+GN[x.g]+" "+x.c+"판").join(", "));
+    if(!K.pr)tab.set("flipLast","지난 판: "+T.map(x=>x.pl+"위 "+GN[x.g]+" "+x.c+"판").join(", "));   // 연습 경기는 지난 판으로 남기지 않는다
     drawMvp();if(live){snd("win");confetti(T[0].g)}}
   else drawRes(T)}
 function drawMvp(){
@@ -425,12 +612,13 @@ function drawMvp(){
   if(A.length)box.append("가장 많이 뒤집은 선수");
   for(const x of A){const s=el("span","o"+x.g,(x.nm||GN[x.g])+" ");s.append(el("b","",x.n+"번"));box.append(s)}
   const T=result(),tie=T.some((x,i)=>i&&T[i-1].c===x.c&&T[i-1].pl!==x.pl);if(tie)box.append(el("small","","판 수가 같으면 더 많이 뒤집은 학년이 앞서요"));
+  const sc=el("a","lnk","점수판");sc.href="../score/";box.append(sc);            // 점수는 점수판에서 손으로 올린다
   const b=el("button","go","다음 판 준비");b.onclick=()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요"));box.append(b)}
 function drawRes(T){
   const box=$("res"),r=el("div","rbox win2"),my=T.find(x=>x.g===me.g),ol=el("ol");box.textContent="";
   r.append(el("h2","",my?my.pl===1?T.filter(x=>x.pl===1).length>1?"공동 1위!":"우리가 이겼어요!":GN[me.g]+" "+my.pl+"위":winText(T)));
   for(const x of T){const li=el("li","o"+x.g,x.pl+"위 "+GN[x.g]);li.append(el("b","",x.c+"판"));ol.append(li)}
-  r.append(ol);if(me.n)r.append(el("p","","내가 뒤집은 판 "+me.n+"번"));box.append(r)}
+  r.append(ol);if(me.n)r.append(el("p","","내가 뒤집은 판 "+me.n+"번"));if(K.pr)r.append(el("p","","연습 경기였어요"));box.append(r)}
 
 /* ---------- 선수: 입력 ---------- */
 const typ=$("typ");let comp=false,ent=0,entOk=false;  // 한글 조합 중인지, Enter를 눌렀는데 아직 처리 전인지, 이 노트북에서 Enter 누름을 알아챈 적이 있는지
@@ -447,7 +635,7 @@ typ.addEventListener("keydown",e=>{
 typ.addEventListener("keyup",e=>{if(isEnter(e)&&!comp&&(ent||!entOk)&&typ.value)setTimeout(go,0)});   // 누를 때 못 알아채는 입력기면 뗄 때 처리
 ["paste","drop"].forEach(t=>typ.addEventListener(t,e=>{e.preventDefault();say("직접 쳐 주세요","warn")}));
 typ.addEventListener("animationend",()=>typ.classList.remove("shake"));
-function go(){ent=0;const t=norm(typ.value);typ.value="";if(t)submit(t);typed()}   // Enter를 누르면 맞든 틀리든 비운다
+function go(){ent=0;const raw=typ.value,t=norm(raw);typ.value="";if(t&&submit(t)===false){typ.value=raw;typed(1)}else typed()}   // Enter를 누르면 비운다. submit이 false를 돌려주면 친 글자를 되살린다(급행버스: 틀린 곳만 고치게, 방금 띄운 안내는 그대로)
 function typed(){
   if(role!=="play")return;
   if(!comp&&/\s/.test(typ.value)){const a=typ.value.split(/\s+/).filter(Boolean),t=norm(a.shift());typ.value=a.join("");if(t)submit(t)}   // 띄어쓰기도 Enter처럼
@@ -538,12 +726,16 @@ guard("bgo",()=>{
   const T=[...S.teams].map(Number),q=T.map(g=>seats(g).slice(0,S.per)),few=T.filter((g,i)=>q[i].length<S.per),rest=q.flat().filter(p=>!P[p].rd).length;
   if(!few.length&&!rest)return"";
   note(few.length?few.map(g=>GN[g]+" "+seats(g).length+"명").join(", ")+"뿐이에요. 한 번 더 누르면 그대로 시작해요":"아직 연습 안 한 선수가 "+rest+"명 있어요. 한 번 더 누르면 시작해요",3200);return"그래도 시작"},
-()=>{
+()=>start(false));
+$("bprac").onclick=()=>start(true);                    // 연습 경기: 30초
+function start(pr){
   if(!D||!online){note("인터넷에 연결되면 시작할 수 있어요");return}
-  const T=[...S.teams].map(Number),own=[];for(let i=0;i<CN;i++)own.push(T[i%T.length]);shuffle(own);
+  hubT=0;hubOn();
+  const T=[...S.teams].map(Number),own=[],z={};for(let i=0;i<CN;i++)own.push(T[i%T.length]);shuffle(own);
   const w=shuffle(words.slice());w.length=Math.floor(w.length/CN)*CN;
   const cards={};own.forEach((o,i)=>{cards[i]={o,v:0,by:""}});audio();
-  D.set(at("g"),{id:rid(),at:D.serverTimestamp(),dur:S.dur,teams:S.teams,words:w.join("\n"),cards}).catch(e=>{console.warn(e);note("시작하지 못했어요. 한 번 더 눌러 주세요")})});
+  for(const g of T){const q=seats(g).slice(0,S.per);q.forEach((p,k)=>{z[p]=q.length*10+k})}      // 선수마다 맡을 구역
+  D.set(at("g"),{id:rid(),at:D.serverTimestamp(),dur:pr?PRD:S.dur,teams:S.teams,words:w.join("\n"),cards,z,...(pr?{pr:true}:{})}).catch(e=>{console.warn(e);note("시작하지 못했어요. 한 번 더 눌러 주세요")})}
 guard("bstop",()=>"정말 그만할까요?",()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요")));
 
 /* ---------- 중계판: 단어 바꾸기 ---------- */
@@ -560,8 +752,8 @@ let noteT=0,kind="wait";
 const CONN={wait:"연결하는 중이에요",on:"",lost:"인터넷이 끊겼어요. 다시 연결하는 중이에요",slow:"연결이 안 돼요. 학교 인터넷에서 막혔으면 휴대폰 핫스팟으로 해 보세요",fail:"연결하지 못했어요. 인터넷을 확인해 주세요. 자동으로 다시 해 볼게요"};
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=!t}
 function note(t,ms){clearTimeout(noteT);toast(t);noteT=setTimeout(()=>{noteT=0;toast(base())},ms||5000)}
-const base=()=>CONN[kind]||(B()&&sndOn&&AC&&AC.state!=="running"?"화면을 한 번 누르면 소리가 켜져요":"");
-function conn(k){kind=k;if(!noteT)toast(base());if(role==="home"&&!busy&&!(later&&k==="wait"))hm()}
+const base=()=>CONN[kind]||(B()&&sndOn&&AC&&AC.state!=="running"?"화면을 한 번 누르면 소리가 켜져요":"")||(jump()?"지금은 "+GNAME[jump()]+" 차례예요. 선수는 ["+GNAME[jump()]+"로 가기]를 누르세요":"");
+function conn(k){kind=k;$("home").dataset.conn=k;if(!noteT)toast(base());if(role==="home"&&!busy&&!(later&&k==="wait"))hm()}
 
 /* ---------- 효과음: 중계판에서만. 소리 파일 없이 그때그때 만든다 ---------- */
 let AC=null,bus=null,sndOn=disk.get("flipSound")?disk.get("flipSound")==="1":!matchMedia("(max-width:700px)").matches;
@@ -613,14 +805,14 @@ async function awake(){                               // 켜 둔 동안 화면�
     else if(!wake&&document.visibilityState==="visible"&&navigator.wakeLock){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
 document.addEventListener("visibilitychange",awake);
 function view(r){
-  role=r;phKey="";ph="lobby";$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();
-  if(r==="home"){hm();return}
+  role=r;phKey="";ph="lobby";put("out","나가기");$("out").classList.remove("hot");$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();
+  if(r==="home"){hm();if(EN){EN.home();hostShow()}return}
   if(r==="play"){const m=$("mytag");m.className="mytag disp o"+me.g;m.textContent=GN[me.g]+(me.nm?" "+me.nm:"")}
   put("rno2","방 "+room);sync()}
 if(!document.fullscreenEnabled)$("full").hidden=true;
 $("full").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 document.addEventListener("fullscreenchange",()=>{put("full",document.fullscreenElement?"전체화면 끄기":"전체화면");if(role==="play")typ.focus()});
-addEventListener("resize",()=>{if(K&&ph!=="lobby"&&ph!=="done"){$("cards").classList.add("still");grid();void $("cards").offsetWidth;$("cards").classList.remove("still")}});
+addEventListener("resize",()=>{if(K&&ph!=="lobby"&&ph!=="done"){$("cards").classList.add("still");grid();paintAll();void $("cards").offsetWidth;$("cards").classList.remove("still")}});
 function warm(){try{document.fonts.load('40px "NeoDunggeunmo"',"가");document.fonts.load('40px "Press Start 2P"',"0")}catch(e){}}   // 경기 전에 글꼴을 받아 둔다
 
 /* ---------- 실시간 연결: Firebase 실시간 DB  flip/r/{방 번호} ---------- */
@@ -646,7 +838,7 @@ async function connect(){
 const once=p=>new Promise((ok,no)=>{const t=setTimeout(()=>no(Error("시간 초과")),7000);D.onValue(p,s=>{clearTimeout(t);ok(s.val())},e=>{clearTimeout(t);no(e)},{onlyOnce:true})});
 function detach(){offs.forEach(f=>f());offs=[];P={};K=null;seen=new Set()}
 function attach(){
-  detach();const on=(p,f)=>offs.push(D.onValue(at(p),s=>f(s.val()),e=>console.warn(p,e)));
+  detach();NOWG="";const on=(p,f)=>offs.push(D.onValue(at(p),s=>f(s.val()),e=>console.warn(p,e)));
   on("set",v=>{if(v&&v.dur&&v.teams&&v.per)S={dur:+v.dur,teams:String(v.teams),per:+v.per};else if(B())saveSet();again()});
   on("players",v=>{
     P={};for(const p in v||{})if(v[p]&&GR.includes(v[p].g)){P[p]=v[p];who[p]=v[p]}
@@ -654,6 +846,7 @@ function attach(){
     again();warm()});
   on("host",v=>{hostOn=!!v;if(B()&&!v){clearTimeout(hostT);hostT=setTimeout(()=>{if(B()&&online&&!hostOn)claim()},800)}else again()});   // 옛 연결이 정리되면서 지워졌으면 다시 적는다
   on("g",onGame);
+  if(role==="play")offs.push(D.onValue(D.ref(db,"hub/r/"+room),s=>{const h=s.val()||{};let b="",t=0;for(const k in h)if(GNAME[k]&&+h[k]>t){t=+h[k];b=k}NOWG=b;outDraw()},()=>{}));   // 규칙이 옛것이면 읽지 못해도 그만
   if(role==="play")on("out/"+ME,v=>{if(v)leave("중계판에서 내보냈어요")})}
 function again(){if(ph!=="lobby")return;if(B())drawLobby();else if(role==="play")pracDraw()}
 function onGame(v){
@@ -661,7 +854,7 @@ function onGame(v){
   const cards=[];for(let i=0;i<CN;i++){const c=v.cards[i]||{};cards.push({o:+c.o||1,v:+c.v||0,by:String(c.by||"")})}
   const n={};for(const p in v.n||{}){const x=v.n[p];if(x&&GR.includes(x.g)){n[p]={g:x.g,nm:String(x.nm||""),n:+x.n||0};who[p]=n[p]}}
   if(!K||K.id!==v.id){
-    K={id:String(v.id),at:+v.at||nowS(),dur:+v.dur||120,teams:String(v.teams),words:String(v.words).split("\n"),cards,n};
+    K={id:String(v.id),at:+v.at||nowS(),dur:+v.dur||120,teams:String(v.teams),words:String(v.words).split("\n"),cards,n,z:v.z||{},pr:!!v.pr};
     me.n=n[ME]?n[ME].n:0;warm();sync();return}
   const old=K.cards;K.at=+v.at||K.at;K.cards=cards;K.n=B()?{...K.n,...n}:n;let ch=false;
   for(let i=0;i<CN;i++)if(old[i].v!==cards[i].v||old[i].o!==cards[i].o){
@@ -677,42 +870,48 @@ function onGame(v){
 /* 선수: 자리에 앉기. 노트북을 닫거나 끊기면 저절로 빠진다 */
 function enter(){const r=at("players/"+ME);D.onDisconnect(r).remove().catch(()=>{});D.set(r,{g:me.g,nm:me.nm,rd:me.rd,j:me.j,at:D.serverTimestamp()}).catch(e=>console.warn("자리에 앉지 못함",e))}
 const keepMe=()=>{tab.set("flipView","play");tab.set("flipMe",JSON.stringify({room,...me}))};
-function hm(t,warnIt){const m=$("hmsg");m.classList.toggle("warn",!!warnIt);m.textContent=t||(kind==="on"?"중계판에 뜬 방 번호를 넣고 자기 학년을 누르세요":CONN[kind])}
-async function join(g){
-  const r=$("rm").value.replace(/\D/g,"");if(busy)return;
-  if(r.length!==4){hm("방 번호 4자리를 먼저 넣어 주세요",1);$("rm").focus();return}
-  if(!D||!online){hm("연결되면 바로 들어갈게요");later=()=>join(g);return}
-  busy=true;hm("들어가는 중이에요");
-  try{
-    if(!await once(D.ref(db,"flip/r/"+r+"/host"))){hm("방 "+r+"이 없어요. 중계판에 뜬 번호를 확인해 주세요",1);$("rm").select();return}
-    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false,n:0};tab.set("gameName",me.nm);
-    Object.assign(PR,{v:0,w:"판뒤집기",my:false,n:0});clearTimeout(PR.t);keepMe();view("play");attach();enter();say("");typ.focus()}
-  catch(e){console.warn(e);hm("들어가지 못했어요. 한 번 더 눌러 주세요",1)}
-  finally{busy=false}}
-document.querySelectorAll(".door").forEach(b=>b.onclick=()=>join(+b.dataset.g));
-$("rm").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);if(v!==e.target.value)e.target.value=v;if(v.length===4)$("nm").focus()});
+function hm(t,warnIt){const m=$("hmsg");m.classList.toggle("warn",!!warnIt);m.textContent=t||(kind==="on"?"":CONN[kind])}
+async function joinAs(r,g,nm){
+  if(!await once(D.ref(db,"flip/r/"+r+"/host")))return "판뒤집기 방이 아직 안 열렸어요. 조금 뒤에 다시 눌러 주세요";
+  room=r;disk.set("flipLastRoom",r);me={g,nm,j:Math.round(nowS()),rd:false,n:0};
+  Object.assign(PR,{v:0,w:"판뒤집기",my:false,n:0});clearTimeout(PR.t);keepMe();view("play");attach();enter();say("");typ.focus();return ""}
 function leave(t){
   const r=at("players/"+ME);D.onDisconnect(r).cancel().catch(()=>{});D.remove(r).catch(()=>{});detach();clearTimeout(PR.t);
   ME=rid();tab.set("flipId",ME);tab.set("flipView",null);tab.set("flipMe",null);room="";view("home");if(t)hm(t,1)}
 
 /* 중계판: 방 번호는 이 컴퓨터에 저장해 두고 계속 쓴다 */
-function claim(){const r=at("host");D.onDisconnect(r).remove().catch(()=>{});D.onDisconnect(at("g/n")).remove().catch(()=>{});D.set(r,{by:ME,at:D.serverTimestamp()}).catch(e=>{console.warn(e);note("방을 열지 못했어요")})}   // 중계판을 닫으면 결과에 남은 이름도 지운다
+const hubRef=()=>D.ref(db,"hub/r/"+room+"/flip");
+let hubT=0,hubAt=0;                                  // 마지막으로 적은 때(너무 자주 적지 않게), 이 중계판이 '지금 하는 게임'이 된 서버 시각
+function hubOn(keep){                                // 지금 이 방에서 하는 게임은 이것: 학생이 방 번호만 넣으면 이 화면으로 온다. 중계판을 열 때·시작할 때·이 창을 다시 볼 때 지금 시각을 적는다
+  if(!B()||!D||!online||!/^\d{4}$/.test(room))return;
+  const r=hubRef(),T=D.serverTimestamp;D.onDisconnect(r).remove().catch(()=>{});
+  if(keep&&hubAt){D.set(r,hubAt).catch(()=>D.set(r,T()).catch(()=>{}));return}   // keep: 인터넷이 끊겼다 이어질 때는 게임 순서가 바뀌지 않게 예전 시각 그대로(안 받아 주면 지금 시각으로)
+  if(hubAt&&Date.now()-hubT<1500)return;hubT=Date.now();hubAt=Math.round(nowS());D.set(r,T()).catch(()=>{})}   // 시각은 서버가 적는다(이 컴퓨터 시계가 틀려도 되게)
+function hubOff(){hubAt=0;if(!D||!/^\d{4}$/.test(room))return;const r=hubRef();D.onDisconnect(r).cancel().catch(()=>{});D.remove(r).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hubOn()});addEventListener("focus",()=>hubOn());
+function claim(){hubOn(1);const r=at("host");D.onDisconnect(r).remove().catch(()=>{});D.onDisconnect(at("g/n")).remove().catch(()=>{});D.set(r,{by:ME,at:D.serverTimestamp()}).catch(e=>{console.warn(e);note("방을 열지 못했어요")})}   // 중계판을 닫으면 결과에 남은 이름도 지운다
 async function openBoard(){
   if(!D||!online&&!tab.get("flipView")){hm("연결되면 바로 열게요");later=openBoard;return}
   room=disk.get("flipRoom")||"";
   if(!/^\d{4}$/.test(room)){
-    for(let i=0;i<8;i++){room=String(1000+Math.floor(Math.random()*9000));try{if(!await once(D.ref(db,"flip/r/"+room+"/host")))break}catch(e){break}}
+    room=disk.get("relayCode")||"";                    // 이어달리기에서 쓰던 4자리 번호가 있으면 세 게임이 같은 번호를 쓴다
+    if(!/^\d{4}$/.test(room))for(let i=0;i<8;i++){room=String(1000+Math.floor(Math.random()*9000));try{if(!await once(D.ref(db,"flip/r/"+room+"/host")))break}catch(e){break}}
     disk.set("flipRoom",room)}
-  tab.set("flipView","board");put("rno",room);put("where",location.host+location.pathname.replace(/\/(index\.html)?$/,""));
+  disk.set("flipLastRoom",room);tab.set("flipView","board");tab.set("cupHost","1");put("rno",room);put("where",location.host+location.pathname.replace(/\/(index\.html)?$/,""));
   view("board");attach();if(online)claim();D.remove(at("out")).catch(()=>{});audio();sndDraw()}
 $("toBoard").onclick=openBoard;
 guard("out",()=>B()?"방을 닫을까요?":"",()=>{
-  if(!B()){leave();return}
-  D.onDisconnect(at("host")).cancel().catch(()=>{});D.remove(at("host")).catch(()=>{});D.remove(at("g")).catch(()=>{});detach();tab.set("flipView",null);room="";view("home")});
+  if(!B()){const j=jump(),r=room,g=me.g,nm=me.nm;leave();if(j)EN.move(j,r,g,nm);return}   // 다른 게임 차례면 같은 사람으로 그 게임에 들어간다
+  hubOff();D.onDisconnect(at("host")).cancel().catch(()=>{});D.remove(at("host")).catch(()=>{});D.remove(at("g")).catch(()=>{});detach();tab.set("flipView",null);room="";view("home")});
 
 /* ---------- 시작 ---------- */
 $("home").hidden=false;
-{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r;$("nm").value=tab.get("gameName")||""}
+if(location.hash==="#board"){history.replaceState(null,"",location.pathname+location.search);tab.set("flipView","board")}   // 점수판이나 다른 게임의 진행자 고리로 왔으면 중계판부터 연다
+const LINK=(()=>{const q=new URLSearchParams(location.search),r=q.get("r");if(r!=null){q.delete("r");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}return r||""})();
+$("staff").onclick=()=>{const h=$("hostbox"),o=h.hidden;h.hidden=!o;$("staff").setAttribute("aria-expanded",String(o));if(o)h.scrollIntoView({block:"nearest"})};
+const hostShow=()=>{const o=!!tab.get("cupHost");$("hostbox").hidden=!o;$("staff").setAttribute("aria-expanded",String(o));if(o&&role==="home")requestAnimationFrame(()=>$("hostbox").scrollIntoView({block:"nearest"}))};hostShow();   // 이 탭에서 중계판을 열었으면 진행자 칸을 펴서 보이는 데까지 내려 둔다
+EN=entry({game:"flip",name:true,box:$("home"),room:$("rm"),nm:$("nm"),msg:hm,on:()=>role==="home",
+  ready:()=>!!D&&online,wait:f=>{later=f},read:p=>once(D.ref(db,p)),has:r=>once(D.ref(db,"flip/r/"+r+"/host")).then(v=>!!v),enter:joinAs,link:LINK});
 warm();connect()}
 </script>
 </body>
