@@ -144,7 +144,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .team.off{opacity:.4}
 .team .wait{margin:0;font-size:clamp(14px,2.2vh,22px);color:var(--mute)}
 /* 노선도: 버스 문 위에 붙은 것처럼 정류장 이름을 세로로. 기점과 종점 이름은 양 끝에 가로로 */
-.map{grid-column:1/-1;display:grid;gap:clamp(6px,1.3vh,14px);font-size:clamp(13px,min(2.3vh,1.4vw),26px)}
+.map{grid-column:1/-1;display:grid;gap:clamp(6px,1.3vh,14px);font-size:clamp(13px,min(2.3vh,1.4vw),26px);min-width:0}
 .mh{display:flex;justify-content:space-between;align-items:baseline;gap:1em;color:var(--led);white-space:nowrap}
 .mh b{font-weight:400;color:var(--mute)}
 .map ol{list-style:none;margin:0;padding:calc(var(--px)*6) 0 0;display:flex;justify-content:space-between;border-top:var(--px) solid var(--led)}
@@ -188,6 +188,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
   .game[data-role=board]{height:auto;min-height:100dvh;overflow:visible}.game[data-role=board] .hd{flex-wrap:wrap}.game[data-role=board] .field{min-height:66vh}.addr{justify-content:flex-start;font-size:15px}.addr .no b{font-size:28px}
   .game[data-role=play] .hd{gap:6px;min-height:40px}.mytag{font-size:15px;max-width:30vw}.tm,.game[data-role=board] .tm{font-size:16px}.line,.game[data-role=board] .line{font-size:15px}.win{font-size:30px}
   .game[data-role=play]:not([data-ph=lobby]) .ctl{display:none}
+  .map{overflow-x:auto}.map ol,.mh{min-width:calc(var(--ms,16)*1.35em)}
   .inp{grid-template-columns:minmax(0,1fr)}.msg{order:-1;font-size:15px;min-height:1.25em;text-align:center}
   .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go{margin-left:0}
   .lane{grid-template-columns:56px minmax(0,1fr)}.tg{font-size:14px}.live{font-size:18px}
@@ -219,7 +220,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
     <div id="setrow">
       <p class="rule">정류장 이름을 치고 Enter! 버스가 다음 정류장으로 가요. 종점에 먼저 닿는 학년이 이겨요. <span id="last"></span></p>
       <div class="set">
-        <div class="opt">노선<div class="seg" id="sroute"><button data-v="503">503번</button><button data-v="541">541번</button></div></div>
+        <div class="opt">노선<div class="seg" id="sroute"><button data-v="급행">급행</button><button data-v="완행">완행</button></div></div>
         <div class="opt">가는 곳<div class="seg" id="sdir"><button data-v="1">청산행</button><button data-v="-1">옥천행</button></div></div>
         <div class="opt">참가<div class="seg" id="steam"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button></div></div>
         <button id="bzero">점수 지우기</button>
@@ -233,12 +234,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 <script>
 {
-/* 옥천에서 청산까지 가는 농어촌버스의 정류장. 치기 쉽게 한글 이름만 남겼다 */
+/* 옥천에서 청산까지 가는 농어촌버스의 정류장.
+   급행은 금강로로 곧장 가는 541번, 완행은 마을마다 서는 501번(같은 이름이 잇따라 나오는 곳은 하나로 합쳤다).
+   이름 가운데 점은 쳐도 되고 안 쳐도 된다 */
 const ROUTES={
-  "503":"옥천버스차고지 옥천종합상가 옥천읍사무소 문정주공 장야리 매화리 자고티 구일농공단지 평촌 적하 금암2리 금암사거리 금강휴게소 우산리 삼남리 궁촌리 청성면사무소 청성 하서 청산버스공용정류소".split(" "),
-  "541":"옥천시외버스공영정류소 서울정형외과앞 옥천종합상가 옥천읍사무소 매화리 자고티 구일농공단지 금암사거리 금강휴게소 우산리 삼남리 궁촌리 청성면사무소 청성 하서 청산버스공용정류소".split(" ")};
+  "급행":{no:"541번",stops:"옥천시외버스공영정류소 서울정형외과앞 옥천종합상가 옥천읍사무소 매화리 자고티 구일농공단지 금암사거리 금강휴게소 우산리 삼남리.조분 궁촌리 청성면사무소 청성 하서 청산버스공용정류소".split(" ")},
+  "완행":{no:"501번",stops:"옥천버스터미널 옥천종합상가 동성슈퍼 옥천읍사무소 상야리 서대1리 군남초등학교 서대리 서대2리마을회관 귀현 구일리 귀죽리 귀화리 매화리 자고티 귀화리 구일농공단지 소도 평촌리 학령1리.부릉개 연줄 학사골 용죽마을 금암사거리 조령리 금강휴게소 우산보건진료소입구 우산1리 우산리 높은벼루 강촌 고당 고당리 양저리.신기 양저대교 양저리 양저리.외저 묘금리 삼남 삼남리.조분 장승백이 궁촌리 장수리입구 청성농협 청성면사무소 청성치안센터 청성 청산어린이집 하서리.서원 하서 지전삼거리 청산버스공용정류소".split(" ")}};
 const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"};
 const CD=3000,END=1400,CAP=300,PTS=[3,2,1];           // 3·2·1(ms), 마지막 버스가 닿은 뒤 결과까지(ms), 한 판의 가장 긴 시간(초), 순위 점수
+const capOf=n=>Math.max(CAP,Math.min(900,n*20));       // 정류장이 많은 완행은 더 길게 기다린다
 
 /* ---------- 도구 ---------- */
 const $=id=>document.getElementById(id);
@@ -274,7 +278,7 @@ const fmt=ms=>{ms=Math.max(0,ms|0);return Math.floor(ms/60000)+":"+String(Math.f
 /* ---------- 상태 ---------- */
 let role="home",room="",ME=tab.get("busId")||rid();   // home·play(선수)·board(중계판), 방 번호, 이 탭의 번호
 let D=null,db=null,online=false,skew=0;               // Firebase, 연결 여부, 서버 시각과의 차이
-let S={teams:"123",route:"503",dir:1};                // 중계판이 정한 참가 학년, 노선, 가는 곳(1 청산행, -1 옥천행)
+let S={teams:"123",route:"급행",dir:1};               // 중계판이 정한 참가 학년, 노선(급행·완행), 가는 곳(1 청산행, -1 옥천행)
 let P={},K=null;                                      // 들어온 선수, 지금 경기(없으면 대기실)
 let ph="lobby",phKey="",laid="";                      // 지금 단계: lobby → count → run → settle → done
 let me={g:0,nm:"",j:0,rd:false};                      // 이 노트북의 선수: 학년, 이름, 들어온 시각, 준비
@@ -286,14 +290,18 @@ const seats=g=>Object.keys(P).filter(p=>P[p]&&P[p].g===g).sort((a,b)=>(P[a].j-P[
 const mine=()=>(K?K.teams:S.teams).includes(String(me.g));        // 이번 판에 우리 학년 버스가 달리는지
 const last=()=>K.stops.length-1;                                  // 종점이 몇 번째인지
 const lane=g=>K.l[g]||{i:0,by:"",at:K.at};
-const lineName=(r,d)=>r+"번 "+(d<0?"옥천행":"청산행");
+const lineName=(r,d)=>r+" "+ROUTES[r].no+" "+(d<0?"옥천행":"청산행");
 
 /* ---------- 친 글자 견주기 ---------- */
 /* 자판 누른 수로 센다: 바보를 치는 동안 '밥'이 되어도 '바보'의 앞부분으로 알아본다 */
-function match(w,v){const a=keys(w),b=keys(norm(v));let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return{n,all:a.length||1,ok:n===b.length}}
+const bare=t=>norm(t).replace(/\./g,"");
+const dot=w=>w.includes(".")?"가운데 점은 안 쳐도 돼요":"";
+function match(w,v){const a=keys(bare(w)),b=keys(bare(v));let n=0;while(n<a.length&&n<b.length&&a[n]===b[n])n++;return{n,all:a.length||1,ok:n===b.length}}
 function chars(box,w,v){                              // 목표 이름을 한 글자씩: 맞음, 틀림, 지금 칠 자리
-  const t=[...w],u=[...norm(v)],ok=match(w,v).ok,key=w+"|"+u.join("");if(box.dataset.k===key)return;box.dataset.k=key;box.textContent="";
-  t.forEach((ch,k)=>box.append(el("span",k<u.length-1?(u[k]===ch?"ok":"bad"):k===u.length-1?(u[k]===ch?"ok":ok?"now":"bad"):k===u.length&&ok?"now":"",ch)))}
+  const u=[...bare(v)],ok=match(w,v).ok,key=w+"|"+u.join("");if(box.dataset.k===key)return;box.dataset.k=key;box.textContent="";let k=0;
+  for(const ch of w){
+    if(ch==="."){box.append(el("span",ok&&k<u.length?"ok":"",ch));continue}                       // 점은 지나가면 초록
+    box.append(el("span",k<u.length-1?(u[k]===ch?"ok":"bad"):k===u.length-1?(u[k]===ch?"ok":ok?"now":"bad"):k===u.length&&ok?"now":"",ch));k++}}
 
 /* ---------- 길과 버스 ---------- */
 /* 버스 그림: 흰 차에 학년 색 띠. 가로 28칸, 세로 12칸 */
@@ -388,20 +396,20 @@ function drawSign(){
   const w=target(),led=$("led");let a="",b="",hold="",fin=false;
   if(ph==="lobby"){
     a=me.rd?"준비 완료! 중계판에서 시작할 때까지 연습해도 돼요":"연습이에요. 아래 이름을 치고 Enter를 눌러 보세요";hold=PR.done?"좋아요":"";
-    b=!hostOn?"중계판이 닫혀 있어요. 다시 열리면 이어서 할 수 있어요":!S.teams.includes(String(me.g))?"다음 판은 "+[...S.teams].map(g=>GN[g]).join(", ")+"이 달려요":"정류장 이름을 치면 버스가 다음 정류장으로 가요"}
+    b=!hostOn?"중계판이 닫혀 있어요. 다시 열리면 이어서 할 수 있어요":!S.teams.includes(String(me.g))?"다음 판은 "+[...S.teams].map(g=>GN[g]).join(", ")+"이 달려요":dot(w)||"정류장 이름을 치면 버스가 다음 정류장으로 가요"}
   else if(!mine()){a="이번 판은 구경해요";hold=K.name}
   else if(ph==="count"){a="곧 출발해요";hold="●●●"}
   else{const i=lane(me.g).i,N=last();
     if(i>=N){a="종점 도착!";hold=K.stops[N];b="다른 버스를 기다려요";fin=true}
-    else if(ph==="run"){a="이번 정류장 "+(i+1)+"/"+N;b=i+2<=N?"다음은 "+K.stops[i+2]:"여기가 종점이에요"}
+    else if(ph==="run"){a="이번 정류장 "+(i+1)+"/"+N;b=dot(w)||(i+2<=N?"다음은 "+K.stops[i+2]:"여기가 종점이에요")}
     else{a="여기까지";hold=K.stops[i]}}
   put("slab",a);put("ssub",b);led.classList.toggle("wait",!w&&!fin);led.classList.toggle("fin",fin);led.style.setProperty("--n",Math.max(4,[...(w||hold)].length));
   if(w)chars(led,w,typ.value);else if(led.dataset.k||led.textContent!==hold){led.dataset.k="";led.textContent=hold}}
 function practice(t){
   if(PR.done)return;
-  if(t!==PR.w){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"다시 한번 쳐 보세요","warn");return}
+  if(bare(t)!==bare(PR.w)){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"다시 한번 쳐 보세요","warn");return}
   PR.done=true;say("");if(!me.rd){me.rd=true;keepMe();enter()}
-  clearTimeout(PR.t);PR.t=setTimeout(()=>{const r=ROUTES["503"];PR.done=false;PR.w=r[1+Math.random()*(r.length-1)|0];typed()},900)}
+  clearTimeout(PR.t);PR.t=setTimeout(()=>{const r=ROUTES[S.route].stops;PR.done=false;PR.w=r[1+Math.random()*(r.length-1)|0];typed()},900)}
 
 /* ---------- 선수: 입력 ---------- */
 const typ=$("typ");let comp=false,ent=0,entOk=false;  // 한글 조합 중인지, Enter를 눌렀는데 아직 처리 전인지, 이 노트북에서 Enter 누름을 알아챈 적이 있는지
@@ -422,8 +430,8 @@ function go(){ent=0;const t=norm(typ.value);typ.value="";if(t)submit(t);typed()}
 let pubT=0;const pubSoon=()=>{if(!pubT)pubT=setTimeout(()=>{pubT=0;if(ph==="run"&&K&&mine()&&online)D.set(at("g/t/"+me.g),typ.value.slice(0,40)).catch(()=>{})},80)};   // 치는 글자를 중계판에 보낸다(0.08초에 한 번으로 묶어서)
 function typed(){
   if(role!=="play")return;
-  if(!comp&&/\s/.test(typ.value)){const a=typ.value.split(/\s+/).filter(Boolean),t=norm(a.shift());typ.value=a.join("");if(t)submit(t)}   // 띄어쓰기도 Enter처럼
-  const v=norm(typ.value),w=target(),bad=!!v&&!!w&&!match(w,v).ok,full=!!w&&v===w;
+  if(!comp&&/\s$/.test(typ.value)){const t=norm(typ.value),w=target();if(w&&bare(t)===bare(w)){typ.value="";submit(t)}}   // 다 치고 띄어쓰기를 눌러도 Enter처럼
+  const v=norm(typ.value),w=target(),bad=!!v&&!!w&&!match(w,v).ok,full=!!w&&bare(v)===bare(w);
   typ.classList.toggle("no",bad);typ.classList.toggle("full",full);
   if(bad&&/^[a-z]+$/i.test(v))say("한/영 키를 눌러 주세요","warn");else if(full)say("Enter!","good");
   drawSign();if(ph==="run"){drawLanes();pubSoon()}}
@@ -435,7 +443,7 @@ function submit(t){
   const i=lane(me.g).i;if(i>=last())return;
   if(!online){say("인터넷이 끊겼어요. 잠깐 기다려 주세요","warn");return}
   const w=K.stops[i+1];
-  if(t!==w){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"오타예요. 「"+w+"」 다시!","warn");return}
+  if(bare(t)!==bare(w)){shake();say(/^[a-z]+$/i.test(t)?"한/영 키를 눌러 주세요":"오타예요. 「"+w+"」 다시!","warn");return}
   drive(i+1)}
 /* 다음 정류장으로: 서버는 번호가 딱 하나 늘 때만 받아 준다(같은 학년 노트북이 여러 대여도 한 번만 간다) */
 function drive(n){
@@ -465,14 +473,20 @@ function drawLobby(){
     if(!q.length){const s=el("button","seat","빈자리");s.tabIndex=-1;c.append(s)}
     if(q.length>3)c.append(el("p","wait","그리고 "+q.slice(3).map(p=>P[p].nm||"기사").join(", ")));
     q.forEach(p=>now.add(p));box.append(c)}
-  const mp=el("div","map"),ol=el("ol"),st=ROUTES[S.route].slice();if(S.dir<0)st.reverse();        // 이번 판에 달릴 길
-  const mh=el("div","mh");mh.append(el("span","",st[0]),el("b","",lineName(S.route,S.dir)+" 노선도"),el("span","",st[st.length-1]));
-  st.forEach((n,k)=>ol.append(el("li","",k&&k<st.length-1?n:"")));mp.append(mh,ol);box.append(mp);
+  const mp=el("div","map"),ol=el("ol"),st=ROUTES[S.route].stops.slice();if(S.dir<0)st.reverse();  // 이번 판에 달릴 길
+  const mh=el("div","mh");mh.append(el("span","",st[0]),el("b","",lineName(S.route,S.dir)+", 정류장 "+st.length+"곳"),el("span","",st[st.length-1]));
+  st.forEach((n,k)=>ol.append(el("li","",k&&k<st.length-1?n:"")));mp.style.setProperty("--ms",st.length);mp.append(mh,ol);box.append(mp);fitMap();
   for(const p of now)if(!seen.has(p)){snd("join");break}
   seen=now;box.scrollTop=y;
   const mark=(id,f)=>document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",f(b.dataset.v)));
   mark("sroute",v=>v===S.route);mark("sdir",v=>+v===S.dir);mark("steam",v=>S.teams.includes(v));
   put("last",tallyText());$("bzero").hidden=!tally().n}
+/* 노선도 글자: 정류장이 많거나 이름이 길면 자리에 맞게 줄인다 */
+function fitMap(){
+  const box=$("lob"),ol=box.querySelector(".map ol");if(!ol||box.hidden||!box.clientHeight)return;
+  ol.style.fontSize="";let fs=Math.min(parseFloat(getComputedStyle(ol).fontSize),ol.clientWidth/ol.children.length*.9);
+  for(;;){ol.style.fontSize=fs.toFixed(1)+"px";if(fs<=9||box.scrollHeight<=box.clientHeight+1)break;fs-=.5}}
+addEventListener("resize",fitMap);if(document.fonts)document.fonts.ready.then(fitMap).catch(()=>{});
 function kick(p){
   if(arm.p===p&&Date.now()-arm.t<3000){if(Date.now()-arm.t<300)return;arm={p:"",t:0};D.set(at("out/"+p),true).then(()=>D.remove(at("players/"+p))).catch(()=>note("내보내지 못했어요. 연결을 확인해 주세요"));return}
   arm={p,t:Date.now()};drawLobby();setTimeout(drawLobby,3050)}
@@ -487,9 +501,9 @@ guard("bgo",()=>{
   note(no.map(g=>GN[g]).join(", ")+" 기사가 아직 없어요. 한 번 더 누르면 그대로 시작해요",3200);return"그래도 시작"},
 ()=>{
   if(!D||!online){note("인터넷에 연결되면 시작할 수 있어요");return}
-  const st=ROUTES[S.route].slice(),l={};if(S.dir<0)st.reverse();
+  const st=ROUTES[S.route].stops.slice(),l={};if(S.dir<0)st.reverse();
   for(const g of S.teams)l[g]={i:0,by:"",at:D.serverTimestamp()};audio();
-  D.set(at("g"),{id:rid(),at:D.serverTimestamp(),dur:CAP,teams:S.teams,name:lineName(S.route,S.dir),dir:S.dir,stops:st.join("\n"),l}).catch(e=>{console.warn(e);note("시작하지 못했어요. 한 번 더 눌러 주세요")})});
+  D.set(at("g"),{id:rid(),at:D.serverTimestamp(),dur:capOf(st.length-1),teams:S.teams,name:lineName(S.route,S.dir),dir:S.dir,stops:st.join("\n"),l}).catch(e=>{console.warn(e);note("시작하지 못했어요. 한 번 더 눌러 주세요")})});
 guard("bstop",()=>"정말 그만할까요?",()=>D.remove(at("g")).catch(()=>note("연결을 확인해 주세요")));
 
 /* ---------- 알림: 중계판·선수 화면 공통 ---------- */
