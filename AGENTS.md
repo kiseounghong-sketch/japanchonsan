@@ -7,6 +7,7 @@
 | `/` (index.html, teacher.html, sw.js 등) | 2026 청산고 일본 수학여행 (끝난 행사) | 요청 없으면 건드리지 않기 |
 | `/jeju/` | **가쓸신제** — 제주 캠프 학생용 앱 (2026. 11. 10.~13.) | 주 작업 대상 |
 | `/typing/` | 타자 이어달리기 — 꿈끼주간 타자대회 학년대항 계주 (2026. 12. 28.) | 한 파일(`typing/index.html`). 실시간 DB `typing/r/{대회코드}/…`, 규칙은 `database.rules.json`의 `"typing"`. **학생 명단은 저장소에 넣지 않음** — 처음 화면에서 붙여 넣으면 기기(localStorage)와 `typing/r/{대회코드}/roster`에만 저장되고, 학년별 달리는 순서는 `lineup/g1~g3`, 주자 수는 `cfg`. 대회 코드는 중계판·레인 화면에 띄우지 않음(학생이 보고 들어올 수 있음) |
+| `/flip/` | 판뒤집기 — 세 학년이 한 판에서 겨루는 실시간 타자 게임 (2026. 12. 29.) | 한 파일(`flip/index.html`). 중계판이 방 번호 4자리를 만들고 선수는 그 번호로 들어감. 실시간 DB `flip/r/{방 번호}/…`, 규칙은 `database.rules.json`의 `"flip"`(판은 번호 `v`가 1씩 늘 때만 뒤집히고, 경기 시간 밖에는 막힘). 기본 단어는 `DEF`(36의 배수로 맞출 것). **학생 이름은 접속해 있는 동안만 DB에 있고 저장소에는 넣지 않음** |
 | `/avatar/` | 아바타 소개팅 — 축제 반 부스(2026. 12. 24.). 조종자 폰에서 보낸 지시가 칠판에 말풍선으로 뜸 | 칠판 `avatar/board.html`, 폰 `avatar/`(index.html). 지시 목록은 `avatar/presets.js`. 실시간 DB `avatar/r/{번호 4자리}/…`, 규칙은 `database.rules.json`의 `"avatar"` |
 | `/boardgame/` | 2학년을 이겨라 — 축제 보드게임 부스 전광판(2026. 12. 24.). 전자칠판에서 터치로 대결 시작·승패 기록 | `boardgame/index.html` + `app.js`. 종목·도전자 구분은 `app.js` 맨 위 `GAMES`·`GROUPS`. 기록은 그 브라우저의 localStorage(`boardgame.v1`)에만 저장, Firebase 안 씀 |
 
