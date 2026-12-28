@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 <style>
 .home{max-width:1180px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.htop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
+.htop{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,28px)}
 #toBoard{white-space:nowrap}
 .yard{padding:clamp(18px,3.4vw,40px);display:grid;gap:clamp(16px,3.4vh,32px)}
 .frm{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px);font-size:clamp(18px,1.8vw,24px)}
@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .hmsg.warn{color:var(--bad)}
 </style>
 <section class="home" id="home">
-  <div class="htop"><nav class="games" aria-label="게임 고르기"><h1>판뒤집기</h1><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
+  <div class="htop"><nav class="games" aria-label="게임 고르기"><h1>판뒤집기</h1><a href="../bus/">급행버스</a><a href="../typing/">이어달리기</a></nav><button id="toBoard">중계판 열기</button></div>
   <div class="yard win2">
     <div class="frm">
       <label>방 번호<input id="rm" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="4자리"></label>
@@ -166,7 +166,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .ft{flex:none}
 .inp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6px clamp(10px,1.6vw,26px);align-items:center}
 #typ{width:100%;height:clamp(48px,11vh,92px);font:400 clamp(26px,6.4vh,58px) var(--f);text-align:center;border-radius:0;border:var(--px) solid var(--ink);background:#000;color:var(--ink);padding:0 .4em;caret-color:var(--cy)}
-#typ::placeholder{font-size:.6em;color:var(--mute)}
+#typ::placeholder{font-size:min(.6em,4.4vw);color:var(--mute)}
 #typ:focus-visible{outline:none;border-color:var(--cy)}
 #typ.full{border-color:var(--ok);color:var(--ok)}#typ.no{border-color:var(--bad);color:var(--bad)}
 #typ.shake{animation:sh .28s steps(4)}
@@ -685,7 +685,7 @@ async function join(g){
   busy=true;hm("들어가는 중이에요");
   try{
     if(!await once(D.ref(db,"flip/r/"+r+"/host"))){hm("방 "+r+"이 없어요. 중계판에 뜬 번호를 확인해 주세요",1);$("rm").select();return}
-    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false,n:0};
+    room=r;disk.set("flipLastRoom",r);me={g,nm:norm($("nm").value).slice(0,8),j:Math.round(nowS()),rd:false,n:0};tab.set("gameName",me.nm);
     Object.assign(PR,{v:0,w:"판뒤집기",my:false,n:0});clearTimeout(PR.t);keepMe();view("play");attach();enter();say("");typ.focus()}
   catch(e){console.warn(e);hm("들어가지 못했어요. 한 번 더 눌러 주세요",1)}
   finally{busy=false}}
@@ -712,7 +712,7 @@ guard("out",()=>B()?"방을 닫을까요?":"",()=>{
 
 /* ---------- 시작 ---------- */
 $("home").hidden=false;
-{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r}
+{const q=new URLSearchParams(location.search).get("r"),r=/^\d{4}$/.test(q||"")?q:disk.get("flipLastRoom")||"";$("rm").value=r;$("nm").value=tab.get("gameName")||""}
 warm();connect()}
 </script>
 </body>

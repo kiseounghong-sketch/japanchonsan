@@ -638,6 +638,129 @@
         }
       }
     },
+    "bus": {
+      "r": {
+        "$room": {
+          ".read": "$room.matches(/^[0-9]{4}$/)",
+          "host": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['by', 'at'])",
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "set": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['teams', 'route', 'dir', 'at'])",
+            "teams": {
+              ".validate": "newData.isString() && newData.val().matches(/^[123]{2,3}$/)"
+            },
+            "route": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "dir": {
+              ".validate": "newData.val() === 1 || newData.val() === -1"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "g": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['id', 'at', 'dur', 'teams', 'stops', 'l'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && (newData.val() === now || newData.val() === data.val())"
+            },
+            "dur": {
+              ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 900"
+            },
+            "teams": {
+              ".validate": "newData.isString() && newData.val().matches(/^[123]{2,3}$/)"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 30"
+            },
+            "dir": {
+              ".validate": "newData.val() === 1 || newData.val() === -1"
+            },
+            "stops": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "l": {
+              "$g": {
+                ".validate": "($g === '1' || $g === '2' || $g === '3') && newData.hasChildren(['i', 'by', 'at']) && (newData.child('i').val() === 0 || (newData.child('i').val() === data.child('i').val() + 1 && newData.child('at').val() === now && now >= newData.parent().parent().child('at').val() + 2500 && now <= newData.parent().parent().child('at').val() + newData.parent().parent().child('dur').val() * 1000 + 3400) || (newData.child('i').val() === data.child('i').val() && newData.child('at').val() === data.child('at').val() && newData.child('by').val() === data.child('by').val()))",
+                "i": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99"
+                },
+                "by": {
+                  ".validate": "newData.isString() && newData.val().length <= 20"
+                },
+                "at": {
+                  ".validate": "newData.isNumber()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "t": {
+              "$g": {
+                ".validate": "($g === '1' || $g === '2' || $g === '3') && newData.isString() && newData.val().length <= 40"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "players": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{4}$/)",
+              ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.hasChildren(['g', 'nm', 'rd', 'j', 'at'])",
+              "g": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+              },
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 10"
+              },
+              "rd": {
+                ".validate": "newData.isBoolean()"
+              },
+              "j": {
+                ".validate": "newData.isNumber()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "out": {
+            ".write": "$room.matches(/^[0-9]{4}$/) && !newData.exists()",
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{4}$/)",
+              ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.val() === true"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "avatar": {
       "r": {
         "$code": {
