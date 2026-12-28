@@ -111,6 +111,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ord li{display:flex;align-items:center;gap:.4em;font-weight:700;font-size:clamp(18px,min(2.1vw,3.9vh),42px);white-space:nowrap}
 .bt{flex:none;min-width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:999px;background:var(--gc);color:var(--gt);font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:.86em;padding:0 .35em}
 .ord .wait{color:var(--mute);font-weight:400}.ord .wait .bt,.luc.wait .bt{background:var(--line);color:var(--ink);font:700 .6em "Noto Sans KR",sans-serif;height:1.9em}
+.ord .two span:nth-child(2){background:#ffe08a;border-radius:.3em;padding:0 .25em}
 .ord small{font-size:.55em;font-weight:400;color:var(--mute)}
 /* 단계마다 쓸 수 있는 것만 보이게 */
 @media(max-height:620px){.lhead{padding-block:8px}.lbody{gap:8px}.ord{gap:4px 10px}.hint{min-height:1.9em}.lfoot{padding-block:8px}}
@@ -208,6 +209,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .lt .extra{color:#fff;background:var(--bad);border-radius:4px}
 .place{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:1.35em;line-height:1.2;color:#fff;border-radius:14px;padding:0 .35em;margin-right:.3em;display:inline-block}
 .board .conn{margin:clamp(4px,.8vh,10px) 0 0;font-size:clamp(15px,1vw,20px);min-height:1.55em}
+/* 출발 전: 달리는 순서를 두 줄로. 두 번 뛰는 사람은 색칠 */
+.lt.bl{flex:1;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));align-items:center;gap:2px .3em;line-height:1.2;color:var(--ink);font-size:18px;font-size:clamp(12px,min(23cqh,calc(88cqw/var(--c)/(var(--m) + 1.9))),46px)}
+.bl span{justify-self:start;padding:.02em .3em;border-radius:.3em}.bl i{font:400 .78em "Black Han Sans",sans-serif;color:var(--mute);margin-right:.3em}
+.bl .two{background:#ffe08a}.bl .w{color:var(--mute);font-weight:400}
 /* 출발 3·2·1: 트랙 자리를 통째로 쓴다. 위쪽 단추는 가리지 않아서 세는 중에도 초기화할 수 있다 */
 .bcd{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:26px;background:var(--track);color:#fff;font:400 min(68vh,60vw)/1 "Black Han Sans","Noto Sans KR",sans-serif}
 .bcd.go{font-size:min(44vh,30vw);padding-top:.12em}.bcd span{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}
@@ -220,13 +225,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ico.off .w,.ico:not(.off) .x{display:none}
 .g1{background:var(--g1)}.g2{background:var(--g2)}.g3{background:var(--g3)}.g2.tag,.tr .g2,.g2.place{color:#1a1300}
 @media(max-height:620px) and (min-width:701px){.btop{margin-bottom:6px}.btop #bgo{padding:4px 22px;min-height:46px}.board .conn{font-size:14px;margin-top:2px}}
-@media(max-width:1180px){.btop h1{font-size:clamp(30px,3.5vw,42px)}.btop .ctl{gap:8px}.btop .ctl button{font-size:15px;padding:8px 13px}.btop .ico{padding:8px 10px}.btop #bgo{font-size:19px;padding:10px 16px}}
-@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}.field{grid-auto-rows:auto}.row .tr{grid-column:1/-1;grid-row:2}.live{container-type:normal;min-height:0}.lw{flex-wrap:wrap;font-size:14px}.lw b,.lw .nx b{font-size:20px}.lt{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:20px}}
+@media(max-width:1180px){.btop h1{font-size:clamp(30px,3.5vw,42px)}.btop .ctl{gap:8px}.btop .ctl button{font-size:15px;padding:8px 13px}.btop .ico{padding:8px 10px}#nBoard{display:none}.btop #bgo{font-size:19px;padding:10px 16px}}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none}.field{grid-auto-rows:auto}.row .tr{grid-column:1/-1;grid-row:2}.live{container-type:normal;min-height:0}.lw{flex-wrap:wrap;font-size:14px}.lw b,.lw .nx b{font-size:20px}.lt{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:20px}.lt.bl{grid-template-columns:repeat(3,minmax(0,1fr));font-size:16px}}
 </style>
 <section class="view board" id="vBoard">
   <div class="btop">
     <h1>타자 이어달리기 중계판</h1>
-    <div class="ctl"><span class="nhint" id="nBoard"></span><button id="bgo">출발 신호</button><button id="breset">초기화</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="w" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="bfull" class="fsb">전체화면</button><button id="bhome">처음 화면</button></div>
+    <div class="ctl"><span class="nhint" id="nBoard"></span><button id="bgo">출발 신호</button><button id="bmix">순서 섞기</button><button id="breset">초기화</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="w" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="bfull" class="fsb">전체화면</button><button id="bhome">처음 화면</button></div>
   </div>
   <div class="stage"><div class="field" id="field"></div><div class="bcd" id="bcd" hidden></div></div>
   <p class="conn" id="bnote" role="status"></p>
@@ -237,25 +242,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 {
 /* 기본 문장: 한 줄이 주자 한 명 */
 const DEF=["신나는 겨울방학이다. 할렐야루!",
-"덕의제 끝나고 눈 떠 보니 타자대회 와졌어.",
+"덕의제 끝, 크리스마스 끝! 이제 방학만 남았다.",
 "방학식까지 D-2 ㅇㅅㅇ 조금만 버티자 ^^7",
-"윗글의 서술상 특징으로 가장 적절한 것은?",
-"Practice makes perfect.",
-"함수 f(x)의 최댓값과 최솟값의 합을 구하시오.",
-"미토콘드리아는 세포 호흡으로 에너지를 만드는 세포 소기관이다.",
-"세종대왕은 1443년에 훈민정음을 창제하였다.",
-"수요가 증가하면, 균형 가격은 상승하고 균형 거래량은 증가한다.",
-"정답은 3번인데... 왜 나는 4번을 골랐을까?",
-"시험 끝나고 채점하면, 꼭 아는 문제를 틀린다.",
-"시험 전날 밤, 책상 정리만 세 시간 했다. 아, 줴줴이야~",
+"창밖에 눈이 내린다. 오늘은 왠지 기분이 좋다.",
+"Happy New Year, 2027!",
+"나 왜 이 순간이 영원할 것 같지? 방학은 언제 와...",
+"난 여기서 눈사람을 만드는 선택을 해버려.",
+"오늘 밤 귤 54000개를 먹을 거야.",
+"산타는 안 왔는데 눈은 왔다. 아, 줴줴이야~",
+"붕어빵 수요가 증가하면, 균형 가격은 상승한다.",
+"귀여운 눈사람 체포하겠어! 따끈한 붕어빵 체포하겠어!",
+"눈길에 미끄러졌는데 아무도 못 봤다. 이 부분 진짜 감동.",
 "나는바보다나는바보다나는바보다나는바보다",
 "지금도 충분히 잘하고 있어. 괜찮아, 넌 잘될 거야.",
-"타자왕 등극 o(>ㅁ<)o 끼얏호~!",
-"크리스마스는 지났는데, 산타는 끝내 안 왔다 ㅠㅠ",
-"새해 목표: 타자 500타, 그리고 진짜 공부!",
-"2026년 마지막 월요일, 이어달리기 완주! ㅋㅋ루삥뽕",
-"간장 공장 공장장은 강 공장장이고, 된장 공장 공장장은 장 공장장이다.",
-"경찰청 철창살은 외철창살이냐, 쌍철창살이냐?",
+"타자 좀 친다는 게 숨긴다고 숨겨지는 것도 아니고~",
+"올해 한 게 없네? 아니, 타자대회 나왔잖아!",
+"영크크는 한 번에 치고, 늙크크는 오타부터 낸다 ㅋㅋ",
+"오타 냈으면 인정하고 L을 가져가!",
+"새해 목표: 갓생 살기. 단, 1월 2일부터!",
+"정답은 3번인데... 왜 나는 4번을 골랐을까?",
 "선생님 \"사랑해요\" -_-;; 아니, 진짜로요!",
 "넘어져도 괜찮아. 다시 일어나, 일어나! 조금씩 해도 괜찮아, 함께라면."];
 const GR=[1,2,3],GN={1:"1학년",2:"2학년",3:"3학년"},GC={1:"var(--g1)",2:"var(--g2)",3:"var(--g3)"},GT={1:"#fff",2:"#1a1300",3:"#fff"};
@@ -380,7 +385,7 @@ function luDraw(){
   put("lutip",luSel>=0?"「"+l.run[luSel]+"」을 골랐어요. 옮길 자리에 있는 이름을 누르세요. 같은 이름을 다시 누르면 취소돼요.":!k?"아래 쉬는 사람에서 이름을 누르면 1번부터 차례로 들어가요.":"이름을 끌어다 놓거나, 이름을 누른 뒤 옮길 자리를 누르면 순서가 바뀌어요. ✕를 누르면 쉬는 사람으로 빠져요.")}
 $("lug").ondragover=e=>{if(luDrag&&luDrag.from==="rest")e.preventDefault()};$("lug").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="rest")luIn(d.i)};
 $("lur").ondragover=e=>{if(luDrag&&luDrag.from==="run")e.preventDefault()};$("lur").ondrop=e=>{e.preventDefault();const d=luDrag;luDrag=null;if(d&&d.from==="run")luOut(d.i)};
-guard("luShuffle",()=>"한 번 더 누르면 섞어요",()=>{const a=lu(G).run;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}luSel=-1;luSave()});
+guard("luShuffle",()=>"한 번 더 누르면 섞어요",()=>{shuffle(lu(G).run);luSel=-1;luSave()});
 guard("luOrig",()=>"한 번 더 누르면 처음 순서로",()=>{const l=lu(G);l.run=roster[G].slice();l.rest=[];luSel=-1;luSave()});
 guard("luClear",()=>"한 번 더 누르면 모두 빼요",()=>{const l=lu(G);l.rest=roster[G].slice();l.run=[];luSel=-1;luSave()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&luOpen()&&luSel>=0){luSel=-1;luDraw()}});
@@ -388,6 +393,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&luOpen()&&luSel>=0){luSel=-1
 /* ---------- 레인 ---------- */
 const runners=()=>L.st==="ready"?(G?lu(G).run:[]):L.order;          // 경기 중에는 출발할 때의 순서를 그대로 쓴다
 const runner=i=>{const r=runners();return r.length?r[i%r.length]:""};
+/* 사람이 모자라면 앞사람부터 다시 뛴다. 그 이름들 */
+const twice=(r,n)=>r.length?r.slice(0,Math.max(0,n-r.length)):[];
 const setSt=s=>{L.st=s;$("vLane").dataset.st=s};
 function say(t,kind){const h=$("hint");h.className="hint"+(kind?" "+kind:"");h.textContent="";if(t)h.append(el("span","",t))}
 function setWho(label,name,right,next){const w=$("lwho");w.textContent="";const a=el("span","",label);if(name)a.append(el("b","",name));w.append(a);if(right||next){const n=el("span","nx",right);if(next)n.append(el("b","",next));w.append(n)}}
@@ -408,9 +415,9 @@ function resetLane(){
 function readyShow(){
   if(mode!=="lane"||!G||L.st!=="ready")return;
   const r=lu(G).run,n=cur.length,k=r.length,box=$("lord");box.textContent="";$("vLane").classList.toggle("named",k>0);
-  for(let i=0;k&&i<Math.max(n,k);i++){const li=el("li",i>=n?"wait":"");li.append(el("span","bt",i>=n?"대기":String(i+1)),el("span","",r[i%k]));if(i>=k)li.append(el("small","","한 번 더"));box.append(li)}
+  for(let i=0;k&&i<Math.max(n,k);i++){const li=el("li",i>=n?"wait":n>k&&i%k<n-k?"two":"");li.append(el("span","bt",i>=n?"대기":String(i+1)),el("span","",r[i%k]));if(i>=k)li.append(el("small","","한 번 더"));box.append(li)}
   if(k){setWho("첫 주자",r[0],"출발 신호를 기다리는 중");put("target","이 순서대로 줄을 서 주세요");
-    say(k>n?"주자 "+n+"명보다 "+(k-n)+"명 많아요. [달리는 순서]에서 쉬는 사람을 정해 주세요":k<n?"앞에서부터 "+(n-k)+"명이 한 번 더 뛰어요":"",k>n?"warn":"")}
+    say(k>n?"주자 "+n+"명보다 "+(k-n)+"명 많아요. [달리는 순서]에서 쉬는 사람을 정해 주세요":k<n?"한 번 더 뛰는 사람: "+twice(r,n).join(", "):"",k>n?"warn":"")}
   else{setWho("출발 신호를 기다리는 중");put("target","한 사람이 한 문장씩, "+n+"명이 이어서 쳐요");say(HOW)}
   if(luOpen())luDraw();laneBar();fitLane();pub()}
 function countdown(){
@@ -432,7 +439,7 @@ function resume(r){
   pub()}
 function drawTarget(){
   const t=cur[L.idx]||"",v=typ.value,n=L.idx+1,me=runner(L.idx),last=n>=cur.length,box=$("target");
-  setWho(me?n+"번 주자":n+"번째 주자",me,last?"마지막 주자예요":runner(n)?"다음 주자":"",last?"":runner(n));
+  setWho(me?n+"번 주자"+(L.idx>=runners().length?"(한 번 더)":""):n+"번째 주자",me,last?"마지막 주자예요":runner(n)?"다음 주자":"",last?"":runner(n));
   box.textContent="";[...t].forEach((ch,i)=>{const s=el("span","",ch);if(i<v.length)s.className=i===v.length-1&&L.comp?"now":v[i]===ch?"ok":"bad";else if(i===v.length)s.className="now";box.append(s)});
   laneBar();fitLane()}
 /* 한/영, 대소문자, 띄어쓰기를 틀렸는지: 처음 어긋난 글자만 본다 */
@@ -519,7 +526,8 @@ function renderBoard(){
   if(mode!=="board")return;const f=$("field");
   if(!f.children.length)f.innerHTML=GR.map(g=>`<div class="row"><div class="tag g${g}">${GN[g]}</div><div class="tr" id="tr${g}"><span class="fin"></span><span class="tok g${g}" id="tok${g}">${g}</span><span class="ov" id="ov${g}" hidden></span></div><div class="stat"><div class="t" id="bt${g}"></div><div class="s" id="bs${g}"></div></div><div class="live"><div class="lw" id="lw${g}"></div><div class="lt" id="lt${g}"></div></div></div>`).join("");
   const rank=GR.filter(g=>{const p=laneOf(g);return p&&p.st==="done"}).sort((a,b)=>(+laneOf(a).ms||0)-(+laneOf(b).ms||0));
-  for(const g of GR)drawRow(g,rank.indexOf(g)+1)}
+  for(const g of GR)drawRow(g,rank.indexOf(g)+1);
+  $("bmix").hidden=CLAUDE||GR.some(g=>{const p=laneOf(g);return p&&p.st!=="ready"})}                // 경기 중에는 숨긴다
 function drawRow(g,place){
   const p=laneOf(g)||{},on=!!lanes["g"+g],st=String(p.st||""),tot=Math.max(1,+p.total||cur.length),idx=Math.min(+p.idx||0,tot),n=nowS();
   /* 시계: 노트북이 보낸 경과 시간 + 그 뒤로 흐른 시간. 중계판을 새로 열어도 맞는다 */
@@ -529,20 +537,24 @@ function drawRow(g,place){
   put("bt"+g,st==="run"?fmt(n-seen[g]):st==="done"?fmt(+p.ms||0):"--:--.-");
   const off=st==="run"&&!on;$("bs"+g).classList.toggle("off",off);
   put("bs"+g,off?"다시 연결하는 중":st==="run"?(idx+1)+"번째 주자 / "+tot:st==="done"?"완주":st==="count"?"카운트다운":on?"출발 대기":"연결 대기");
-  const S=k=>String(p[k]||""),tx=S("tx"),ty=S("ty"),nm=S("nm"),nx=S("nx"),cp=!!p.cp,rc=+p.rc||0,key=[st,idx,tot,tx,ty,cp,nm,nx,rc,place,on].join("|");
+  const S=k=>String(p[k]||""),tx=S("tx"),ty=S("ty"),nm=S("nm"),nx=S("nx"),cp=!!p.cp,rc=+p.rc||0,ro=on&&st==="ready"&&!CLAUDE?lu(g).run:[],key=[ro.join(),st,idx,tot,tx,ty,cp,nm,nx,rc,place,on].join("|");
   if(liveKey[g]===key)return;liveKey[g]=key;
   const w=$("lw"+g),box=$("lt"+g);w.textContent="";box.textContent="";box.className="lt";
   const line=(label,name,right,next,cls)=>{const a=el("span","",label);if(name)a.append(el("b","",name));w.append(a);if(right){const b=el("span","nx"+(cls?" "+cls:""),right);if(next)b.append(el("b","",next));w.append(b)}};
   if(st==="run"){
-    const last=idx+1>=tot;line((idx+1)+(nm?"번 주자":"번째 주자"),nm,last?"마지막 주자":nx?"다음 주자":"",last?"":nx);
+    const last=idx+1>=tot;line((idx+1)+(nm?"번 주자"+(rc&&idx>=rc?"(한 번 더)":""):"번째 주자"),nm,last?"마지막 주자":nx?"다음 주자":"",last?"":nx);
     const a=[...tx],b=[...ty];
     a.forEach((ch,i)=>box.append(el("span",i<b.length?(i===b.length-1&&cp?"now":b[i]===ch?"ok":"bad"):i===b.length?"now rest":"rest",ch)));
     if(b.length>a.length)box.append(el("span","extra",b.slice(a.length).join("")))}
   else if(st==="done"){box.append(el("span","place g"+g,place+"위"),"완주!")}
   else if(st==="count"){line(nm?"첫 주자":"첫 번째 주자",nm);box.append("준비!")}
   else if(on){
-    const d=rc-tot;if(rc)line("첫 주자",nm,d>0?d+"명 많아요. "+GN[g]+" 노트북에서 빼 주세요":d<0?"앞에서부터 "+(-d)+"명이 한 번 더 뛰어요":rc+"명 준비됐어요","",d>0?"off":"");
-    box.classList.add("idle");box.append("출발 신호를 기다리는 중")}
+    const d=rc-tot,tw=twice(ro,tot);
+    if(rc)line("첫 주자",nm,d>0?d+"명 많아요. "+GN[g]+" 노트북에서 빼 주세요":d<0?(tw.length?"한 번 더 뛰는 사람":"앞에서부터 "+(-d)+"명이 한 번 더 뛰어요"):rc+"명 준비됐어요",d<0?tw.join(", "):"",d>0?"off":"");
+    if(ro.length){
+      const all=Math.max(tot,ro.length);box.classList.add("bl");box.style.setProperty("--c",Math.ceil(all/2));box.style.setProperty("--m",Math.max(...ro.map(x=>x.length)));
+      for(let i=0;i<all;i++){const x=el("span",i>=tot?"w":i%ro.length<tw.length?"two":"");x.append(el("i","",i>=tot?"대기":String(i+1)),ro[i%ro.length]);box.append(x)}}
+    else{box.classList.add("idle");box.append("출발 신호를 기다리는 중")}}
   else{box.classList.add("idle");box.append(GN[g]+" 노트북을 기다리는 중")}
   fitLive(g)}
 setInterval(renderBoard,200);
@@ -557,6 +569,12 @@ guard("bgo",()=>{
   if(GR.every(g=>!lanes["g"+g])){note("연결된 노트북이 없어요. 노트북에서 같은 대회 코드로 학년 레인을 열어 주세요");return}
   const again=running();clearHold();Promise.resolve(send("go",again)).catch(()=>note("출발 신호를 보내지 못했어요. 노트북마다 [출발]을 함께 눌러 시작하세요"));
   $("bgo").textContent="신호 보냄";setTimeout(()=>{if(!$("bgo").classList.contains("sure"))$("bgo").textContent="출발 신호"},2000)});
+/* 세 학년 순서를 한 번에 섞는다. 쉬는 사람은 그대로 둔다 */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};
+guard("bmix",()=>{if(!hasRoster())return"";note("한 번 더 누르면 세 학년 순서를 모두 새로 섞어요");return"섞을까요?"},()=>{
+  if(!hasRoster()){note("학생 명단이 아직 없어요. [처음 화면]에서 먼저 넣어 주세요");return}
+  for(const g of GR)if(roster[g].length){const l=lu(g);shuffle(l.run);l.at=nowS();syncLineup(g)}
+  keep();renderBoard();snd("over");note("세 학년 순서를 새로 섞었어요",2500)});
 guard("breset",()=>{note("한 번 더 누르면 기록이 지워지고 출발 대기로 돌아가요");return"정말요?"},()=>{clearHold();if(send)Promise.resolve(send("reset")).catch(()=>{});note("출발 대기로 돌렸어요",1500)});
 $("bhome").onclick=()=>{stopFx();view("home");showPicks();pub()};
 
@@ -729,7 +747,7 @@ function link(D,db,base){
     for(const g of GR){const r=v["g"+g],me=lineup[g];
       if(r&&(+r.at||0)>=((me&&me.at)||0)){const a=names(r.run),b=names(r.rest);if(!me||a.join()!==me.run.join()||b.join()!==me.rest.join())ch=true;lineup[g]={run:a,rest:b,at:+r.at||0}}
       else if(f&&me&&me.at)syncLineup(g)}
-    keep();if(ch)readyShow()});
+    keep();if(ch){luSel=-1;readyShow()}});
   D.onValue(at("cfg"),s=>{const v=s.val(),f=n0;n0=false;if(v&&+v.n){if(+v.n!==nOk()){N=+v.n;disk.set("relayN",String(N));showN()}}else if(f&&disk.get("relayN"))syncN()})}
 
 /* ---------- 실시간 연결: Claude 미리보기(같은 페이지를 연 사람끼리) ---------- */
