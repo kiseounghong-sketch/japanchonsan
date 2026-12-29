@@ -155,7 +155,7 @@ html.touch .fsb,html.touch #full{display:none!important}
   <span class="conn" id="connHome"></span>
   <p class="staff"><button id="staff" aria-expanded="false" aria-controls="hostbox">진행자</button></p>
   <div class="hostbox" id="hostbox" hidden>
-    <div class="hrow"><button class="open pick" data-g="0" id="toBoard">이어달리기 중계판 열기</button><a href="../flip/#board">판뒤집기 중계판</a><a href="../bus/#board">급행버스 중계판</a><a href="../score/">점수판</a></div>
+    <div class="hrow"><button class="open pick" data-g="0" id="toBoard">이어달리기 중계판 열기</button><a href="../flip/#board">판뒤집기 중계판</a><a href="../bus/#board">급행버스 중계판</a><a href="../beat/#board">선생님을 이겨라 중계판</a><a href="../score/">점수판</a></div>
     <div class="nset"><label for="nH">이번 경기 주자 수</label><div class="nbox"><button class="nb" data-d="-1" aria-label="한 명 줄이기">−</button><input id="nH" type="number" inputmode="numeric" min="1"><button class="nb" data-d="1" aria-label="한 명 늘리기">+</button></div><span class="nhint" id="nHint"></span></div>
     <details class="sets" id="rosterBox">
       <summary>학생 명단 넣기·고치기 <span>(<span id="rcnt">아직 없음</span>)</span></summary>
@@ -578,12 +578,13 @@ function bgmMake(){
    c.tune(방) 방이 정해졌을 때 새로 연결해야 하면 true(이어달리기), c.taken(학년) 그 학년 자리를 다른 노트북이 쓰는 중인지(기다렸다가 답한다),
    c.enter(방,학년,이름) 들어가기(안 되면 까닭을 글로 돌려줌), c.link 주소에 적혀 온 방, c.fixed 바꿀 수 없는 방(예전 코드·미리보기),
    c.loose 방을 확인하지 못해도 들여보낼지(이어달리기) */
-const GNAME={flip:"판뒤집기",bus:"급행버스",typing:"이어달리기"};
+const GNAME={flip:"판뒤집기",bus:"급행버스",typing:"이어달리기",beat:"선생님을 이겨라"};
 function entry(c){
   const NAME=GNAME,four=r=>/^\d{4}$/.test(r||""),isEnt=e=>e.key==="Enter"||e.code==="Enter"||e.code==="NumpadEnter";
   const E={r:"",g:0,nm:"",sure:false},box=c.box,doors=[...box.querySelectorAll(".door")],J=(s,k)=>{try{return JSON.parse(s.get(k)||"null")}catch(e){return null}};
   let busy=false,sureG=0,sureT=0,step="room",stepAt=0;
-  const mine=()=>{const m=J(disk,"cupMe");return m&&Date.now()-m.t<4*36e5&&four(m.r)&&[1,2,3].includes(+m.g)?m:null};   // 네 시간 안에 이 노트북으로 들어왔던 사람
+  const GS=c.grades||[1,2,3];
+  const mine=()=>{const m=J(disk,"cupMe");return m&&Date.now()-m.t<4*36e5&&four(m.r)&&GS.includes(+m.g)?m:null};   // 네 시간 안에 이 노트북으로 들어왔던 사람
   function show(s,t,w){
     step=box.dataset.step=s;stepAt=Date.now();
     for(const li of box.querySelectorAll(".steps li")){
@@ -640,7 +641,7 @@ function entry(c){
     if(sureG!==g){sureG=0;doors.forEach(d=>d.classList.remove("sure"))}
     E.g=g;next()});
   document.addEventListener("keydown",e=>{                           // 자판 1·2·3으로도 고른다
-    if(step!=="grade"||!c.on()||busy||Date.now()-stepAt<600||e.ctrlKey||e.altKey||e.metaKey||!/^[123]$/.test(e.key)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))return;
+    if(step!=="grade"||!c.on()||busy||Date.now()-stepAt<600||e.ctrlKey||e.altKey||e.metaKey||!doors.some(d=>d.dataset.g===e.key)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||""))return;
     e.preventDefault();doors.find(d=>d.dataset.g===e.key).click()});
   /* 3. 이름: 한글을 조합하는 중에 Enter를 눌러도 한 번에 들어가게 */
   if(c.nm){
@@ -669,7 +670,7 @@ function entry(c){
   /* 시작: 다른 게임 화면에서 넘어왔으면 이어서, 주소에 방이 적혀 있으면 그 방부터 */
   const h=J(tab,"cupGo");tab.set("cupGo",null);
   if(c.fixed)home();
-  else if(h&&Date.now()-h.t<60000&&four(h.r)){E.r=h.r;E.g=[1,2,3].includes(+h.g)?+h.g:0;E.nm=String(h.nm||"");E.sure=true;next()}
+  else if(h&&Date.now()-h.t<60000&&four(h.r)){E.r=h.r;E.g=GS.includes(+h.g)?+h.g:0;E.nm=String(h.nm||"");E.sure=true;next()}
   else if(four(c.link)){show("room");c.room.value=c.link;pickRoom(c.link)}
   else home();
   return{home,show,move,at:()=>step}}
