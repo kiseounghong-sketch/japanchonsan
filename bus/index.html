@@ -102,6 +102,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 html.touch,html.touch body{overscroll-behavior:none}
 html.touch body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html.touch .fsb,html.touch #full{display:none!important}
+/* ---------- 중계판의 '들어오는 곳'(방 번호 + QR). join.js가 만든다 ---------- */
+.jn{position:fixed;inset:0;z-index:7;background:#000;color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,110px);padding:clamp(16px,4vh,60px) clamp(16px,5vw,110px)}
+.jn[hidden]{display:none}
+.jq{width:min(80vh,44vw);aspect-ratio:1;background:#fff;border:var(--px,4px) solid var(--cy,#5ff)}
+.jq svg{display:block;width:100%;height:100%}
+.jn.noqr{grid-template-columns:minmax(0,1fr);justify-items:center}.jn.noqr .jq{display:none}
+.jt{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,1.8vh,22px);min-width:0}
+.jl{margin:0;font-size:clamp(22px,5vh,56px)}
+.jr{margin:0;font:400 clamp(44px,min(17vh,9vw),200px)/1 var(--fn,monospace);color:var(--cy,#5ff);letter-spacing:.04em;white-space:nowrap}
+.jh{margin:0;font-size:clamp(18px,3.8vh,42px)}
+.jw{color:var(--mute,#aaa);overflow-wrap:anywhere}
+.jx{margin-top:clamp(8px,2.4vh,28px);font-size:clamp(18px,3vh,32px);padding:.4em 1.3em}
+@media(max-width:700px){.jn{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}.jq{width:min(74vw,44vh)}.jt{align-items:center;text-align:center}}
 </style>
 <section class="home entry" id="home" data-step="room">
   <header class="etop">
@@ -304,7 +317,7 @@ html.touch .game[data-role=play] .led{font-size:clamp(24px,calc(86vw/var(--n,6))
     <span class="win disp" id="win"></span>
     <div class="addr" id="addr"><span id="where"></span><span class="no">방 번호 <b id="rno">····</b></span></div>
     <span class="rno2" id="rno2"></span>
-    <div class="ctl"><button id="bend">결과 보기</button><button id="bstop">그만하기</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
+    <div class="ctl"><button id="bend">결과 보기</button><button id="bstop">그만하기</button><button id="bqr">QR</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
   </header>
   <div class="field" id="field">
     <div class="lob" id="lob" hidden></div>
@@ -398,6 +411,34 @@ const TOUCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&naviga
   const ask=()=>{if(!q)q=requestAnimationFrame(fit)};
   V.addEventListener("resize",ask);V.addEventListener("scroll",ask);addEventListener("orientationchange",ask);fit();
 })();
+/* ---------- 중계판의 '들어오는 곳': 방 번호를 크게, 폰으로 찍을 QR을 같이 ----------
+   중계판을 열면 먼저 이 화면이 뜬다(TV로 보여 준다). [닫기]를 누르면 대기 화면이 나오고, [QR]로 다시 띄운다.
+   QR을 그리는 코드(/arcade/qr.js)는 이 화면을 처음 띄울 때만 불러온다. QR에는 '이 게임 주소 + ?r=방 번호'가 들어 있다 */
+function joinScreen(c){   // c: {room:()=>방 번호, ok:()=>지금 띄워도 되는지(대기 중인 중계판), btn:여닫는 단추}
+  const box=document.createElement("div");box.className="jn";box.hidden=true;
+  box.innerHTML='<div class="jq" aria-hidden="true"></div><div class="jt"><p class="jl">방 번호</p><p class="jr"></p><p class="jh">폰은 QR을 찍어요</p><p class="jh jw"></p><button type="button" class="jx">닫기</button></div>';
+  document.body.append(box);
+  const q=box.querySelector(".jq"),where=location.host+location.pathname.replace(/\/(index\.html)?$/,"");let lib=0,drawn="";
+  const url=()=>location.origin+location.pathname.replace(/index\.html$/,"")+"?r="+c.room();
+  function draw(){
+    const u=url();if(drawn===u||typeof qrcode!=="function")return;
+    try{const g=qrcode(0,"M");g.addData(u);g.make();const n=g.getModuleCount(),m=4;let d="";
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(g.isDark(y,x))d+="M"+(x+m)+" "+(y+m)+"h1v1h-1z";
+      q.innerHTML='<svg viewBox="0 0 '+(n+2*m)+" "+(n+2*m)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="'+d+'"/></svg>';
+      q.dataset.u=u;drawn=u;box.classList.remove("noqr")}catch(e){console.warn("QR",e)}}
+  function load(){
+    if(lib===2)return draw();if(lib)return;lib=1;
+    const s=document.createElement("script");s.src="../arcade/qr.js";s.onload=()=>{lib=2;draw()};s.onerror=()=>{lib=0;box.classList.add("noqr")};document.head.append(s)}
+  const J={
+    open(){if(!c.ok()||!/^\d{4}$/.test(c.room()))return;box.querySelector(".jr").textContent=c.room();box.querySelector(".jw").textContent="노트북은 "+where;box.hidden=false;load()},
+    close(){if(box.hidden)return;box.hidden=true;try{sessionStorage.setItem("cupJoin","0")}catch(e){}},   // 한 번 닫았으면 이 탭에서는 저절로 다시 뜨지 않는다
+    sync(){if(!box.hidden&&!c.ok())box.hidden=true},
+    first(){let v="";try{v=sessionStorage.getItem("cupJoin")}catch(e){}if(v!=="0")J.open()},
+    get on(){return!box.hidden}};
+  box.querySelector(".jx").onclick=J.close;
+  if(c.btn){c.btn.onclick=()=>{if(J.on)J.close();else J.open()};c.btn.addEventListener("keydown",e=>{if(c.btn.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.btn.onclick()}})}
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&J.on){e.preventDefault();J.close()}});
+  return J}
 /* ---------- 들어가기(세 게임 공통): 방 번호 → 학년 → 이름을 한 화면에 하나씩 ----------
    방 번호를 넣으면 그 방에서 지금 하는 게임을 찾아(hub/r/{방}/{게임} = 그 중계판을 마지막으로 열거나 시작한 때), 다른 게임이면 그 화면으로 옮겨 간다.
    그래서 학생은 세 게임 어느 주소로 들어와도 된다.
@@ -501,7 +542,7 @@ function entry(c){
   else if(four(c.link)){show("room");c.room.value=c.link;pickRoom(c.link)}
   else home();
   return{home,show,move,at:()=>step}}
-let EN=null;                                          // 첫 화면의 들어가는 순서(맨 아래 '시작'에서 만든다)
+let EN=null,JN=null;                                         // 첫 화면의 들어가는 순서(맨 아래 '시작'에서 만든다)
 let NOWG="";const GAME="bus";                         // 이 방에서 지금 하는 게임. 다른 게임이면 선수 화면의 [나가기]가 [○○로 가기]가 된다
 const jump=()=>role==="play"&&NOWG&&NOWG!==GAME&&(ph==="lobby"||ph==="done")?NOWG:"";
 function outDraw(){if(role!=="play")return;const j=jump(),o=$("out");put("out",j?GNAME[j]+"로 가기":"나가기");o.classList.toggle("hot",!!j);if(!noteT)toast(base())}
@@ -595,7 +636,8 @@ let cdN=0;
 function enterPhase(was){
   const b=B(),lob=ph==="lobby",done=ph==="done",live=!lob&&!done;
   $("game").dataset.ph=ph;cdN=0;stopPaper();clearTimeout(noteT);noteT=0;toast(base());
-  show({ttl:b&&lob,addr:b&&lob,mytag:!b,line:!lob,prb:!lob&&K.pr,tm:!lob&&!(b&&done),win:b&&done,rno2:!b&&lob||b&&!lob,bend:b&&ph==="run",bstop:b&&live,bsnd:b,out:lob||!b&&done,lob:b&&lob,race:!b||!lob,lanes:!lob,sign:!b&&!done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});outDraw();
+  if(JN)JN.sync();
+  show({ttl:b&&lob,addr:b&&lob,mytag:!b,line:!lob,prb:!lob&&K.pr,tm:!lob&&!(b&&done),win:b&&done,rno2:!b&&lob||b&&!lob,bend:b&&ph==="run",bstop:b&&live,bqr:b&&lob,bsnd:b,out:lob||!b&&done,lob:b&&lob,race:!b||!lob,lanes:!lob,sign:!b&&!done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});outDraw();
   if(lob){laid="";if(b)drawLobby()}
   else{put("line",K.name+(K.solo?" 개인전":""));for(const g in LN)LN[g].key="";drawLanes()}
   pzWas=false;pzSig="";typ.readOnly=false;typ.placeholder=HOLD;
@@ -832,7 +874,7 @@ async function awake(){                               // 켜 둔 동안 화면�
     else if(!wake&&document.visibilityState==="visible"&&navigator.wakeLock){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
 document.addEventListener("visibilitychange",awake);
 function view(r){
-  role=r;phKey="";ph="lobby";put("out","나가기");$("out").classList.remove("hot");$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();
+  role=r;phKey="";ph="lobby";put("out","나가기");$("out").classList.remove("hot");$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();if(JN)JN.sync();
   if(r==="home"){hm();if(EN){EN.home();hostShow()}return}
   if(r==="play"){const m=$("mytag");m.className="mytag disp o"+me.g;m.textContent=GN[me.g]+(me.nm?" "+me.nm:"")}
   put("rno2","방 "+room);sync()}
@@ -923,7 +965,8 @@ async function openBoard(){
     if(!/^\d{4}$/.test(room))for(let i=0;i<8;i++){room=String(1000+Math.floor(Math.random()*9000));try{if(!await once(D.ref(db,"bus/r/"+room+"/host")))break}catch(e){break}}
     disk.set("flipRoom",room)}
   disk.set("flipLastRoom",room);tab.set("busView","board");tab.set("cupHost","1");put("rno",room);put("where",location.host+location.pathname.replace(/\/(index\.html)?$/,""));
-  view("board");attach();if(online)claim();D.remove(at("out")).catch(()=>{});audio();sndDraw()}
+  view("board");attach();if(online)claim();D.remove(at("out")).catch(()=>{});audio();sndDraw();
+  if(!JN)JN=joinScreen({room:()=>room,ok:()=>B()&&ph==="lobby",btn:$("bqr")});JN.first()}   // 중계판을 열면 먼저 방 번호와 QR을 크게 보여 준다
 $("toBoard").onclick=openBoard;
 guard("out",()=>B()?"방을 닫을까요?":"",()=>{
   if(!B()){const j=jump(),r=room,g=me.g,nm=me.nm;leave();if(j)EN.move(j,r,g,nm);return}   // 다른 게임 차례면 같은 사람으로 그 게임에 들어간다
