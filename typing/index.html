@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>타자 이어달리기</title>
 <meta name="claude:search" content="학년마다 노트북 한 대로, 한 사람이 한 문장씩 치고 바통을 넘기는 타자 계주 페이지. 노트북은 학년 레인 화면을, 프로젝터는 세 레인의 바통 위치와 지금 치는 글자를 보여 주는 중계판 화면을 연다. 달리는 순서 정하기, 문장 고치기, 출발 신호 보내기를 할 수 있다. 중계판은 3·2·1을 크게 세고, 효과음과 역전 표시, 1위 학년 색 색종이를 보여 준다. 붉은 육상 트랙 모양의 전광판. 타자 릴레이, 타자 대회, 이어달리기 게임.">
 <meta name="robots" content="noindex">
@@ -102,6 +102,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .hrow .open{border-color:var(--cy);color:var(--cy);font-size:clamp(18px,1.9vw,24px);padding:.45em 1em}
 @media(max-width:700px){.steps span{display:none}.steps .done span,.steps .now span{display:inline}.doors{grid-template-columns:minmax(0,1fr)}.door{min-height:76px}.door small{position:static;display:block;margin-top:4px}}
 @media(max-height:520px){.ewin{min-height:0}.door{min-height:84px}}
+/* ---------- 폰: 자판이 올라와도 치는 곳이 보이게 ----------
+   html.touch는 손가락으로 쓰는 기기(폰·태블릿)에만 붙는다. 입력 칸을 화면 위쪽에 두고(자판이 덮지 못하는 자리),
+   자판 위에 남은 높이(--vh, phone.js가 잰다)에 화면을 맞춘다 */
+html.touch,html.touch body{overscroll-behavior:none}
+html.touch body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html.touch .fsb,html.touch #full{display:none!important}
+/* ---------- 중계판의 '들어오는 곳'(방 번호 + QR). join.js가 만든다 ---------- */
+.jn{position:fixed;inset:0;z-index:7;background:#000;color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,110px);padding:clamp(16px,4vh,60px) clamp(16px,5vw,110px)}
+.jn[hidden]{display:none}
+.jq{width:min(80vh,44vw);aspect-ratio:1;background:#fff;border:var(--px,4px) solid var(--cy,#5ff)}
+.jq svg{display:block;width:100%;height:100%}
+.jn.noqr{grid-template-columns:minmax(0,1fr);justify-items:center}.jn.noqr .jq{display:none}
+.jt{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,1.8vh,22px);min-width:0}
+.jl{margin:0;font-size:clamp(22px,5vh,56px)}
+.jr{margin:0;font:400 clamp(44px,min(17vh,9vw),200px)/1 var(--fn,monospace);color:var(--cy,#5ff);letter-spacing:.04em;white-space:nowrap}
+.jh{margin:0;font-size:clamp(18px,3.8vh,42px)}
+.jw{color:var(--mute,#aaa);overflow-wrap:anywhere}
+.jx{margin-top:clamp(8px,2.4vh,28px);font-size:clamp(18px,3vh,32px);padding:.4em 1.3em}
+@media(max-width:700px){.jn{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}.jq{width:min(74vw,44vh)}.jt{align-items:center;text-align:center}}
 .view.entry{display:none}.view.entry.on{display:flex}   /* 공통 스타일의 display:flex가 화면 전환(.view)을 덮지 않게 */
 .door.used small{font-weight:700}
 .nset{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--panel)}
@@ -323,10 +342,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .prb{background:#ffaa00;color:#000;padding:.16em .5em;font-size:clamp(17px,min(2vw,4vh),40px);line-height:1.2;white-space:nowrap;animation:blink 1s steps(1) infinite}
 .btop .lnk{color:var(--cy);text-underline-offset:.25em;white-space:nowrap;font-size:clamp(15px,1.05vw,22px)}
 @media(max-width:1180px){.btop h1{font-size:clamp(20px,2.5vw,30px)}.rno{font-size:14px}.rno b{font-size:22px}}
+/* 폰(html.touch) 레인: 자판 위에 남은 높이에 맞추고, 문장은 줄을 바꿔 다 보이게 */
+html.touch .lane.on{min-height:0;height:var(--vh,100dvh);overflow:hidden}
+html.touch .lhead{padding:6px 12px;gap:2px 10px}
+html.touch .lhead .disp{font-size:20px}html.touch .lhead .v{font-size:20px}html.touch .lhead .k{font-size:13px}html.touch .lhead .run{gap:12px}
+html.touch .lbar{height:8px}
+html.touch .lbody{justify-content:flex-start;padding:8px 12px;gap:8px;min-height:0;overflow:auto}
+html.touch .who{font-size:15px}
+html.touch .target,html.touch .lane[data-st=ready] .target{font-size:22px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+html.touch .lane #typ{font-size:22px;padding:.3em .4em}
+html.touch .hint{min-height:0;font-size:15px}
+html.touch .ord{--ow:96px;--of:15px;gap:4px 8px}
+html.touch .lfoot{padding:6px 12px;gap:6px}html.touch .lfoot button{font-size:15px;padding:6px 10px}
+.btop .rno{cursor:pointer}
 </style>
 <section class="view board" id="vBoard">
   <div class="btop">
-    <h1>이어달리기</h1><span class="rno" id="brno" hidden>방 번호 <b></b></span><span class="prb" id="bprb" hidden>연습</span>
+    <h1>이어달리기</h1><span class="rno" id="brno" role="button" tabindex="0" title="방 번호와 QR 크게 보기" hidden>방 번호 <b></b></span><span class="prb" id="bprb" hidden>연습</span>
     <div class="ctl"><span class="nhint" id="nBoard"></span><a class="lnk" id="tosc" href="../score/">점수판</a><button id="bgo">출발 신호</button><button id="bprac">연습 출발</button><button id="bmix">순서 섞기</button><button id="breset">초기화</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="w" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="bfull" class="fsb">전체화면</button><button id="bhome">처음 화면</button></div>
   </div>
   <div class="stage"><div class="field" id="field"></div><div class="bcd" id="bcd" hidden></div></div>
@@ -433,6 +465,48 @@ let online=false,skew=0,send=null;                    // 실시간 연결 여부
 let pub=()=>{},syncRoster=()=>{},syncLineup=()=>{},syncN=()=>{},syncClear=()=>{},hubOn=()=>{};
 const nowS=()=>Date.now()+skew;
 
+/* ---------- 폰 ---------- */
+/* 손가락으로 쓰는 기기인지. 폰에서는 자판이 화면을 덮기만 하고 화면 크기는 그대로인 브라우저(아이폰 등)가 있어서,
+   실제로 보이는 높이를 재어 --vh에 적는다. 게임 화면은 이 높이에 맞춰 줄어든다 */
+const TOUCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&navigator.maxTouchPoints>0);
+(function(){
+  if(!TOUCH)return;const R=document.documentElement,V=window.visualViewport;R.classList.add("touch");if(!V)return;
+  let q=0;
+  const fit=()=>{q=0;
+    if(Math.abs((V.scale||1)-1)>.01)return;                       // 두 손가락으로 확대한 동안은 건드리지 않는다
+    R.style.setProperty("--vh",Math.round(V.height)+"px");
+    const a=document.activeElement;if(a&&a.id==="typ"&&(V.offsetTop>1||window.scrollY>1))window.scrollTo(0,0)};   // 치는 중에 브라우저가 화면을 밀어 올렸으면 제자리로
+  const ask=()=>{if(!q)q=requestAnimationFrame(fit)};
+  V.addEventListener("resize",ask);V.addEventListener("scroll",ask);addEventListener("orientationchange",ask);fit();
+})();
+/* ---------- 중계판의 '들어오는 곳': 방 번호를 크게, 폰으로 찍을 QR을 같이 ----------
+   중계판을 열면 먼저 이 화면이 뜬다(TV로 보여 준다). [닫기]를 누르면 대기 화면이 나오고, [QR]로 다시 띄운다.
+   QR을 그리는 코드(/arcade/qr.js)는 이 화면을 처음 띄울 때만 불러온다. QR에는 '이 게임 주소 + ?r=방 번호'가 들어 있다 */
+function joinScreen(c){   // c: {room:()=>방 번호, ok:()=>지금 띄워도 되는지(대기 중인 중계판), btn:여닫는 단추}
+  const box=document.createElement("div");box.className="jn";box.hidden=true;
+  box.innerHTML='<div class="jq" aria-hidden="true"></div><div class="jt"><p class="jl">방 번호</p><p class="jr"></p><p class="jh">폰은 QR을 찍어요</p><p class="jh jw"></p><button type="button" class="jx">닫기</button></div>';
+  document.body.append(box);
+  const q=box.querySelector(".jq"),where=location.host+location.pathname.replace(/\/(index\.html)?$/,"");let lib=0,drawn="";
+  const url=()=>location.origin+location.pathname.replace(/index\.html$/,"")+"?r="+c.room();
+  function draw(){
+    const u=url();if(drawn===u||typeof qrcode!=="function")return;
+    try{const g=qrcode(0,"M");g.addData(u);g.make();const n=g.getModuleCount(),m=4;let d="";
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(g.isDark(y,x))d+="M"+(x+m)+" "+(y+m)+"h1v1h-1z";
+      q.innerHTML='<svg viewBox="0 0 '+(n+2*m)+" "+(n+2*m)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="'+d+'"/></svg>';
+      q.dataset.u=u;drawn=u;box.classList.remove("noqr")}catch(e){console.warn("QR",e)}}
+  function load(){
+    if(lib===2)return draw();if(lib)return;lib=1;
+    const s=document.createElement("script");s.src="../arcade/qr.js";s.onload=()=>{lib=2;draw()};s.onerror=()=>{lib=0;box.classList.add("noqr")};document.head.append(s)}
+  const J={
+    open(){if(!c.ok()||!/^\d{4}$/.test(c.room()))return;box.querySelector(".jr").textContent=c.room();box.querySelector(".jw").textContent="노트북은 "+where;box.hidden=false;load()},
+    close(){if(box.hidden)return;box.hidden=true;try{sessionStorage.setItem("cupJoin","0")}catch(e){}},   // 한 번 닫았으면 이 탭에서는 저절로 다시 뜨지 않는다
+    sync(){if(!box.hidden&&!c.ok())box.hidden=true},
+    first(){let v="";try{v=sessionStorage.getItem("cupJoin")}catch(e){}if(v!=="0")J.open()},
+    get on(){return!box.hidden}};
+  box.querySelector(".jx").onclick=J.close;
+  if(c.btn){c.btn.onclick=()=>{if(J.on)J.close();else J.open()};c.btn.addEventListener("keydown",e=>{if(c.btn.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.btn.onclick()}})}
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&J.on){e.preventDefault();J.close()}});
+  return J}
 /* ---------- 들어가기(세 게임 공통): 방 번호 → 학년 → 이름을 한 화면에 하나씩 ----------
    방 번호를 넣으면 그 방에서 지금 하는 게임을 찾아(hub/r/{방}/{게임} = 그 중계판을 마지막으로 열거나 시작한 때), 다른 게임이면 그 화면으로 옮겨 간다.
    그래서 학생은 세 게임 어느 주소로 들어와도 된다.
@@ -536,7 +610,7 @@ function entry(c){
   else if(four(c.link)){show("room");c.room.value=c.link;pickRoom(c.link)}
   else home();
   return{home,show,move,at:()=>step}}
-let EN=null;                                          // 첫 화면의 들어가는 순서(맨 아래 '시작'에서 만든다)
+let EN=null,JN=null;                                         // 첫 화면의 들어가는 순서(맨 아래 '시작'에서 만든다)
 let NOWG="";                                           // 이 방에서 지금 하는 게임. 다른 게임이면 레인의 [레인 바꾸기]가 [○○로 가기]가 된다
 const laneJump=()=>mode==="lane"&&NOWG&&NOWG!=="typing"?NOWG:"";
 function laneNext(){const j=laneJump(),b=$("lhome");put("lhome",j?GNAME[j]+"로 가기":"레인 바꾸기");b.classList.toggle("hot",!!j)}
@@ -549,7 +623,7 @@ async function awake(){                               // 레인·중계판을 �
 document.addEventListener("visibilitychange",awake);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hubOn()});addEventListener("focus",()=>hubOn());
 function view(v){
-  mode=v;$("vHome").classList.toggle("on",v==="home");if(v==="home"&&EN){EN.home();hostShow()}$("vLane").classList.toggle("on",v==="lane");$("vBoard").classList.toggle("on",v==="board");
+  mode=v;if(JN)JN.sync();$("vHome").classList.toggle("on",v==="home");if(v==="home"&&EN){EN.home();hostShow()}$("vLane").classList.toggle("on",v==="lane");$("vBoard").classList.toggle("on",v==="board");
   tab.set("relayView",v==="lane"?String(G):v==="board"?"0":null);
   awake();requestAnimationFrame(refit)}
 let enterRoom=g=>{if(g)openLane(g);else openBoard()};   // 학년 레인(1~3)이나 중계판(0) 열기. 배포 주소에서는 방 번호부터 맞춘다(맨 아래 '시작')
@@ -771,7 +845,8 @@ const laneOf=g=>lanes["g"+g]||(hold[g]&&Date.now()-hold[g].got<1800000?hold[g]:n
 function openBoard(){
   const h=tab.json("relayHold")||{},r=$("brno"),four=/^\d{4}$/.test(ROOM);for(const g of GR)if(hold[g]===undefined)hold[g]=h[g]||null;
   r.hidden=!four;r.lastChild.textContent=four?ROOM:"";                                           // 네 자리 방 번호만 크게 보여 준다(예전 영문 코드는 숨긴 그대로)
-  tab.set("cupHost","1");stopFx();view("board");renderBoard();pub();hubOn();if(sndOn)audio();else sndDraw()}
+  tab.set("cupHost","1");stopFx();view("board");renderBoard();pub();hubOn();if(sndOn)audio();else sndDraw();
+  if(!JN)JN=joinScreen({room:()=>ROOM,ok:()=>mode==="board"&&!running(),btn:$("brno")});JN.first()}   // 중계판을 열면 먼저 방 번호와 QR을 크게 보여 준다
 /* 새 레인 상태. 달리는 중이거나 완주한 레인은 끊겨도 마지막 모습을 붙들고 있는다(노트북을 덮어도 기록이 남게) */
 function setLanes(v){
   lanes=v;let ch=false;
@@ -780,6 +855,7 @@ function setLanes(v){
   if(mode==="home")showPicks();renderBoard();watch()}
 function clearHold(){stopFx();hold={};tab.set("relayHold",null);for(const g of GR)seen[g]=0}
 function renderBoard(){
+  if(JN)JN.sync();
   if(mode!=="board")return;const f=$("field");
   if(!f.children.length)f.innerHTML=GR.map(g=>`<div class="row"><div class="tag g${g}">${GN[g]}</div><div class="tr" id="tr${g}"><span class="fin"></span><span class="tok g${g}" id="tok${g}">${g}</span><span class="ov" id="ov${g}" hidden></span></div><div class="stat"><div class="t" id="bt${g}"></div><div class="s" id="bs${g}"></div></div><div class="live"><div class="lw" id="lw${g}"></div><div class="lt" id="lt${g}"></div></div></div>`).join("");
   const rank=GR.filter(g=>{const p=laneOf(g);return p&&p.st==="done"}).sort((a,b)=>(+laneOf(a).ms||0)-(+laneOf(b).ms||0));
