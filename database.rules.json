@@ -801,12 +801,103 @@
         }
       }
     },
+    "beat": {
+      "r": {
+        "$room": {
+          ".read": "$room.matches(/^[0-9]{4}$/)",
+          "host": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['by', 'at'])",
+            "by": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "set": {
+            ".write": "$room.matches(/^[0-9]{4}$/)",
+            ".validate": "newData.hasChildren(['open', 'at'])",
+            "open": {
+              ".validate": "newData.isBoolean()"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "p": {
+            "$pid": {
+              ".write": "$room.matches(/^[0-9]{4}$/)",
+              ".validate": "$pid.matches(/^[a-z0-9]{1,20}$/) && newData.hasChildren(['g', 'nm'])",
+              "g": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+              },
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 10"
+              },
+              "k": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+              },
+              "i": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "rec": {
+            ".write": "$room.matches(/^[0-9]{4}$/) && !newData.exists()",
+            "$key": {
+              ".write": "$room.matches(/^[0-9]{4}$/) && $key.matches(/^[1-4]_/) && $key.length <= 12",
+              ".validate": "newData.hasChildren(['g', 'nm', 'n'])",
+              "g": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4"
+              },
+              "nm": {
+                ".validate": "newData.isString() && newData.val().length <= 10"
+              },
+              "n": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3 && (newData.val() === data.val() || (newData.val() === (data.exists() ? data.val() : 0) + 1 && root.child('beat/r/' + $room + '/set/open').val() === true))"
+              },
+              "best": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000 && (!data.exists() || newData.val() >= data.val()) && newData.parent().hasChildren(['cpm', 'acc', 'ms']) && newData.val() <= newData.parent().child('cpm').val()"
+              },
+              "cpm": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+              },
+              "acc": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "ms": {
+                ".validate": "newData.isNumber() && newData.val() >= 3000 && newData.val() <= 3600000"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
     "hub": {
       "r": {
         "$room": {
           ".read": "$room.matches(/^[0-9]{4}$/)",
           "$game": {
-            ".write": "$room.matches(/^[0-9]{4}$/) && ($game === 'flip' || $game === 'bus' || $game === 'typing')",
+            ".write": "$room.matches(/^[0-9]{4}$/) && ($game === 'flip' || $game === 'bus' || $game === 'typing' || $game === 'beat')",
             ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
           }
         }
