@@ -96,6 +96,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .hrow .open{border-color:var(--cy);color:var(--cy);font-size:clamp(18px,1.9vw,24px);padding:.45em 1em}
 @media(max-width:700px){.steps span{display:none}.steps .done span,.steps .now span{display:inline}.doors{grid-template-columns:minmax(0,1fr)}.door{min-height:76px}.door small{position:static;display:block;margin-top:4px}}
 @media(max-height:520px){.ewin{min-height:0}.door{min-height:84px}}
+/* ---------- 폰: 자판이 올라와도 치는 곳이 보이게 ----------
+   html.touch는 손가락으로 쓰는 기기(폰·태블릿)에만 붙는다. 입력 칸을 화면 위쪽에 두고(자판이 덮지 못하는 자리),
+   자판 위에 남은 높이(--vh, phone.js가 잰다)에 화면을 맞춘다 */
+html.touch,html.touch body{overscroll-behavior:none}
+html.touch body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+html.touch .fsb,html.touch #full{display:none!important}
 </style>
 <section class="home entry" id="home" data-step="room">
   <header class="etop">
@@ -267,6 +273,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
   .inp{grid-template-columns:minmax(0,1fr)}.msg{order:-1;font-size:15px;min-height:1.25em;text-align:center}
   .lob{gap:8px;padding:2px}.team h2{font-size:20px}.seat,.seat.on{font-size:15px}.go,.gos{margin-left:0}
 }
+/* 폰(html.touch): 입력 칸을 머리줄 바로 아래로 올리고, 자판 위에 남은 높이에 맞춘다 */
+html.touch .game[data-role=play]{height:var(--vh,100dvh)}
+html.touch .game[data-role=play] .hd{order:-2}
+html.touch .game[data-role=play] .ft{order:-1}
+html.touch .game[data-role=play] #typ{height:52px;font-size:24px}
+html.touch .game[data-role=play] .msg{min-height:0}
+html.touch .game[data-role=play] .msg:empty{display:none}
+html.touch .game[data-role=play] .prac{gap:8px}
+html.touch .game[data-role=play] .prac p{font-size:16px}
 </style>
 <section class="game" id="game" data-role="board" data-ph="lobby" hidden>
   <header class="hd">
@@ -369,6 +384,20 @@ function keys(s){
   if(memo.size>3000)memo.clear();memo.set(s,r);return r}
 
 /* ---------- 상태 ---------- */
+/* ---------- 폰 ---------- */
+/* 손가락으로 쓰는 기기인지. 폰에서는 자판이 화면을 덮기만 하고 화면 크기는 그대로인 브라우저(아이폰 등)가 있어서,
+   실제로 보이는 높이를 재어 --vh에 적는다. 게임 화면은 이 높이에 맞춰 줄어든다 */
+const TOUCH=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&navigator.maxTouchPoints>0);
+(function(){
+  if(!TOUCH)return;const R=document.documentElement,V=window.visualViewport;R.classList.add("touch");if(!V)return;
+  let q=0;
+  const fit=()=>{q=0;
+    if(Math.abs((V.scale||1)-1)>.01)return;                       // 두 손가락으로 확대한 동안은 건드리지 않는다
+    R.style.setProperty("--vh",Math.round(V.height)+"px");
+    const a=document.activeElement;if(a&&a.id==="typ"&&(V.offsetTop>1||window.scrollY>1))window.scrollTo(0,0)};   // 치는 중에 브라우저가 화면을 밀어 올렸으면 제자리로
+  const ask=()=>{if(!q)q=requestAnimationFrame(fit)};
+  V.addEventListener("resize",ask);V.addEventListener("scroll",ask);addEventListener("orientationchange",ask);fit();
+})();
 /* ---------- 들어가기(세 게임 공통): 방 번호 → 학년 → 이름을 한 화면에 하나씩 ----------
    방 번호를 넣으면 그 방에서 지금 하는 게임을 찾아(hub/r/{방}/{게임} = 그 중계판을 마지막으로 열거나 시작한 때), 다른 게임이면 그 화면으로 옮겨 간다.
    그래서 학생은 세 게임 어느 주소로 들어와도 된다.
@@ -621,7 +650,8 @@ function drawRes(T){
   r.append(ol);if(me.n)r.append(el("p","","내가 뒤집은 판 "+me.n+"번"));if(K.pr)r.append(el("p","","연습 경기였어요"));box.append(r)}
 
 /* ---------- 선수: 입력 ---------- */
-const typ=$("typ");let comp=false,ent=0,entOk=false;  // 한글 조합 중인지, Enter를 눌렀는데 아직 처리 전인지, 이 노트북에서 Enter 누름을 알아챈 적이 있는지
+const KEYN=TOUCH?"띄어쓰기":"Enter";   // 폰 자판에는 Enter라고 적힌 글쇠가 없다. 띄어쓰기도 Enter처럼 받는다
+const typ=$("typ");if(TOUCH)typ.placeholder=typ.placeholder.replace("Enter",KEYN);let comp=false,ent=0,entOk=false;  // 한글 조합 중인지, Enter를 눌렀는데 아직 처리 전인지, 이 노트북에서 Enter 누름을 알아챈 적이 있는지
 function say(t,kind){const m=$("msg");m.className="msg"+(kind?" "+kind:"");put("msg",t)}
 const isEnter=e=>e.key==="Enter"||e.code==="Enter"||e.code==="NumpadEnter";
 typ.addEventListener("compositionstart",()=>{comp=true});
@@ -647,7 +677,7 @@ function typed(){
     if(shown[i]&&shown[i]!==word(i,K.cards[i].v)&&!typing(shown[i]))paint(i);      // 다 쳤거나 지웠으면 새 단어로
     hit(DOM[i],shown[i]);if(k&&K.cards[i].o!==me.g&&fresh(i)&&keys(alt[i].w).startsWith(k)){any=true;if(alt[i].w===v)full=true}}
   const no=!!k&&!any&&(ph==="run"||ph==="lobby"&&!PR.my);typ.classList.toggle("no",no);typ.classList.toggle("full",full);
-  if(no&&/^[a-z]+$/i.test(v))say("한/영 키를 눌러 주세요","warn");else if(full)say("Enter!","good")}
+  if(no&&/^[a-z]+$/i.test(v))say("한/영 키를 눌러 주세요","warn");else if(full)say(KEYN+"!","good")}
 function shake(){typ.classList.remove("shake");void typ.offsetWidth;typ.classList.add("shake")}
 function submit(t){
   if(ph==="lobby")return practice(t);
@@ -684,7 +714,7 @@ function pracDraw(){
   face(PR.d,PR.v,PR.my?me.g:PR.o,PR.my?"":PR.w,PR.my);if(PR.my)PR.d.f[PR.v&1].w.textContent=PR.n===1?"준비 완료":"좋아요";
   if(PR.my)PR.d.f[PR.v&1].e.style.setProperty("--n",4);
   const s=seats(me.g),i=s.indexOf(ME),off=!S.teams.includes(String(me.g));
-  put("ptop",me.rd?"준비 완료! 중계판에서 시작할 때까지 연습해도 돼요":"연습이에요. 아래 단어를 치고 Enter를 눌러 보세요");
+  put("ptop",me.rd?"준비 완료! 중계판에서 시작할 때까지 연습해도 돼요":"연습이에요. 아래 단어를 치고 "+KEYN+"를 눌러 보세요");
   put("pbot",!hostOn?"중계판이 닫혀 있어요. 다시 열리면 이어서 할 수 있어요":off?"다음 판은 "+[...S.teams].map(g=>GN[g]).join(", ")+"이 겨뤄요":i>=S.per?"자리가 다 찼어요. 앞사람이 나가면 들어가요":"상대 색 판의 단어를 치면 우리 색으로 뒤집혀요")}
 function practice(t){
   if(PR.my)return;
