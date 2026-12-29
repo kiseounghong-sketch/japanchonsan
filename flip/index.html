@@ -166,7 +166,7 @@ html.touch .fsb,html.touch #full{display:none!important}
 .ctl button{font-size:clamp(14px,2vh,20px);padding:6px clamp(10px,1vw,18px)}
 .rno2{color:var(--mute);font-size:clamp(14px,2vh,20px);white-space:nowrap}
 .ico{display:inline-grid;place-items:center}
-.ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}.ico.off .wv,.ico:not(.off) .xx{display:none}
+.ico svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}.ico.off .wv,.ico:not(.off) .xx,.ico.mus .wv,.ico:not(.mus) .nt{display:none}.ico .nf{fill:currentColor;stroke:none}
 
 /* 화면: 둘레의 칸은 남은 시간, 가운데에 블록 36장 */
 .field{flex:1;min-height:0;position:relative;--rw:20px}
@@ -306,7 +306,7 @@ html.touch .game[data-role=play] .prac p{font-size:16px}
     <div class="bar" id="bar"></div>
     <div class="addr" id="addr"><span id="where"></span><span class="no">방 번호 <b id="rno">····</b></span></div>
     <span class="rno2" id="rno2"></span>
-    <div class="ctl"><button id="bstop">그만하기</button><button id="bqr">QR</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
+    <div class="ctl"><button id="bstop">그만하기</button><button id="bqr">QR</button><button id="bsnd" class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="wv" d="M14.5 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4"/><path class="xx" d="M15.5 9.5l5 5m0-5l-5 5"/><path class="nt" d="M17 15V5.5l4.5 2"/><circle class="nt nf" cx="15" cy="15.5" r="2.2"/></svg></button><button id="full">전체화면</button><button id="out">나가기</button></div>
   </header>
   <div class="field" id="field">
     <svg class="ring" id="ring" aria-hidden="true"><defs><mask id="rgM" maskUnits="userSpaceOnUse"><path id="rgP" fill="none" stroke="#fff"/></mask></defs><path id="rgA" fill="none"/><path id="rgB" fill="none" mask="url(#rgM)"/><path id="rgE" fill="none" stroke="#fff"/><path id="rgF" fill="none" stroke="#000"/><g id="rgR"><rect fill="#fff"/></g></svg>
@@ -439,6 +439,69 @@ function joinScreen(c){   // c: {room:()=>방 번호, ok:()=>지금 띄워도 �
   if(c.btn){c.btn.onclick=()=>{if(J.on)J.close();else J.open()};c.btn.addEventListener("keydown",e=>{if(c.btn.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.btn.onclick()}})}
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&J.on){e.preventDefault();J.close()}});
   return J}
+/* ---------- 배경 음악: 중계판에서 경기 중에만 ----------
+   소리 파일 없이 그때그때 합성한다. 가락은 이 게임용으로 지은 8마디 반복이고(다장조, C–G–Am–F) 다른 곡을 옮긴 것이 아니다.
+   효과음이 묻히지 않게 작게 깔고, 판뒤집기 마지막 10초에는 조금 빨라진다 */
+function bgmMake(){
+  const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=s=>440*Math.pow(2,(SEMI[s[0]]+12*(+s[1]+1)-69)/12);
+  const bars=a=>a.join(" ").split(" ").map(s=>s==="."?0:hz(s));
+  // 16분음표 16칸이 한 마디, 모두 8마디(128칸)
+  const LEAD=bars([
+    "E5 . . G5 . . C6 . B5 . G5 . E5 . G5 .",
+    "D5 . . G5 . . B5 . A5 . G5 . D5 . . .",
+    "C5 . . E5 . . A5 . G5 . E5 . C5 . E5 .",
+    "F5 . A5 . C6 . A5 . G5 . . . . . G5 A5",
+    "C6 . . G5 . . E5 . G5 . C6 . D6 . C6 .",
+    "B5 . . G5 . . D5 . G5 . B5 . D6 . B5 .",
+    "A5 . . E5 . . C5 . E5 . A5 . C6 . A5 .",
+    "A5 . F5 . A5 . C6 . B5 . G5 . B5 . D6 ."]);
+  const BASS=bars([
+    "C3 . . . C4 . . . C3 . . . G3 . . .",
+    "G2 . . . G3 . . . G2 . . . D3 . . .",
+    "A2 . . . A3 . . . A2 . . . E3 . . .",
+    "F2 . . . F3 . . . F2 . . . C3 . . .",
+    "C3 . . . C4 . . . C3 . . . G3 . . .",
+    "G2 . . . G3 . . . G2 . . . D3 . . .",
+    "A2 . . . A3 . . . A2 . . . E3 . . .",
+    "F2 . . . F3 . . . G2 . . . G3 . . ."]);
+  const LEN=LEAD.length,BPM=132,VOL=.2;
+  let ac=null,out=null,lp=null,noise=null,timer=0,next=0,pos=0,fast=false,on=false;
+  const step=()=>60/BPM/4*(fast?.88:1);
+  function note(f,t,len,vol,type){
+    const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.006);v.gain.setValueAtTime(vol,t+len*.5);v.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(v);v.connect(out);o.start(t);o.stop(t+len+.02)}
+  function kick(t){
+    const o=ac.createOscillator(),v=ac.createGain();o.type="sine";o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.11);
+    v.gain.setValueAtTime(.8,t);v.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(v);v.connect(out);o.start(t);o.stop(t+.16)}
+  function hat(t,vol,len){
+    const s=ac.createBufferSource(),h=ac.createBiquadFilter(),v=ac.createGain();s.buffer=noise;h.type="highpass";h.frequency.value=6500;
+    v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(h);h.connect(v);v.connect(out);s.start(t);s.stop(t+len+.02)}
+  function play(i,t){                                    // i번째 칸을 t에 울린다
+    const d=step(),k=i%16;
+    if(LEAD[i]){let n=1;while(n<3&&!LEAD[(i+n)%LEN])n++;note(LEAD[i],t,d*n*.92,.5,"square")}
+    if(BASS[i])note(BASS[i],t,d*3.4,.62,"triangle");
+    if(k===0||k===8)kick(t);
+    if(k===4||k===12)hat(t,.2,.09);else if(k%4===2)hat(t,.08,.035)}
+  function wire(a,dest){                                 // 음악만의 음량·거친 소리 다듬기 → 효과음과 같은 출구
+    ac=a;const g=ac.createGain();lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;g.connect(lp);lp.connect(dest);out=g;
+    const b=ac.createBuffer(1,Math.round(ac.sampleRate*.2),ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;noise=b;return g}
+  function tick(){
+    if(!on||!ac)return;const now=ac.currentTime;
+    if(next<now-.25){const skip=Math.ceil((now-next)/step());pos=(pos+skip)%LEN;next=now+.03}   // 창이 가려져 밀렸으면 밀린 칸은 건너뛴다
+    while(next<now+.3){play(pos,next);next+=step();pos=(pos+1)%LEN}}
+  return{
+    start(a,dest){                                       // 이미 울리는 중이면 그대로 둔다
+      if(on||!a||!dest)return;on=true;const g=wire(a,dest);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(VOL,ac.currentTime+.25);
+      next=ac.currentTime+.08;pos=0;clearInterval(timer);timer=setInterval(tick,60);tick()},
+    stop(){
+      if(!on)return;on=false;fast=false;clearInterval(timer);timer=0;const g=out,f=lp,t=ac.currentTime;
+      try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.3)}catch(e){}
+      setTimeout(()=>{try{g.disconnect();f.disconnect()}catch(e){}},600);out=null;lp=null},
+    fast(b){fast=!!b&&on},
+    get on(){return on},
+    all(a,dest){wire(a,dest).gain.value=VOL;let t=.05;for(let i=0;i<LEN;i++){play(i,t);t+=step()}return t}};   // 시험용: 8마디를 한꺼번에 깔아 크기를 잰다
+}
 /* ---------- 들어가기(세 게임 공통): 방 번호 → 학년 → 이름을 한 화면에 하나씩 ----------
    방 번호를 넣으면 그 방에서 지금 하는 게임을 찾아(hub/r/{방}/{게임} = 그 중계판을 마지막으로 열거나 시작한 때), 다른 게임이면 그 화면으로 옮겨 간다.
    그래서 학생은 세 게임 어느 주소로 들어와도 된다.
@@ -653,7 +716,7 @@ let cdN=0,lastS=99;
 function enterPhase(was){
   const b=B(),lob=ph==="lobby",done=ph==="done",live=!lob&&!done;
   $("game").dataset.ph=ph;$("game").classList.remove("hurry");cdN=0;lastS=99;stopPaper();clearTimeout(noteT);noteT=0;toast(base());
-  if(JN)JN.sync();
+  if(JN)JN.sync();music();
   show({ttl:b&&lob,addr:b&&lob,mytag:!b,prb:!lob&&K.pr,tm:!lob&&!(b&&done),win:b&&done,bar:!lob,rno2:!b&&lob||b&&!lob,bstop:b&&live,bqr:b&&lob,bsnd:b,out:lob||!b&&done,lob:b&&lob,prac:!b&&lob,cards:!lob,bands:b&&done,setrow:b&&lob,mvp:b&&done,ft:!b||lob||done,inrow:!b&&!done,res:!b&&done,big:false});outDraw();
   if(lob){dealt="";if(b)drawLobby();else pracDraw()}
   else{
@@ -669,7 +732,7 @@ function clock(){
   if(!K||ph==="lobby")return;
   const n=nowS(),left=Math.max(0,Math.min(K.dur*1000,endAt()-n)),s=Math.ceil(left/1000);put("tm",mmss(s));
   if(ph==="count"){const k=Math.max(1,Math.min(3,Math.ceil((K.at+CD-n)/1000)));if(k!==cdN){cdN=k;const g=$("big");g.className="big";g.textContent="";g.append(el("span","",String(k)));g.hidden=false;snd("count")}}
-  if(ph==="run"){$("game").classList.toggle("hurry",s<=10);if(s<=10&&s!==lastS)snd("tick");lastS=s;slow()}
+  if(ph==="run"){$("game").classList.toggle("hurry",s<=10);if(B())BGM.fast(s<=10);if(s<=10&&s!==lastS)snd("tick");lastS=s;slow()}
   runner()}
 function finish(live){
   const T=result();
@@ -842,6 +905,10 @@ function audio(){                                     // 브라우저는 화면�
 function tone(f,at,len,vol,type){
   const t=AC.currentTime+at,o=AC.createOscillator(),v=AC.createGain();o.type=type||"triangle";o.frequency.value=f;
   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.008);v.gain.setValueAtTime(vol,t+len*.35);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v);v.connect(bus);o.start(t);o.stop(t+len+.02)}
+/* 배경 음악(bgmMake): 소리가 켜져 있고, 음악을 끄지 않았고, 중계판에서 경기 중일 때만 울린다 */
+var BGM=bgmMake(),musOn=disk.get("cupMusic")!=="0";
+function music(){if(!BGM)return;if(sndLive()&&musOn&&B()&&ph==="run"&&!document.hidden)BGM.start(AC,bus);else BGM.stop()}
+document.addEventListener("visibilitychange",music);
 const PITCH={1:523,2:659,3:784};
 const SND={count:()=>tone(440,0,.2,.32,"square"),tick:()=>tone(880,0,.07,.28,"square"),
   go:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,i<3?.08:.4,.3,"square")),
@@ -852,8 +919,12 @@ const SND={count:()=>tone(440,0,.2,.32,"square"),tick:()=>tone(880,0,.07,.28,"sq
 function snd(k,g){
   if(!sndOn||!B())return;if(!AC)audio();if(!AC)return;
   const t=Date.now(),play=()=>{if(Date.now()-t<400)try{SND[k](g)}catch(e){}};if(AC.state==="running")play();else AC.resume().then(play).catch(()=>{})}
-function sndDraw(){const b=$("bsnd"),on=sndLive(),t=on?"소리 끄기":"소리 켜기";b.classList.toggle("off",!on);b.title=t;b.setAttribute("aria-label",t);if(!noteT)toast(base())}
-$("bsnd").onclick=()=>{if(sndLive()){sndOn=false;disk.set("flipSound","0")}else{sndOn=true;disk.set("flipSound","1");audio();snd("flip",2)}sndDraw()};
+function sndDraw(){const b=$("bsnd"),on=sndLive(),mu=on&&musOn,t=!on?"소리 켜기":mu?"음악 끄기":"소리 끄기";b.classList.toggle("off",!on);b.classList.toggle("mus",mu);b.title=t;b.setAttribute("aria-label",t);music();if(!noteT)toast(base())}
+$("bsnd").onclick=()=>{                               // 누를 때마다: 음악+효과음 → 효과음만 → 끔
+  if(!sndLive()){if(!sndOn){musOn=true;disk.set("cupMusic","1")}sndOn=true;disk.set("flipSound","1");audio();snd("flip",2)}
+  else if(musOn){musOn=false;disk.set("cupMusic","0")}
+  else{sndOn=false;disk.set("flipSound","0")}
+  sndDraw()};
 ["pointerdown","keydown"].forEach(t=>addEventListener(t,e=>{if(B()&&sndOn&&!sndLive()&&!(e.target.closest&&e.target.closest("#bsnd")))audio()},true));
 
 /* ---------- 색종이: 이긴 학년 색 네모가 칸에 맞춰 뚝뚝 떨어진다 ---------- */
@@ -877,7 +948,7 @@ async function awake(){                               // 켜 둔 동안 화면�
     else if(!wake&&document.visibilityState==="visible"&&navigator.wakeLock){wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",()=>{wake=null})}}catch(e){}}
 document.addEventListener("visibilitychange",awake);
 function view(r){
-  role=r;phKey="";ph="lobby";put("out","나가기");$("out").classList.remove("hot");$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();if(JN)JN.sync();
+  role=r;phKey="";ph="lobby";put("out","나가기");$("out").classList.remove("hot");$("home").hidden=r!=="home";$("game").hidden=r==="home";$("game").dataset.role=r;awake();if(JN)JN.sync();music();
   if(r==="home"){hm();if(EN){EN.home();hostShow()}return}
   if(r==="play"){const m=$("mytag");m.className="mytag disp o"+me.g;m.textContent=GN[me.g]+(me.nm?" "+me.nm:"")}
   put("rno2","방 "+room);sync()}
